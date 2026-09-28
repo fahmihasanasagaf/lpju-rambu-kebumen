@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\AssetInternalResource;
+use App\Http\Resources\AssetPublicResource;
 use App\Models\Histori;
 use App\Models\Lpju;
 use Illuminate\Http\Request;
@@ -14,7 +16,8 @@ class LpjuController extends Controller
     public function index()
     {
         return response()->json(
-            Lpju::with(['desa', 'sumberDana', 'petugas'])->get()
+            Lpju::with(['desa.kecamatan'])->get()
+                ->map(fn (Lpju $lpju) => (new AssetPublicResource($lpju))->resolve())
         );
     }
 
@@ -43,7 +46,7 @@ class LpjuController extends Controller
         $lpju = Lpju::create($data);
 
         return response()->json(
-            $lpju->load(['desa', 'sumberDana', 'petugas']),
+            (new AssetInternalResource($lpju->load(['desa.kecamatan', 'sumberDana', 'petugas'])))->resolve(),
             201
         );
     }
@@ -51,13 +54,15 @@ class LpjuController extends Controller
     public function show(string $id)
     {
         return response()->json(
-            Lpju::with([
-                'desa',
-                'sumberDana',
-                'petugas',
-                'aduan',
-                'histori',
-            ])->findOrFail($id)
+            (new AssetInternalResource(
+                Lpju::with([
+                    'desa.kecamatan',
+                    'sumberDana',
+                    'petugas',
+                    'aduan',
+                    'histori',
+                ])->findOrFail($id)
+            ))->resolve()
         );
     }
 
@@ -109,7 +114,7 @@ class LpjuController extends Controller
         });
 
         return response()->json(
-            $lpju->load(['desa', 'sumberDana', 'petugas'])
+            (new AssetInternalResource($lpju->load(['desa.kecamatan', 'sumberDana', 'petugas'])))->resolve()
         );
     }
 

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\AssetInternalResource;
+use App\Http\Resources\AssetPublicResource;
 use App\Models\Histori;
 use App\Models\Rambu;
 use Illuminate\Http\Request;
@@ -14,7 +16,8 @@ class RambuController extends Controller
     public function index()
     {
         return response()->json(
-            Rambu::with(['desa', 'sumberDana', 'petugas'])->get()
+            Rambu::with(['desa.kecamatan'])->get()
+                ->map(fn (Rambu $rambu) => (new AssetPublicResource($rambu))->resolve())
         );
     }
 
@@ -44,7 +47,7 @@ class RambuController extends Controller
         $rambu = Rambu::create($data);
 
         return response()->json(
-            $rambu->load(['desa', 'sumberDana', 'petugas']),
+            (new AssetInternalResource($rambu->load(['desa.kecamatan', 'sumberDana', 'petugas'])))->resolve(),
             201
         );
     }
@@ -52,13 +55,15 @@ class RambuController extends Controller
     public function show(string $id)
     {
         return response()->json(
-            Rambu::with([
-                'desa',
-                'sumberDana',
-                'petugas',
-                'aduan',
-                'histori',
-            ])->findOrFail($id)
+            (new AssetInternalResource(
+                Rambu::with([
+                    'desa.kecamatan',
+                    'sumberDana',
+                    'petugas',
+                    'aduan',
+                    'histori',
+                ])->findOrFail($id)
+            ))->resolve()
         );
     }
 
@@ -111,7 +116,7 @@ class RambuController extends Controller
         });
 
         return response()->json(
-            $rambu->load(['desa', 'sumberDana', 'petugas'])
+            (new AssetInternalResource($rambu->load(['desa.kecamatan', 'sumberDana', 'petugas'])))->resolve()
         );
     }
 

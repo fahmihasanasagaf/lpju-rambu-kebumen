@@ -32,11 +32,14 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('desa', DesaController::class)->only(['store', 'update', 'destroy']);
 });
 
-Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+// Login/logout berjalan pada group "web" agar session browser terbentuk
+// dan halaman internal bisa dijaga middleware auth; API lain tetap stateless.
+Route::middleware('web')->group(function () {
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth:sanctum');
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->middleware('auth:sanctum');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -48,10 +51,10 @@ Route::apiResource('sumber-dana', SumberDanaController::class)
     ->only(['index', 'show']);
 
 Route::apiResource('lpju', LpjuController::class)
-    ->only(['index', 'show']);
+    ->only(['index']);
 
 Route::apiResource('rambu', RambuController::class)
-    ->only(['index', 'show']);
+    ->only(['index']);
 
 Route::apiResource('aduan', AduanController::class)
     ->only(['store'])
@@ -75,10 +78,10 @@ Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
         ->only(['store', 'update']);
 
     Route::apiResource('lpju', LpjuController::class)
-        ->only(['store', 'update']);
+        ->only(['show', 'store', 'update']);
 
     Route::apiResource('rambu', RambuController::class)
-        ->only(['store', 'update']);
+        ->only(['show', 'store', 'update']);
 
     Route::apiResource('aduan', AduanController::class)
         ->only(['index', 'show', 'update']);

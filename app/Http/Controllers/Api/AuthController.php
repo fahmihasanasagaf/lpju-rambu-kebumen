@@ -5,38 +5,15 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
-    public function register(Request $request)
-    {
-        $this->verifyCaptcha($request);
-
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
-        ]);
-
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-            'role' => 'operator',
-        ]);
-
-        $token = $user->createToken('auth_token')->plainTextToken;
-
-        return response()->json([
-            'user' => $user,
-            'token' => $token,
-        ], 201);
-    }
-
     public function login(Request $request)
     {
         $this->verifyCaptcha($request);
@@ -54,6 +31,8 @@ class AuthController extends Controller
             ]);
         }
 
+        Auth::guard('web')->login($user);
+
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
@@ -64,7 +43,23 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()?->delete();
+        // Sanctum lebih dulu mengembalikan user dari session, sehingga
+        // currentAccessToken() bisa kosong walau header bearer dikirim.
+        if ($plainTextToken = $request->bearerToken()) {
+            $accessToken = PersonalAccessToken::findToken($plainTextToken);
+
+            if ($accessToken
+                && $request->user()
+                && $accessToken->tokenable_id === $request->user()->getAuthIdentifier()
+                && $accessToken->tokenable_type === $request->user()->getMorphClass()) {
+                $accessToken->delete();
+            }
+        }
+
+        Auth::guard('web')->logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return response()->json(['message' => 'Berhasil logout']);
     }

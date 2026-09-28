@@ -26,10 +26,6 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by(strtolower((string) $request->input('email')).'|'.$request->ip()),
         ]);
 
-        RateLimiter::for('register', fn (Request $request) => [
-            Limit::perMinute(3)->by($request->ip()),
-        ]);
-
         RateLimiter::for('aduan', fn (Request $request) => [
             Limit::perMinute(10)->by($request->ip()),
         ]);

@@ -11,17 +11,28 @@ class AuthPagesTest extends TestCase
         $this->get('/login')
             ->assertOk()
             ->assertSee('Masuk ke panel kerja')
-            ->assertSee('Daftar sebagai Operator')
             ->assertSee('login-asset-map');
     }
 
-    public function test_operator_registration_page_is_renderable(): void
+    public function test_login_page_does_not_offer_public_registration(): void
     {
-        $this->get('/register')
-            ->assertOk()
-            ->assertSee('Daftar sebagai Operator')
-            ->assertSee('password_confirmation')
-            ->assertSee('Semua pendaftaran publik otomatis menggunakan role Operator.')
-            ->assertSee('/api/register', false);
+        $response = $this->get('/login');
+
+        $response->assertOk();
+        $response->assertDontSee('Daftar sebagai Operator');
+        $response->assertDontSee('/api/register', false);
+        $response->assertDontSee("route('register')", false);
+    }
+
+    public function test_registration_routes_are_removed(): void
+    {
+        $this->get('/register')->assertNotFound();
+        $this->postJson('/api/register', [
+            'name' => 'Operator Baru',
+            'email' => 'operator@example.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'captcha_token' => 'test-token',
+        ])->assertNotFound();
     }
 }

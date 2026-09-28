@@ -2,61 +2,34 @@
 
 namespace Tests\Feature;
 
+use App\Models\Desa;
+use App\Models\SumberDana;
 use App\Models\User;
-use App\Models\{Desa, Kecamatan, SumberDana};
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class SecurityAuthorizationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_registration_ignores_requested_admin_role(): void
-    {
-        $this->mockCaptcha();
-
-        $response = $this->postJson('/api/register', [
-            'name' => 'Operator Baru',
-            'email' => 'operator@example.test',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-            'role' => 'admin',
-            'captcha_token' => 'test-token',
-        ]);
-
-        $response->assertCreated();
-        $this->assertDatabaseHas('users', [
-            'email' => 'operator@example.test',
-            'role' => 'operator',
-        ]);
-    }
-
-    public function test_public_registration_always_creates_operator(): void
-    {
-        $this->withoutExceptionHandling();
-        $this->mockCaptcha();
-
-        $response = $this->postJson('/api/register', [
-            'name' => 'Operator Baru',
-            'email' => 'operator@example.test',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-            'captcha_token' => 'test-token',
-        ]);
-
-        $response->assertCreated();
-        $this->assertDatabaseHas('users', [
-            'email' => 'operator@example.test',
-            'role' => 'operator',
-        ]);
-    }
-
     public function test_operator_can_read_reference_data_but_cannot_mutate_it(): void
     {
-        Schema::create('kecamatan', function (Blueprint $table) { $table->id(); $table->string('kode'); $table->string('kecamatan'); $table->timestamps(); });
-        Schema::create('desa', function (Blueprint $table) { $table->id(); $table->string('kd_kec'); $table->string('kd_desa'); $table->string('desa'); $table->timestamps(); });
+        Schema::create('kecamatan', function (Blueprint $table) {
+            $table->id();
+            $table->string('kode');
+            $table->string('kecamatan');
+            $table->timestamps();
+        });
+        Schema::create('desa', function (Blueprint $table) {
+            $table->id();
+            $table->string('kd_kec');
+            $table->string('kd_desa');
+            $table->string('desa');
+            $table->timestamps();
+        });
         Desa::create(['kd_kec' => '01', 'kd_desa' => '001', 'desa' => 'Test']);
         SumberDana::create(['nama_sumber' => 'APBD']);
         $operator = User::factory()->create(['role' => 'operator']);
@@ -88,16 +61,16 @@ class SecurityAuthorizationTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_rate_limits_register_requests(): void
+    public function test_role_escalation_through_api_requires_existing_admin_session(): void
     {
-        $this->mockCaptcha();
-        $payload = ['name' => 'Rate Test', 'email' => 'rate@example.test', 'password' => 'password123', 'password_confirmation' => 'password123', 'captcha_token' => 'test'];
-        foreach (range(1, 3) as $i) {
-            $payload['email'] = "rate{$i}@example.test";
-            $this->postJson('/api/register', $payload);
-        }
-        $payload['email'] = 'rate4@example.test';
-        $this->postJson('/api/register', $payload)->assertStatus(429);
+        $operator = User::factory()->create(['role' => 'operator']);
+        $target = User::factory()->create(['role' => 'operator']);
+
+        $this->actingAs($operator, 'sanctum')
+            ->putJson('/api/admin/users/'.$target->id, ['role' => 'admin'])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('users', ['id' => $target->id, 'role' => 'operator']);
     }
 
     public function test_operator_cannot_delete_assets(): void
@@ -112,10 +85,11 @@ class SecurityAuthorizationTest extends TestCase
         $this->actingAs($admin, 'sanctum')->deleteJson('/api/admin/users/'.$admin->id)->assertStatus(422);
         $this->actingAs($admin, 'sanctum')->putJson('/api/admin/users/'.$admin->id, ['role' => 'operator'])->assertStatus(422);
     }
+
     private function mockCaptcha(): void
     {
-        \Illuminate\Support\Facades\Http::fake([
-            'google.com/recaptcha/api/siteverify' => \Illuminate\Support\Facades\Http::response(['success' => true]),
+        Http::fake([
+            'google.com/recaptcha/api/siteverify' => Http::response(['success' => true]),
         ]);
     }
 }
