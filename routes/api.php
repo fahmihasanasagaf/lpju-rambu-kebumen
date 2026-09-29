@@ -1,13 +1,16 @@
 <?php
 
 use App\Http\Controllers\Api\AduanController;
+use App\Http\Controllers\Api\AssetMapController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DesaController;
 use App\Http\Controllers\Api\HistoriController;
 use App\Http\Controllers\Api\KecamatanController;
 use App\Http\Controllers\Api\LpjuController;
+use App\Http\Controllers\Api\PublicAssetController;
 use App\Http\Controllers\Api\RambuController;
 use App\Http\Controllers\Api\SumberDanaController;
+use App\Http\Controllers\Api\SummaryController;
 use App\Http\Controllers\Api\UserManagementController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -56,6 +59,10 @@ Route::apiResource('lpju', LpjuController::class)
 Route::apiResource('rambu', RambuController::class)
     ->only(['index']);
 
+Route::get('/assets/map', AssetMapController::class);
+Route::get('/public/assets', [PublicAssetController::class, 'index']);
+Route::get('/public/assets/{type}/{id}', [PublicAssetController::class, 'show']);
+
 Route::apiResource('aduan', AduanController::class)
     ->only(['store'])
     ->middleware('throttle:aduan');
@@ -72,6 +79,7 @@ Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
 */
 
 Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
+    Route::get('/summary', SummaryController::class);
     Route::get('/aduan/summary', [AduanController::class, 'summary']);
 
     Route::apiResource('sumber-dana', SumberDanaController::class)

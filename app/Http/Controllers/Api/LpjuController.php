@@ -7,18 +7,48 @@ use App\Http\Resources\AssetInternalResource;
 use App\Http\Resources\AssetPublicResource;
 use App\Models\Histori;
 use App\Models\Lpju;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class LpjuController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json(
-            Lpju::with(['desa.kecamatan'])->get()
-                ->map(fn (Lpju $lpju) => (new AssetPublicResource($lpju))->resolve())
+        $perPage = min(max($request->integer('per_page', 15), 1), 100);
+        $query = Lpju::with(['desa.kecamatan'])->orderBy('id');
+
+        if ($request->input('distinct') === 'tahun_anggaran') {
+            return response()->json(['data' => Lpju::whereNotNull('tahun_anggaran')
+                ->distinct()
+                ->orderByDesc('tahun_anggaran')
+                ->pluck('tahun_anggaran')
+                ->all()]);
+        }
+
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function (Builder $builder) use ($search): void {
+                $builder->where('qr_code', 'like', "%{$search}%")
+                    ->orWhere('alamat', 'like', "%{$search}%")
+                    ->orWhereHas('desa.kecamatan', fn (Builder $kecamatan) => $kecamatan->where('kecamatan', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->string('status')->toString());
+        }
+
+        if ($request->filled('tahun_anggaran')) {
+            $query->where('tahun_anggaran', $request->integer('tahun_anggaran'));
+        }
+
+        $assets = $query->paginate($perPage)->through(
+            fn (Lpju $lpju): array => (new AssetPublicResource($lpju))->resolve()
         );
+
+        return response()->json($assets);
     }
 
     public function store(Request $request)

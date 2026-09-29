@@ -202,13 +202,14 @@
             async loadData() {
                 this.loading = true; this.error = '';
                 try {
-                    const endpoints = ['/api/lpju', '/api/rambu', '/api/kecamatan'];
-                    const [lpjuRes, rambuRes, kecamatanRes] = await Promise.all(
+                    const endpoints = ['/api/assets/map', '/api/kecamatan'];
+                    const [assetsRes, kecamatanRes] = await Promise.all(
                         endpoints.map((endpoint) => window.axios.get(endpoint, { headers: { Accept: 'application/json' } }))
                     );
-                    const lpju = (lpjuRes.data || []).map((item, i) => ({ ...item, type: 'lpju', kode: `LPJU-${String(item.id ?? i + 1).padStart(4, '0')}` }));
-                    const rambu = (rambuRes.data || []).map((item, i) => ({ ...item, type: 'rambu', kode: `RAMBU-${String(item.id ?? i + 1).padStart(4, '0')}` }));
-                    this.assets = [...lpju, ...rambu];
+                    let body = assetsRes.data;
+                    while (body && body.data && !Array.isArray(body.data)) body = body.data;
+                    const assets = Array.isArray(body?.data) ? body.data : [];
+                    this.assets = assets.map((item) => ({ ...item, type: item.jenis, kode: item.qr_code || `${item.jenis === 'lpju' ? 'LPJU' : 'RAMBU'}-${String(item.id).padStart(4, '0')}` }));
                     this.kecamatanList = kecamatanRes.data || [];
                     this.renderMarkers();
                     this.fitToAssetsOrKebumen();

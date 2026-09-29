@@ -22,9 +22,10 @@ class PublicAssetApiTest extends TestCase
         $asset = $this->lpju();
 
         $response = $this->getJson('/api/lpju')->assertOk();
-        $payload = $response->json();
+        $payload = $response->json('data');
 
         $this->assertNotEmpty($payload);
+        $this->assertArrayHasKey('data', $response->json());
         $this->assertArrayHasKey('id', $payload[0]);
         $this->assertArrayHasKey('latitude', $payload[0]);
         $this->assertArrayHasKey('desa', $payload[0]);
@@ -41,9 +42,10 @@ class PublicAssetApiTest extends TestCase
         $this->rambu();
 
         $response = $this->getJson('/api/rambu')->assertOk();
-        $payload = $response->json();
+        $payload = $response->json('data');
 
         $this->assertNotEmpty($payload);
+        $this->assertArrayHasKey('data', $response->json());
         $this->assertArrayHasKey('jenis_rambu', $payload[0]);
         $this->assertArrayNotHasKey('petugas', $payload[0]);
         $this->assertArrayNotHasKey('petugas_id', $payload[0]);

@@ -27,9 +27,6 @@
             const validAssets = [];
             const lpjuLayer = window.Leaflet.layerGroup().addTo(map);
             const rambuLayer = window.Leaflet.layerGroup().addTo(map);
-            const normalize = (response) => Array.isArray(response?.data)
-                ? response.data
-                : (Array.isArray(response) ? response : (Array.isArray(response?.data?.data) ? response.data.data : []));
             const showAssets = (items, type, layer) => (items || []).forEach((item, index) => {
                 const asset = {
                     ...item,
@@ -58,10 +55,13 @@
                 ])), { padding: [28, 28], maxZoom: 14 });
             };
 
-            Promise.all([window.axios.get('/api/lpju'), window.axios.get('/api/rambu')])
-                .then(([lpju, rambu]) => {
-                    showAssets(normalize(lpju), 'lpju', lpjuLayer);
-                    showAssets(normalize(rambu), 'rambu', rambuLayer);
+            window.axios.get('/api/assets/map')
+                .then((response) => {
+                    let body = response?.data ?? response;
+                    while (body && body.data && !Array.isArray(body.data)) body = body.data;
+                    const assets = Array.isArray(body?.data) ? body.data : [];
+                    showAssets(assets.filter((asset) => asset.jenis === 'lpju'), 'lpju', lpjuLayer);
+                    showAssets(assets.filter((asset) => asset.jenis === 'rambu'), 'rambu', rambuLayer);
                     focusAssets();
                 })
                 .catch(() => {})

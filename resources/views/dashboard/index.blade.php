@@ -11,8 +11,8 @@
         <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto"><a href="{{ route('assets.map') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-navy-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-navy-800"><svg class="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15" /></svg> Buka peta aset</a><div class="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-2 text-xs font-medium text-slate-600"><span class="h-2 w-2 rounded-full bg-teal-500"></span> Sistem aktif <span class="text-slate-300">•</span> {{ now()->format('d M Y') }}</div></div>
     </div>
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        @foreach ([['label' => 'Total LPJU', 'value' => '1.248', 'meta' => '+8 aset bulan ini', 'color' => 'teal'], ['label' => 'Total Rambu', 'value' => '836', 'meta' => '+12 aset bulan ini', 'color' => 'yellow'], ['label' => 'Aduan masuk', 'value' => '24', 'meta' => '7 perlu ditindak', 'color' => 'orange'], ['label' => 'Aduan selesai', 'value' => '91%', 'meta' => '+4% dibanding bulan lalu', 'color' => 'blue']] as $stat)
-            <article class="rounded-2xl border border-border bg-white p-5 shadow-sm"><div class="flex items-start justify-between"><p class="text-sm font-medium text-slate-600">{{ $stat['label'] }}</p><span class="h-3 w-3 rounded-full bg-{{ $stat['color'] }}-400"></span></div><p class="mt-4 text-3xl font-semibold tracking-tight text-navy-900"><span x-text="stats['{{ $stat['label'] }}']">{{ $stat['value'] }}</span></p><p class="mt-2 text-xs text-slate-500">{{ $stat['meta'] }}</p></article>
+        @foreach ([['label' => 'Total LPJU', 'value' => '—', 'meta' => '—', 'color' => 'teal'], ['label' => 'Total Rambu', 'value' => '—', 'meta' => '—', 'color' => 'yellow'], ['label' => 'Aduan masuk', 'value' => '—', 'meta' => '—', 'color' => 'orange'], ['label' => 'Aduan selesai', 'value' => '—', 'meta' => '—', 'color' => 'blue']] as $stat)
+            <article class="rounded-2xl border border-border bg-white p-5 shadow-sm"><div class="flex items-start justify-between"><p class="text-sm font-medium text-slate-600">{{ $stat['label'] }}</p><span class="h-3 w-3 rounded-full bg-{{ $stat['color'] }}-400"></span></div><p class="mt-4 text-3xl font-semibold tracking-tight text-navy-900"><span x-text="stats['{{ $stat['label'] }}']">{{ $stat['value'] }}</span></p><p class="mt-2 text-xs text-slate-500" x-text="metas['{{ $stat['label'] }}']">{{ $stat['meta'] }}</p></article>
         @endforeach
     </div>
     <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(300px,0.55fr)]">
@@ -26,26 +26,31 @@ const dashboardApiBase = @json(url('/api'));
 function dashboardSummary() {
     return {
         stats: { 'Total LPJU': '—', 'Total Rambu': '—', 'Aduan masuk': '—', 'Aduan selesai': '—' },
+        metas: { 'Total LPJU': 'Memuat...', 'Total Rambu': 'Memuat...', 'Aduan masuk': 'Memuat...', 'Aduan selesai': 'Memuat...' },
         async init() {
-            const list = (response) => {
-                let value = response?.data ?? response;
-                while (value && !Array.isArray(value) && value.data !== undefined) value = value.data;
-                return Array.isArray(value) ? value : [];
-            };
             const summary = (response) => {
                 let value = response?.data ?? response;
                 while (value && value.data && typeof value.data === 'object' && !Array.isArray(value.data)) value = value.data;
                 return value || {};
             };
-            await Promise.allSettled([
-                window.axios.get(`${dashboardApiBase}/lpju`).then((response) => { this.stats['Total LPJU'] = list(response).length.toLocaleString('id-ID'); }),
-                window.axios.get(`${dashboardApiBase}/rambu`).then((response) => { this.stats['Total Rambu'] = list(response).length.toLocaleString('id-ID'); }),
-                window.axios.get(`${dashboardApiBase}/aduan/summary`).then((response) => {
-                    const data = summary(response);
-                    if (Number.isFinite(Number(data.total))) this.stats['Aduan masuk'] = Number(data.total).toLocaleString('id-ID');
-                    if (Number.isFinite(Number(data.persentase_selesai))) this.stats['Aduan selesai'] = `${Number(data.persentase_selesai)}%`;
-                }),
-            ]);
+            try {
+                const response = await window.axios.get(`${dashboardApiBase}/summary`);
+                const data = summary(response);
+                const number = (value) => Number(value).toLocaleString('id-ID');
+                if (Number.isFinite(Number(data.total_lpju))) this.stats['Total LPJU'] = number(data.total_lpju);
+                if (Number.isFinite(Number(data.total_rambu))) this.stats['Total Rambu'] = number(data.total_rambu);
+                if (Number.isFinite(Number(data.total_aduan))) this.stats['Aduan masuk'] = number(data.total_aduan);
+                if (Number.isFinite(Number(data.persentase_selesai))) this.stats['Aduan selesai'] = `${Number(data.persentase_selesai)}%`;
+                this.metas['Total LPJU'] = `+${number(data.lpju_baru_bulan_ini ?? 0)} aset bulan ini`;
+                this.metas['Total Rambu'] = `+${number(data.rambu_baru_bulan_ini ?? 0)} aset bulan ini`;
+                this.metas['Aduan masuk'] = `${number(data.perlu_ditindak ?? 0)} perlu ditindak`;
+                this.metas['Aduan selesai'] = `${number(data.selesai ?? 0)} dari ${number(data.total_aduan ?? 0)} aduan`;
+            } catch (error) {
+                this.metas['Total LPJU'] = 'Gagal memuat ringkasan.';
+                this.metas['Total Rambu'] = 'Gagal memuat ringkasan.';
+                this.metas['Aduan masuk'] = 'Gagal memuat ringkasan.';
+                this.metas['Aduan selesai'] = 'Gagal memuat ringkasan.';
+            }
         },
     };
 }
@@ -80,15 +85,13 @@ function dashboardMapPreview() {
                 window.Leaflet.control.zoom({ position: 'bottomright' }).addTo(this.map); this.mapError = '';
                 const tiles = window.Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(this.map);
                 tiles.on('tileload', () => { this.tileError = ''; this.mapError = ''; }); tiles.on('tileerror', () => { this.tileError = 'Peta dasar gagal dimuat.'; });
-                const normalize = (response) => { let value = response?.data ?? response; while (value && !Array.isArray(value) && value.data !== undefined) value = value.data; return Array.isArray(value) ? value : []; };
-                const results = await Promise.allSettled([window.axios.get(`${dashboardApiBase}/lpju`), window.axios.get(`${dashboardApiBase}/rambu`)]);
-                let loaded = 0;
-                for (const [result, type] of [[results[0], 'lpju'], [results[1], 'rambu']]) {
-                    if (result.status === 'rejected') continue;
-                    const assets = normalize(result.value); this.counts[type] = assets.length; loaded++;
-                    assets.forEach((asset) => { const lat = Number.parseFloat(asset.latitude), lng = Number.parseFloat(asset.longitude); if (!Number.isFinite(lat) || !Number.isFinite(lng)) return; const item = { ...asset, type, kode: `${type === 'lpju' ? 'LPJU' : 'RAMBU'}-${String(asset.id).padStart(4, '0')}` }; try { window.Leaflet.marker([lat, lng], { icon: window.assetMarkerIcon(item), title: item.kode }).bindTooltip(item.kode, { direction: 'top' }).addTo(this.map); } catch (error) { this.assetLayerError = 'Sebaran aset belum dapat dimuat.'; } });
-                }
-                if (loaded < 2) this.assetLayerError = 'Sebaran aset belum dapat dimuat.';
+                const response = await window.axios.get(`${dashboardApiBase}/assets/map`);
+                let body = response?.data ?? response;
+                while (body && body.data && !Array.isArray(body.data)) body = body.data;
+                const assets = Array.isArray(body?.data) ? body.data : [];
+                this.counts.lpju = Number(body.total_lpju ?? 0); this.counts.rambu = Number(body.total_rambu ?? 0);
+                assets.forEach((asset) => { const lat = Number.parseFloat(asset.latitude), lng = Number.parseFloat(asset.longitude); if (!Number.isFinite(lat) || !Number.isFinite(lng)) return; const item = { ...asset, type: asset.jenis, kode: asset.qr_code || `${asset.jenis === 'lpju' ? 'LPJU' : 'RAMBU'}-${String(asset.id).padStart(4, '0')}` }; try { window.Leaflet.marker([lat, lng], { icon: window.assetMarkerIcon(item), title: item.kode }).bindTooltip(item.kode, { direction: 'top' }).addTo(this.map); } catch (error) { this.assetLayerError = 'Sebaran aset belum dapat dimuat.'; } });
+                if (body.truncated) this.assetLayerError = 'Sebagian marker tidak ditampilkan karena batas peta.';
             } catch (error) { this.mapError = 'Peta tidak dapat dibuat.'; }
             finally { const remaining = Math.max(0, 600 - (performance.now() - startedAt)); setTimeout(() => { this.mapLoading = false; if (this.map) this.map.invalidateSize(); }, remaining); }
         },

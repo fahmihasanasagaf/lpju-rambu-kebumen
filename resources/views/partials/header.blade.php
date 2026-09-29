@@ -1,5 +1,5 @@
 <header class="sticky top-0 z-30 flex w-full min-h-20 items-center justify-between border-b border-border bg-white px-4 shadow-sm sm:px-6 lg:px-8">
-    <div class="pl-14 lg:pl-0">
+    <div class="pl-16 lg:pl-0">
         <p class="text-xs font-semibold uppercase tracking-widest text-teal-600">Panel internal</p>
         <h1 class="text-lg font-semibold text-navy-900">@yield('page-title', 'Dashboard operasional')</h1>
     </div>

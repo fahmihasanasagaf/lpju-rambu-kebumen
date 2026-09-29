@@ -58,7 +58,54 @@ class WebAuthTest extends TestCase
 
         $response->assertOk()->assertJsonStructure(['user', 'token']);
         $this->assertAuthenticatedAs($user, 'web');
-        $this->get('/dashboard')->assertOk();
+
+        foreach (['/dashboard', '/history', '/assets/lpju', '/assets/rambu', '/complaints', '/assets/map'] as $uri) {
+            $this->get($uri)->assertOk();
+        }
+    }
+
+    public function test_login_with_wrong_password_rejects_without_opening_a_session(): void
+    {
+        Http::fake([
+            'google.com/recaptcha/api/siteverify' => Http::response(['success' => true]),
+        ]);
+        $user = User::factory()->create([
+            'email' => 'operator@example.test',
+            'password' => 'password123',
+            'role' => 'operator',
+        ]);
+
+        $response = $this->postJson('/api/login', [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+            'captcha_token' => 'test-token',
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['email']);
+        $this->assertGuest('web');
+        $this->get('/dashboard')->assertRedirect('/login');
+    }
+
+    public function test_login_without_captcha_token_is_rejected_before_any_session(): void
+    {
+        Http::fake();
+
+        $user = User::factory()->create([
+            'email' => 'operator@example.test',
+            'password' => 'password123',
+            'role' => 'operator',
+        ]);
+
+        $response = $this->postJson('/api/login', [
+            'email' => $user->email,
+            'password' => 'password123',
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['captcha_token']);
+        Http::assertNothingSent();
+        $this->assertGuest('web');
     }
 
     public function test_logout_clears_web_session_and_revokes_bearer_token(): void

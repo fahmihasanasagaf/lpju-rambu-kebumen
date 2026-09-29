@@ -7,18 +7,54 @@ use App\Http\Resources\AssetInternalResource;
 use App\Http\Resources\AssetPublicResource;
 use App\Models\Histori;
 use App\Models\Rambu;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class RambuController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json(
-            Rambu::with(['desa.kecamatan'])->get()
-                ->map(fn (Rambu $rambu) => (new AssetPublicResource($rambu))->resolve())
+        $perPage = min(max($request->integer('per_page', 15), 1), 100);
+
+        if ($request->input('distinct') === 'tahun_anggaran') {
+            return response()->json(['data' => Rambu::whereNotNull('tahun_anggaran')
+                ->distinct()
+                ->orderByDesc('tahun_anggaran')
+                ->pluck('tahun_anggaran')
+                ->all()]);
+        }
+
+        $query = Rambu::with(['desa.kecamatan'])->orderBy('id');
+
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function (Builder $builder) use ($search): void {
+                $builder->where('qr_code', 'like', "%{$search}%")
+                    ->orWhere('alamat', 'like', "%{$search}%")
+                    ->orWhere('jenis_rambu', 'like', "%{$search}%")
+                    ->orWhereHas('desa.kecamatan', fn (Builder $kecamatan) => $kecamatan->where('kecamatan', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->string('status')->toString());
+        }
+
+        if ($request->filled('tahun_anggaran')) {
+            $query->where('tahun_anggaran', $request->integer('tahun_anggaran'));
+        }
+
+        if ($request->filled('jenis_rambu')) {
+            $query->where('jenis_rambu', 'like', '%'.$request->string('jenis_rambu')->toString().'%');
+        }
+
+        $assets = $query->paginate($perPage)->through(
+            fn (Rambu $rambu): array => (new AssetPublicResource($rambu))->resolve()
         );
+
+        return response()->json($assets);
     }
 
     public function store(Request $request)
