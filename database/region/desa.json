@@ -1,0 +1,4142 @@
+[
+    {
+        "id": 1,
+        "kd_kec": "01",
+        "kd_desa": "2001",
+        "desa": "Argopeni",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.743764",
+        "longitude": "109.39861"
+    },
+    {
+        "id": 2,
+        "kd_kec": "01",
+        "kd_desa": "2002",
+        "desa": "Karangduwur",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.75611",
+        "longitude": "109.40889"
+    },
+    {
+        "id": 3,
+        "kd_kec": "01",
+        "kd_desa": "2003",
+        "desa": "Srati",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.75472",
+        "longitude": "109.42333"
+    },
+    {
+        "id": 4,
+        "kd_kec": "01",
+        "kd_desa": "2004",
+        "desa": "Pasir",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.760068",
+        "longitude": "109.445101"
+    },
+    {
+        "id": 5,
+        "kd_kec": "01",
+        "kd_desa": "2005",
+        "desa": "Jintung",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.74722",
+        "longitude": "109.43389"
+    },
+    {
+        "id": 6,
+        "kd_kec": "01",
+        "kd_desa": "2006",
+        "desa": "Banjararjo",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.74528",
+        "longitude": "109.44472"
+    },
+    {
+        "id": 7,
+        "kd_kec": "01",
+        "kd_desa": "2007",
+        "desa": "Argosari",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.72722",
+        "longitude": "109.42861"
+    },
+    {
+        "id": 8,
+        "kd_kec": "01",
+        "kd_desa": "2008",
+        "desa": "Watukelir",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.70806",
+        "longitude": "109.44611"
+    },
+    {
+        "id": 9,
+        "kd_kec": "01",
+        "kd_desa": "2009",
+        "desa": "Kalibangkang",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.71111",
+        "longitude": "109.42778"
+    },
+    {
+        "id": 10,
+        "kd_kec": "01",
+        "kd_desa": "2010",
+        "desa": "Tlogosari",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.700859",
+        "longitude": "109.416902"
+    },
+    {
+        "id": 11,
+        "kd_kec": "01",
+        "kd_desa": "2011",
+        "desa": "Kalipoh",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.72694",
+        "longitude": "109.4075"
+    },
+    {
+        "id": 12,
+        "kd_kec": "01",
+        "kd_desa": "2012",
+        "desa": "Ayah",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.69917",
+        "longitude": "109.43222"
+    },
+    {
+        "id": 13,
+        "kd_kec": "01",
+        "kd_desa": "2013",
+        "desa": "Candirenggo",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.68722",
+        "longitude": "109.39861"
+    },
+    {
+        "id": 14,
+        "kd_kec": "01",
+        "kd_desa": "2014",
+        "desa": "Mangunweni",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.68384",
+        "longitude": "109.419456"
+    },
+    {
+        "id": 15,
+        "kd_kec": "01",
+        "kd_desa": "2015",
+        "desa": "Jatijajar",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.67639",
+        "longitude": "109.43528"
+    },
+    {
+        "id": 16,
+        "kd_kec": "01",
+        "kd_desa": "2016",
+        "desa": "Demangsari",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.65806",
+        "longitude": "109.40333"
+    },
+    {
+        "id": 17,
+        "kd_kec": "01",
+        "kd_desa": "2017",
+        "desa": "Bulurejo",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.670720",
+        "longitude": "109.393473"
+    },
+    {
+        "id": 18,
+        "kd_kec": "01",
+        "kd_desa": "2018",
+        "desa": "Kedungweru",
+        "kec_dtks": "AYAH",
+        "latitude": "-7.653546",
+        "longitude": "109.393225"
+    },
+    {
+        "id": 19,
+        "kd_kec": "02",
+        "kd_desa": "2001",
+        "desa": "Karangbolong",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.75389",
+        "longitude": "109.45889"
+    },
+    {
+        "id": 20,
+        "kd_kec": "02",
+        "kd_desa": "2002",
+        "desa": "Jladri",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.74028",
+        "longitude": "109.46528"
+    },
+    {
+        "id": 21,
+        "kd_kec": "02",
+        "kd_desa": "2003",
+        "desa": "Adiwarno",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.72722",
+        "longitude": "109.47528"
+    },
+    {
+        "id": 22,
+        "kd_kec": "02",
+        "kd_desa": "2004",
+        "desa": "Rangkah",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.7125",
+        "longitude": "109.48028"
+    },
+    {
+        "id": 23,
+        "kd_kec": "02",
+        "kd_desa": "2005",
+        "desa": "Wonodadi",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.710334",
+        "longitude": "109.466867"
+    },
+    {
+        "id": 24,
+        "kd_kec": "02",
+        "kd_desa": "2006",
+        "desa": "Geblug",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.70472",
+        "longitude": "109.48083"
+    },
+    {
+        "id": 25,
+        "kd_kec": "02",
+        "kd_desa": "2007",
+        "desa": "Rogodadi",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.69806",
+        "longitude": "109.48028"
+    },
+    {
+        "id": 26,
+        "kd_kec": "02",
+        "kd_desa": "2008",
+        "desa": "Pakuran",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.700707",
+        "longitude": "109.465162"
+    },
+    {
+        "id": 27,
+        "kd_kec": "02",
+        "kd_desa": "2009",
+        "desa": "Buayan",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.66972",
+        "longitude": "109.4875"
+    },
+    {
+        "id": 28,
+        "kd_kec": "02",
+        "kd_desa": "2010",
+        "desa": "Sikayu",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.66722",
+        "longitude": "109.47972"
+    },
+    {
+        "id": 29,
+        "kd_kec": "02",
+        "kd_desa": "2011",
+        "desa": "Karangsari",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.655628",
+        "longitude": "109.487644"
+    },
+    {
+        "id": 30,
+        "kd_kec": "02",
+        "kd_desa": "2012",
+        "desa": "Rogodono",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.64667",
+        "longitude": "109.48306"
+    },
+    {
+        "id": 31,
+        "kd_kec": "02",
+        "kd_desa": "2013",
+        "desa": "Banyumudal",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.64694",
+        "longitude": "109.47167"
+    },
+    {
+        "id": 32,
+        "kd_kec": "02",
+        "kd_desa": "2014",
+        "desa": "Tugu",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.637736",
+        "longitude": "109.44095"
+    },
+    {
+        "id": 33,
+        "kd_kec": "02",
+        "kd_desa": "2015",
+        "desa": "Nogoraji",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.63139",
+        "longitude": "109.47111"
+    },
+    {
+        "id": 34,
+        "kd_kec": "02",
+        "kd_desa": "2016",
+        "desa": "Mergosono",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.631305",
+        "longitude": "109.484646"
+    },
+    {
+        "id": 35,
+        "kd_kec": "02",
+        "kd_desa": "2017",
+        "desa": "Semampir",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.619238",
+        "longitude": "109.484779"
+    },
+    {
+        "id": 36,
+        "kd_kec": "02",
+        "kd_desa": "2018",
+        "desa": "Jogomulyo",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.62556",
+        "longitude": "109.46"
+    },
+    {
+        "id": 37,
+        "kd_kec": "02",
+        "kd_desa": "2019",
+        "desa": "Purbowangi",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.6125",
+        "longitude": "109.47861"
+    },
+    {
+        "id": 38,
+        "kd_kec": "02",
+        "kd_desa": "2020",
+        "desa": "Jatiroto",
+        "kec_dtks": "BUAYAN",
+        "latitude": "-7.61028",
+        "longitude": "109.46361"
+    },
+    {
+        "id": 39,
+        "kd_kec": "03",
+        "kd_desa": "2001",
+        "desa": "Tambakmulyo",
+        "kec_dtks": "PURING",
+        "latitude": "-7.74889",
+        "longitude": "109.49333"
+    },
+    {
+        "id": 40,
+        "kd_kec": "03",
+        "kd_desa": "2002",
+        "desa": "Surorejan",
+        "kec_dtks": "PURING",
+        "latitude": "-7.75528",
+        "longitude": "109.51389"
+    },
+    {
+        "id": 41,
+        "kd_kec": "03",
+        "kd_desa": "2003",
+        "desa": "Waluyorejo",
+        "kec_dtks": "PURING",
+        "latitude": "-7.75472",
+        "longitude": "109.53306"
+    },
+    {
+        "id": 42,
+        "kd_kec": "03",
+        "kd_desa": "2004",
+        "desa": "Sidoharjo",
+        "kec_dtks": "PURING",
+        "latitude": "-7.760673",
+        "longitude": "109.547851"
+    },
+    {
+        "id": 43,
+        "kd_kec": "03",
+        "kd_desa": "2005",
+        "desa": "Puliharjo",
+        "kec_dtks": "PURING",
+        "latitude": "-7.75167",
+        "longitude": "109.55528"
+    },
+    {
+        "id": 44,
+        "kd_kec": "03",
+        "kd_desa": "2006",
+        "desa": "Purwosari",
+        "kec_dtks": "PURING",
+        "latitude": "-7.741432",
+        "longitude": "109.568550"
+    },
+    {
+        "id": 45,
+        "kd_kec": "03",
+        "kd_desa": "2007",
+        "desa": "Arjowinangun",
+        "kec_dtks": "PURING",
+        "latitude": "-7.725366",
+        "longitude": "109.564479"
+    },
+    {
+        "id": 46,
+        "kd_kec": "03",
+        "kd_desa": "2008",
+        "desa": "Krandegan",
+        "kec_dtks": "PURING",
+        "latitude": "-7.73528",
+        "longitude": "109.55444"
+    },
+    {
+        "id": 47,
+        "kd_kec": "03",
+        "kd_desa": "2009",
+        "desa": "Kaleng",
+        "kec_dtks": "PURING",
+        "latitude": "-7.74167",
+        "longitude": "109.54472"
+    },
+    {
+        "id": 48,
+        "kd_kec": "03",
+        "kd_desa": "2010",
+        "desa": "Tukinggedong",
+        "kec_dtks": "PURING",
+        "latitude": "-7.73333",
+        "longitude": "109.53778"
+    },
+    {
+        "id": 49,
+        "kd_kec": "03",
+        "kd_desa": "2011",
+        "desa": "Purwoharjo",
+        "kec_dtks": "PURING",
+        "latitude": "-7.73278",
+        "longitude": "109.53111"
+    },
+    {
+        "id": 50,
+        "kd_kec": "03",
+        "kd_desa": "2012",
+        "desa": "Banjarejo",
+        "kec_dtks": "PURING",
+        "latitude": "-7.738304",
+        "longitude": "109.503325"
+    },
+    {
+        "id": 51,
+        "kd_kec": "03",
+        "kd_desa": "2013",
+        "desa": "Wetonkulon",
+        "kec_dtks": "PURING",
+        "latitude": "-7.72751",
+        "longitude": "109.492627"
+    },
+    {
+        "id": 52,
+        "kd_kec": "03",
+        "kd_desa": "2014",
+        "desa": "Pesuruhan",
+        "kec_dtks": "PURING",
+        "latitude": "-7.72",
+        "longitude": "109.48972"
+    },
+    {
+        "id": 53,
+        "kd_kec": "03",
+        "kd_desa": "2015",
+        "desa": "Wetonwetan",
+        "kec_dtks": "PURING",
+        "latitude": "-7.7233",
+        "longitude": "109.499385"
+    },
+    {
+        "id": 54,
+        "kd_kec": "03",
+        "kd_desa": "2016",
+        "desa": "Kedalemankulon",
+        "kec_dtks": "PURING",
+        "latitude": "-7.72113",
+        "longitude": "109.504147"
+    },
+    {
+        "id": 55,
+        "kd_kec": "03",
+        "kd_desa": "2017",
+        "desa": "Kedalemanwetan",
+        "kec_dtks": "PURING",
+        "latitude": "-7.73",
+        "longitude": "109.51"
+    },
+    {
+        "id": 56,
+        "kd_kec": "03",
+        "kd_desa": "2018",
+        "desa": "Srusuhjurutengah",
+        "kec_dtks": "PURING",
+        "latitude": "-7.72899",
+        "longitude": "109.517003"
+    },
+    {
+        "id": 57,
+        "kd_kec": "03",
+        "kd_desa": "2019",
+        "desa": "Sitiadi",
+        "kec_dtks": "PURING",
+        "latitude": "-7.72694",
+        "longitude": "109.52472"
+    },
+    {
+        "id": 58,
+        "kd_kec": "03",
+        "kd_desa": "2020",
+        "desa": "Bumirejo",
+        "kec_dtks": "PURING",
+        "latitude": "-7.721909",
+        "longitude": "109.542957"
+    },
+    {
+        "id": 59,
+        "kd_kec": "03",
+        "kd_desa": "2021",
+        "desa": "Madurejo",
+        "kec_dtks": "PURING",
+        "latitude": "-7.69917",
+        "longitude": "109.53528"
+    },
+    {
+        "id": 60,
+        "kd_kec": "03",
+        "kd_desa": "2022",
+        "desa": "Sidobunder",
+        "kec_dtks": "PURING",
+        "latitude": "-7.70333",
+        "longitude": "109.52389"
+    },
+    {
+        "id": 61,
+        "kd_kec": "03",
+        "kd_desa": "2023",
+        "desa": "Sidodadi",
+        "kec_dtks": "PURING",
+        "latitude": "-7.697701",
+        "longitude": "109.507256"
+    },
+    {
+        "id": 62,
+        "kd_kec": "04",
+        "kd_desa": "2001",
+        "desa": "Karangrejo",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.753913",
+        "longitude": "109.567180"
+    },
+    {
+        "id": 63,
+        "kd_kec": "04",
+        "kd_desa": "2002",
+        "desa": "Karanggadung",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.76611",
+        "longitude": "109.58361"
+    },
+    {
+        "id": 64,
+        "kd_kec": "04",
+        "kd_desa": "2003",
+        "desa": "Tegalretno",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.76972",
+        "longitude": "109.59917"
+    },
+    {
+        "id": 65,
+        "kd_kec": "04",
+        "kd_desa": "2004",
+        "desa": "Ampelsari",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.755451",
+        "longitude": "109.597102"
+    },
+    {
+        "id": 66,
+        "kd_kec": "04",
+        "kd_desa": "2005",
+        "desa": "Munggu",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.751125",
+        "longitude": "109.586249"
+    },
+    {
+        "id": 67,
+        "kd_kec": "04",
+        "kd_desa": "2006",
+        "desa": "Kewangunan",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.73444",
+        "longitude": "109.57611"
+    },
+    {
+        "id": 68,
+        "kd_kec": "04",
+        "kd_desa": "2007",
+        "desa": "Karangduwur",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.745214",
+        "longitude": "109.584343"
+    },
+    {
+        "id": 69,
+        "kd_kec": "04",
+        "kd_desa": "2008",
+        "desa": "Petanahan",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.73917",
+        "longitude": "109.59056"
+    },
+    {
+        "id": 70,
+        "kd_kec": "04",
+        "kd_desa": "2009",
+        "desa": "Kebonsari",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.725710",
+        "longitude": "109.595492"
+    },
+    {
+        "id": 71,
+        "kd_kec": "04",
+        "kd_desa": "2010",
+        "desa": "Grogolpenatus",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.74056",
+        "longitude": "109.59972"
+    },
+    {
+        "id": 72,
+        "kd_kec": "04",
+        "kd_desa": "2011",
+        "desa": "Grogolbeningsari",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.74111",
+        "longitude": "109.60639"
+    },
+    {
+        "id": 73,
+        "kd_kec": "04",
+        "kd_desa": "2012",
+        "desa": "Jogomertan",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.74667",
+        "longitude": "109.61"
+    },
+    {
+        "id": 74,
+        "kd_kec": "04",
+        "kd_desa": "2013",
+        "desa": "Tanjungsari",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.722304",
+        "longitude": "109.614504"
+    },
+    {
+        "id": 75,
+        "kd_kec": "04",
+        "kd_desa": "2014",
+        "desa": "Sidomulyo",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.708718",
+        "longitude": "109.616784"
+    },
+    {
+        "id": 76,
+        "kd_kec": "04",
+        "kd_desa": "2015",
+        "desa": "Grujugan",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.717298",
+        "longitude": "109.606926"
+    },
+    {
+        "id": 77,
+        "kd_kec": "04",
+        "kd_desa": "2016",
+        "desa": "Kritig",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.70778",
+        "longitude": "109.60444"
+    },
+    {
+        "id": 78,
+        "kd_kec": "04",
+        "kd_desa": "2017",
+        "desa": "Nampudadi",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.71333",
+        "longitude": "109.59444"
+    },
+    {
+        "id": 79,
+        "kd_kec": "04",
+        "kd_desa": "2018",
+        "desa": "Tresnorejo",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.71",
+        "longitude": "109.58"
+    },
+    {
+        "id": 80,
+        "kd_kec": "04",
+        "kd_desa": "2019",
+        "desa": "Podourip",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.70222",
+        "longitude": "109.58806"
+    },
+    {
+        "id": 81,
+        "kd_kec": "04",
+        "kd_desa": "2020",
+        "desa": "Jatimulyo",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.689991",
+        "longitude": "109.594783"
+    },
+    {
+        "id": 82,
+        "kd_kec": "04",
+        "kd_desa": "2021",
+        "desa": "Banjarwinangun",
+        "kec_dtks": "PETANAHAN",
+        "latitude": "-7.70194",
+        "longitude": "109.61"
+    },
+    {
+        "id": 83,
+        "kd_kec": "05",
+        "kd_desa": "2001",
+        "desa": "Jogosimo",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.769355",
+        "longitude": "109.616189"
+    },
+    {
+        "id": 84,
+        "kd_kec": "05",
+        "kd_desa": "2002",
+        "desa": "Tanggulangin",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.769739",
+        "longitude": "109.632415"
+    },
+    {
+        "id": 85,
+        "kd_kec": "05",
+        "kd_desa": "2003",
+        "desa": "Pandanlor",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.766275",
+        "longitude": "109.63936"
+    },
+    {
+        "id": 86,
+        "kd_kec": "05",
+        "kd_desa": "2004",
+        "desa": "Tambakprogaten",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.76278",
+        "longitude": "109.63167"
+    },
+    {
+        "id": 87,
+        "kd_kec": "05",
+        "kd_desa": "2005",
+        "desa": "Gebangsari",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.747885",
+        "longitude": "109.617373"
+    },
+    {
+        "id": 88,
+        "kd_kec": "05",
+        "kd_desa": "2006",
+        "desa": "Klegenrejo",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.75056",
+        "longitude": "109.62583"
+    },
+    {
+        "id": 89,
+        "kd_kec": "05",
+        "kd_desa": "2007",
+        "desa": "Bendogarap",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.750523",
+        "longitude": "109.638538"
+    },
+    {
+        "id": 90,
+        "kd_kec": "05",
+        "kd_desa": "2008",
+        "desa": "Kedungsari",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.739236",
+        "longitude": "109.646183"
+    },
+    {
+        "id": 91,
+        "kd_kec": "05",
+        "kd_desa": "2009",
+        "desa": "Jerukagung",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.73333",
+        "longitude": "109.64639"
+    },
+    {
+        "id": 92,
+        "kd_kec": "05",
+        "kd_desa": "2010",
+        "desa": "Klegenwonosari",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.73944",
+        "longitude": "109.635"
+    },
+    {
+        "id": 93,
+        "kd_kec": "05",
+        "kd_desa": "2011",
+        "desa": "Klirong",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.735",
+        "longitude": "109.62139"
+    },
+    {
+        "id": 94,
+        "kd_kec": "05",
+        "kd_desa": "2012",
+        "desa": "Kaliwungu",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.722979",
+        "longitude": "109.628864"
+    },
+    {
+        "id": 95,
+        "kd_kec": "05",
+        "kd_desa": "2013",
+        "desa": "Jatimalang",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.72583",
+        "longitude": "109.63806"
+    },
+    {
+        "id": 96,
+        "kd_kec": "05",
+        "kd_desa": "2014",
+        "desa": "Karangglonggong",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.72306",
+        "longitude": "109.64722"
+    },
+    {
+        "id": 97,
+        "kd_kec": "05",
+        "kd_desa": "2015",
+        "desa": "Ranterejo",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.72722",
+        "longitude": "109.655"
+    },
+    {
+        "id": 98,
+        "kd_kec": "05",
+        "kd_desa": "2016",
+        "desa": "Wotbuwono",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.715",
+        "longitude": "109.65278"
+    },
+    {
+        "id": 99,
+        "kd_kec": "05",
+        "kd_desa": "2017",
+        "desa": "Tambakagung",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.71389",
+        "longitude": "109.64139"
+    },
+    {
+        "id": 100,
+        "kd_kec": "05",
+        "kd_desa": "2018",
+        "desa": "Sitirejo",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.716919",
+        "longitude": "109.631884"
+    },
+    {
+        "id": 101,
+        "kd_kec": "05",
+        "kd_desa": "2019",
+        "desa": "Gadungrejo",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.71361",
+        "longitude": "109.62917"
+    },
+    {
+        "id": 102,
+        "kd_kec": "05",
+        "kd_desa": "2020",
+        "desa": "Dorowati",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.70611",
+        "longitude": "109.62667"
+    },
+    {
+        "id": 103,
+        "kd_kec": "05",
+        "kd_desa": "2021",
+        "desa": "Bumiharjo",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.689189",
+        "longitude": "109.626025"
+    },
+    {
+        "id": 104,
+        "kd_kec": "05",
+        "kd_desa": "2022",
+        "desa": "Kebadongan",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.6975",
+        "longitude": "109.63139"
+    },
+    {
+        "id": 105,
+        "kd_kec": "05",
+        "kd_desa": "2023",
+        "desa": "Podoluhur",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.6975",
+        "longitude": "109.64306"
+    },
+    {
+        "id": 106,
+        "kd_kec": "05",
+        "kd_desa": "2024",
+        "desa": "Kedungwinangun",
+        "kec_dtks": "KLIRONG",
+        "latitude": "-7.69972",
+        "longitude": "109.65306"
+    },
+    {
+        "id": 107,
+        "kd_kec": "06",
+        "kd_desa": "2001",
+        "desa": "Ayamputih",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.77389",
+        "longitude": "109.65361"
+    },
+    {
+        "id": 108,
+        "kd_kec": "06",
+        "kd_desa": "2002",
+        "desa": "Setrojenar",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.77972",
+        "longitude": "109.66667"
+    },
+    {
+        "id": 109,
+        "kd_kec": "06",
+        "kd_desa": "2003",
+        "desa": "Brecong",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.78278",
+        "longitude": "109.68389"
+    },
+    {
+        "id": 110,
+        "kd_kec": "06",
+        "kd_desa": "2004",
+        "desa": "Banjurpasar",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.765",
+        "longitude": "109.69722"
+    },
+    {
+        "id": 111,
+        "kd_kec": "06",
+        "kd_desa": "2005",
+        "desa": "Indrosari",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.75083",
+        "longitude": "109.70194"
+    },
+    {
+        "id": 112,
+        "kd_kec": "06",
+        "kd_desa": "2006",
+        "desa": "Buluspesantren",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.75028",
+        "longitude": "109.69139"
+    },
+    {
+        "id": 113,
+        "kd_kec": "06",
+        "kd_desa": "2007",
+        "desa": "Banjurmukadan",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.76333",
+        "longitude": "109.69"
+    },
+    {
+        "id": 114,
+        "kd_kec": "06",
+        "kd_desa": "2008",
+        "desa": "Waluyo",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.768143",
+        "longitude": "109.679063"
+    },
+    {
+        "id": 115,
+        "kd_kec": "06",
+        "kd_desa": "2009",
+        "desa": "Bocor",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.75722",
+        "longitude": "109.66667"
+    },
+    {
+        "id": 116,
+        "kd_kec": "06",
+        "kd_desa": "2010",
+        "desa": "Maduretno",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.75889",
+        "longitude": "109.65361"
+    },
+    {
+        "id": 117,
+        "kd_kec": "06",
+        "kd_desa": "2011",
+        "desa": "Ambalkumolo",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.74833",
+        "longitude": "109.65611"
+    },
+    {
+        "id": 118,
+        "kd_kec": "06",
+        "kd_desa": "2012",
+        "desa": "Rantewringin",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.73389",
+        "longitude": "109.66139"
+    },
+    {
+        "id": 119,
+        "kd_kec": "06",
+        "kd_desa": "2013",
+        "desa": "Tambakrejo",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.738288",
+        "longitude": "109.665422"
+    },
+    {
+        "id": 120,
+        "kd_kec": "06",
+        "kd_desa": "2014",
+        "desa": "Sangubanyu",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.735",
+        "longitude": "109.68333"
+    },
+    {
+        "id": 121,
+        "kd_kec": "06",
+        "kd_desa": "2015",
+        "desa": "Arjowinangun",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.742576",
+        "longitude": "109.691021"
+    },
+    {
+        "id": 122,
+        "kd_kec": "06",
+        "kd_desa": "2016",
+        "desa": "Ampih",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.74222",
+        "longitude": "109.70667"
+    },
+    {
+        "id": 123,
+        "kd_kec": "06",
+        "kd_desa": "2017",
+        "desa": "Jogopaten",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.7275",
+        "longitude": "109.7075"
+    },
+    {
+        "id": 124,
+        "kd_kec": "06",
+        "kd_desa": "2018",
+        "desa": "Klapasawit",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.726309",
+        "longitude": "109.690609"
+    },
+    {
+        "id": 125,
+        "kd_kec": "06",
+        "kd_desa": "2019",
+        "desa": "Sidomoro",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.73",
+        "longitude": "109.68"
+    },
+    {
+        "id": 126,
+        "kd_kec": "06",
+        "kd_desa": "2020",
+        "desa": "Tanjungrejo",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.725005",
+        "longitude": "109.669628"
+    },
+    {
+        "id": 127,
+        "kd_kec": "06",
+        "kd_desa": "2021",
+        "desa": "Tanjungsari",
+        "kec_dtks": "BULUSPESANTREN",
+        "latitude": "-7.721101",
+        "longitude": "109.662386"
+    },
+    {
+        "id": 128,
+        "kd_kec": "07",
+        "kd_desa": "2001",
+        "desa": "Entak",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.79278",
+        "longitude": "109.70417"
+    },
+    {
+        "id": 129,
+        "kd_kec": "07",
+        "kd_desa": "2002",
+        "desa": "Plempukankembaran",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.78111",
+        "longitude": "109.70528"
+    },
+    {
+        "id": 130,
+        "kd_kec": "07",
+        "kd_desa": "2003",
+        "desa": "Kenoyojayan",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.78972",
+        "longitude": "109.71639"
+    },
+    {
+        "id": 131,
+        "kd_kec": "07",
+        "kd_desa": "2004",
+        "desa": "Ambalresmi",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.79167",
+        "longitude": "109.72611"
+    },
+    {
+        "id": 132,
+        "kd_kec": "07",
+        "kd_desa": "2005",
+        "desa": "Kaibonpetangkuran",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.797375",
+        "longitude": "109.736619"
+    },
+    {
+        "id": 133,
+        "kd_kec": "07",
+        "kd_desa": "2006",
+        "desa": "Kaibon",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.797375",
+        "longitude": "109.736619"
+    },
+    {
+        "id": 134,
+        "kd_kec": "07",
+        "kd_desa": "2007",
+        "desa": "Sumberjati",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.79972",
+        "longitude": "109.75667"
+    },
+    {
+        "id": 135,
+        "kd_kec": "07",
+        "kd_desa": "2008",
+        "desa": "Blengorwetan",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.78807",
+        "longitude": "109.767703"
+    },
+    {
+        "id": 136,
+        "kd_kec": "07",
+        "kd_desa": "2009",
+        "desa": "Blengorkulon",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.78221",
+        "longitude": "109.760866"
+    },
+    {
+        "id": 137,
+        "kd_kec": "07",
+        "kd_desa": "2010",
+        "desa": "Benerwetan",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.77997",
+        "longitude": "109.753695"
+    },
+    {
+        "id": 138,
+        "kd_kec": "07",
+        "kd_desa": "2011",
+        "desa": "Benerkulon",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.7797",
+        "longitude": "109.744153"
+    },
+    {
+        "id": 139,
+        "kd_kec": "07",
+        "kd_desa": "2012",
+        "desa": "Ambalkliwonan",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.77139",
+        "longitude": "109.73389"
+    },
+    {
+        "id": 140,
+        "kd_kec": "07",
+        "kd_desa": "2013",
+        "desa": "Pasarsenen",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.76972",
+        "longitude": "109.72694"
+    },
+    {
+        "id": 141,
+        "kd_kec": "07",
+        "kd_desa": "2014",
+        "desa": "Pucangan",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.773592",
+        "longitude": "109.720305"
+    },
+    {
+        "id": 142,
+        "kd_kec": "07",
+        "kd_desa": "2015",
+        "desa": "Ambalkebrek",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.76472",
+        "longitude": "109.71583"
+    },
+    {
+        "id": 143,
+        "kd_kec": "07",
+        "kd_desa": "2016",
+        "desa": "Gondanglegi",
+        "kec_dtks": "AMBAL",
+        "latitude": "7.775753",
+        "longitude": "109.706216"
+    },
+    {
+        "id": 144,
+        "kd_kec": "07",
+        "kd_desa": "2017",
+        "desa": "Banjarsari",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.735066",
+        "longitude": "109.715115"
+    },
+    {
+        "id": 145,
+        "kd_kec": "07",
+        "kd_desa": "2018",
+        "desa": "Lajer",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.745768",
+        "longitude": "109.724699"
+    },
+    {
+        "id": 146,
+        "kd_kec": "07",
+        "kd_desa": "2019",
+        "desa": "Singosari",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.755942",
+        "longitude": "109.733874"
+    },
+    {
+        "id": 147,
+        "kd_kec": "07",
+        "kd_desa": "2020",
+        "desa": "Sidoluhur",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.76583",
+        "longitude": "109.74611"
+    },
+    {
+        "id": 148,
+        "kd_kec": "07",
+        "kd_desa": "2021",
+        "desa": "Sinungrejo",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.75278",
+        "longitude": "109.74306"
+    },
+    {
+        "id": 149,
+        "kd_kec": "07",
+        "kd_desa": "2022",
+        "desa": "Ambarwinangun",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.74833",
+        "longitude": "109.75778"
+    },
+    {
+        "id": 150,
+        "kd_kec": "07",
+        "kd_desa": "2023",
+        "desa": "Peneket",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.75278",
+        "longitude": "109.76639"
+    },
+    {
+        "id": 151,
+        "kd_kec": "07",
+        "kd_desa": "2024",
+        "desa": "Sidorejo",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.743697",
+        "longitude": "109.768626"
+    },
+    {
+        "id": 152,
+        "kd_kec": "07",
+        "kd_desa": "2025",
+        "desa": "Sidomulyo",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.733964",
+        "longitude": "109.768204"
+    },
+    {
+        "id": 153,
+        "kd_kec": "07",
+        "kd_desa": "2026",
+        "desa": "Sidomukti",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.722880",
+        "longitude": "109.756848"
+    },
+    {
+        "id": 154,
+        "kd_kec": "07",
+        "kd_desa": "2027",
+        "desa": "Prasutan",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.73028",
+        "longitude": "109.7575"
+    },
+    {
+        "id": 155,
+        "kd_kec": "07",
+        "kd_desa": "2028",
+        "desa": "Kradenan",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.738366",
+        "longitude": "109.757881"
+    },
+    {
+        "id": 156,
+        "kd_kec": "07",
+        "kd_desa": "2029",
+        "desa": "Pagedangan",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.743017",
+        "longitude": "109.745670"
+    },
+    {
+        "id": 157,
+        "kd_kec": "07",
+        "kd_desa": "2030",
+        "desa": "Surobayan",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.73167",
+        "longitude": "109.74833"
+    },
+    {
+        "id": 158,
+        "kd_kec": "07",
+        "kd_desa": "2031",
+        "desa": "Dukuhrejosari",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.73",
+        "longitude": "109.74"
+    },
+    {
+        "id": 159,
+        "kd_kec": "07",
+        "kd_desa": "2032",
+        "desa": "Kembangsawit",
+        "kec_dtks": "AMBAL",
+        "latitude": "-7.72806",
+        "longitude": "109.72667"
+    },
+    {
+        "id": 160,
+        "kd_kec": "08",
+        "kd_desa": "2001",
+        "desa": "Miritpetikusan",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.8025",
+        "longitude": "109.76611"
+    },
+    {
+        "id": 161,
+        "kd_kec": "08",
+        "kd_desa": "2002",
+        "desa": "Tlogodepok",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.80861",
+        "longitude": "109.77806"
+    },
+    {
+        "id": 162,
+        "kd_kec": "08",
+        "kd_desa": "2003",
+        "desa": "Mirit",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.8019",
+        "longitude": "109.7842"
+    },
+    {
+        "id": 163,
+        "kd_kec": "08",
+        "kd_desa": "2004",
+        "desa": "Tlogopragoto",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.8075",
+        "longitude": "109.79167"
+    },
+    {
+        "id": 164,
+        "kd_kec": "08",
+        "kd_desa": "2005",
+        "desa": "Lembupurwo",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.81333",
+        "longitude": "109.805"
+    },
+    {
+        "id": 165,
+        "kd_kec": "08",
+        "kd_desa": "2006",
+        "desa": "Wiromartan",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.81694",
+        "longitude": "109.82222"
+    },
+    {
+        "id": 166,
+        "kd_kec": "08",
+        "kd_desa": "2007",
+        "desa": "Rowo",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.805321",
+        "longitude": "109.830416"
+    },
+    {
+        "id": 167,
+        "kd_kec": "08",
+        "kd_desa": "2008",
+        "desa": "Singoyudan",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.8025",
+        "longitude": "109.82194"
+    },
+    {
+        "id": 168,
+        "kd_kec": "08",
+        "kd_desa": "2009",
+        "desa": "Wergonayan",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.79861",
+        "longitude": "109.81472"
+    },
+    {
+        "id": 169,
+        "kd_kec": "08",
+        "kd_desa": "2010",
+        "desa": "Selotumpeng",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.795",
+        "longitude": "109.80139"
+    },
+    {
+        "id": 170,
+        "kd_kec": "08",
+        "kd_desa": "2011",
+        "desa": "Sitibentar",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.79167",
+        "longitude": "109.78222"
+    },
+    {
+        "id": 171,
+        "kd_kec": "08",
+        "kd_desa": "2012",
+        "desa": "Karanggede",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.77972",
+        "longitude": "109.77389"
+    },
+    {
+        "id": 172,
+        "kd_kec": "08",
+        "kd_desa": "2013",
+        "desa": "Kertodeso",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.777531",
+        "longitude": "109.788279"
+    },
+    {
+        "id": 173,
+        "kd_kec": "08",
+        "kd_desa": "2014",
+        "desa": "Patukrejomulyo",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.78194",
+        "longitude": "109.79861"
+    },
+    {
+        "id": 174,
+        "kd_kec": "08",
+        "kd_desa": "2015",
+        "desa": "Patukgawemulyo",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.78333",
+        "longitude": "109.81"
+    },
+    {
+        "id": 175,
+        "kd_kec": "08",
+        "kd_desa": "2016",
+        "desa": "Mangunranan",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.76667",
+        "longitude": "109.78278"
+    },
+    {
+        "id": 176,
+        "kd_kec": "08",
+        "kd_desa": "2017",
+        "desa": "Pekutan",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.75833",
+        "longitude": "109.7775"
+    },
+    {
+        "id": 177,
+        "kd_kec": "08",
+        "kd_desa": "2018",
+        "desa": "Wirogaten",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.76694",
+        "longitude": "109.76528"
+    },
+    {
+        "id": 178,
+        "kd_kec": "08",
+        "kd_desa": "2019",
+        "desa": "Winong",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.749417",
+        "longitude": "109.781357"
+    },
+    {
+        "id": 179,
+        "kd_kec": "08",
+        "kd_desa": "2020",
+        "desa": "Ngabean",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.74472",
+        "longitude": "109.79194"
+    },
+    {
+        "id": 180,
+        "kd_kec": "08",
+        "kd_desa": "2021",
+        "desa": "Sarwogadung",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.73167",
+        "longitude": "109.78333"
+    },
+    {
+        "id": 181,
+        "kd_kec": "08",
+        "kd_desa": "2022",
+        "desa": "Krubungan",
+        "kec_dtks": "MIRIT",
+        "latitude": "-7.72528",
+        "longitude": "109.77639"
+    },
+    {
+        "id": 182,
+        "kd_kec": "09",
+        "kd_desa": "2001",
+        "desa": "Tersobo",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.71861",
+        "longitude": "109.78333"
+    },
+    {
+        "id": 183,
+        "kd_kec": "09",
+        "kd_desa": "2002",
+        "desa": "Prembun",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.7275",
+        "longitude": "109.79722"
+    },
+    {
+        "id": 184,
+        "kd_kec": "09",
+        "kd_desa": "2003",
+        "desa": "Kabekelan",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.72278",
+        "longitude": "109.81333"
+    },
+    {
+        "id": 185,
+        "kd_kec": "09",
+        "kd_desa": "2004",
+        "desa": "Tunggalroso",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.72639",
+        "longitude": "109.82556"
+    },
+    {
+        "id": 186,
+        "kd_kec": "09",
+        "kd_desa": "2005",
+        "desa": "Kedungwaru",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.715",
+        "longitude": "109.81444"
+    },
+    {
+        "id": 187,
+        "kd_kec": "09",
+        "kd_desa": "2006",
+        "desa": "Bagung",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.71722",
+        "longitude": "109.80139"
+    },
+    {
+        "id": 188,
+        "kd_kec": "09",
+        "kd_desa": "2007",
+        "desa": "Sidogede",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.70944",
+        "longitude": "109.78361"
+    },
+    {
+        "id": 189,
+        "kd_kec": "09",
+        "kd_desa": "2008",
+        "desa": "Sembirkadipaten",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.70889",
+        "longitude": "109.79333"
+    },
+    {
+        "id": 190,
+        "kd_kec": "09",
+        "kd_desa": "2009",
+        "desa": "Kedungbulus",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.70361",
+        "longitude": "109.79611"
+    },
+    {
+        "id": 191,
+        "kd_kec": "09",
+        "kd_desa": "2010",
+        "desa": "Mulyosri",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.69472",
+        "longitude": "109.79194"
+    },
+    {
+        "id": 192,
+        "kd_kec": "09",
+        "kd_desa": "2011",
+        "desa": "Pesuningan",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.68139",
+        "longitude": "109.79778"
+    },
+    {
+        "id": 193,
+        "kd_kec": "09",
+        "kd_desa": "2012",
+        "desa": "Pecarikan",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.667948",
+        "longitude": "109.801345"
+    },
+    {
+        "id": 194,
+        "kd_kec": "09",
+        "kd_desa": "2013",
+        "desa": "Kabuaran",
+        "kec_dtks": "PREMBUN",
+        "latitude": "-7.67278",
+        "longitude": "109.78444"
+    },
+    {
+        "id": 195,
+        "kd_kec": "10",
+        "kd_desa": "2001",
+        "desa": "Pekunden",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.70417",
+        "longitude": "109.71389"
+    },
+    {
+        "id": 196,
+        "kd_kec": "10",
+        "kd_desa": "2002",
+        "desa": "Tanjungmeru",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.72222",
+        "longitude": "109.71722"
+    },
+    {
+        "id": 197,
+        "kd_kec": "10",
+        "kd_desa": "2003",
+        "desa": "Kuwarisan",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.715736",
+        "longitude": "109.727274"
+    },
+    {
+        "id": 198,
+        "kd_kec": "10",
+        "kd_desa": "2004",
+        "desa": "Kutowinangun",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.72028",
+        "longitude": "109.7375"
+    },
+    {
+        "id": 199,
+        "kd_kec": "10",
+        "kd_desa": "2005",
+        "desa": "Lundong",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.71083",
+        "longitude": "109.73972"
+    },
+    {
+        "id": 200,
+        "kd_kec": "10",
+        "kd_desa": "2006",
+        "desa": "Mekarsari",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.720731",
+        "longitude": "109.747219"
+    },
+    {
+        "id": 201,
+        "kd_kec": "10",
+        "kd_desa": "2007",
+        "desa": "Babadsari",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.70833",
+        "longitude": "109.75278"
+    },
+    {
+        "id": 202,
+        "kd_kec": "10",
+        "kd_desa": "2008",
+        "desa": "Ungaran",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.70944",
+        "longitude": "109.76194"
+    },
+    {
+        "id": 203,
+        "kd_kec": "10",
+        "kd_desa": "2009",
+        "desa": "Mrinen",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.71972",
+        "longitude": "109.76694"
+    },
+    {
+        "id": 204,
+        "kd_kec": "10",
+        "kd_desa": "2010",
+        "desa": "Pejagatan",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.70833",
+        "longitude": "109.76944"
+    },
+    {
+        "id": 205,
+        "kd_kec": "10",
+        "kd_desa": "2011",
+        "desa": "Triwarno",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.69778",
+        "longitude": "109.77139"
+    },
+    {
+        "id": 206,
+        "kd_kec": "10",
+        "kd_desa": "2012",
+        "desa": "Korowelang",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.68667",
+        "longitude": "109.78139"
+    },
+    {
+        "id": 207,
+        "kd_kec": "10",
+        "kd_desa": "2013",
+        "desa": "Jlegiwinangun",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.68667",
+        "longitude": "109.76722"
+    },
+    {
+        "id": 208,
+        "kd_kec": "10",
+        "kd_desa": "2014",
+        "desa": "Lumbu",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.681673",
+        "longitude": "109.756211"
+    },
+    {
+        "id": 209,
+        "kd_kec": "10",
+        "kd_desa": "2015",
+        "desa": "Tanjungsari",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.704996",
+        "longitude": "109.742385"
+    },
+    {
+        "id": 210,
+        "kd_kec": "10",
+        "kd_desa": "2016",
+        "desa": "Kaliputih",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.711253",
+        "longitude": "109.722142"
+    },
+    {
+        "id": 211,
+        "kd_kec": "10",
+        "kd_desa": "2017",
+        "desa": "Tunjungseto",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.709988",
+        "longitude": "109.716302"
+    },
+    {
+        "id": 212,
+        "kd_kec": "10",
+        "kd_desa": "2018",
+        "desa": "Pesalakan",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.69194",
+        "longitude": "109.72833"
+    },
+    {
+        "id": 213,
+        "kd_kec": "10",
+        "kd_desa": "2019",
+        "desa": "Karangsari",
+        "kec_dtks": "KUTOWINANGUN",
+        "latitude": "-7.695783",
+        "longitude": "109.742903"
+    },
+    {
+        "id": 214,
+        "kd_kec": "11",
+        "kd_desa": "2001",
+        "desa": "Bojongsari",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.665670",
+        "longitude": "109.713591"
+    },
+    {
+        "id": 215,
+        "kd_kec": "11",
+        "kd_desa": "2002",
+        "desa": "Surotrunan",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.65556",
+        "longitude": "109.70861"
+    },
+    {
+        "id": 216,
+        "kd_kec": "11",
+        "kd_desa": "2003",
+        "desa": "Kambangsari",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.651845",
+        "longitude": "109.694767"
+    },
+    {
+        "id": 217,
+        "kd_kec": "11",
+        "kd_desa": "2004",
+        "desa": "Jatimulyo",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.65861",
+        "longitude": "109.67444"
+    },
+    {
+        "id": 218,
+        "kd_kec": "11",
+        "kd_desa": "2005",
+        "desa": "Tanuharjo",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.64611",
+        "longitude": "109.67972"
+    },
+    {
+        "id": 219,
+        "kd_kec": "11",
+        "kd_desa": "2006",
+        "desa": "Karangtanjung",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.64611",
+        "longitude": "109.6725"
+    },
+    {
+        "id": 220,
+        "kd_kec": "11",
+        "kd_desa": "2007",
+        "desa": "Kemangguan",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.631655",
+        "longitude": "109.664308"
+    },
+    {
+        "id": 221,
+        "kd_kec": "11",
+        "kd_desa": "2008",
+        "desa": "Kalijaya",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.62444",
+        "longitude": "109.68472"
+    },
+    {
+        "id": 222,
+        "kd_kec": "11",
+        "kd_desa": "2009",
+        "desa": "Karangkembang",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.64194",
+        "longitude": "109.68861"
+    },
+    {
+        "id": 223,
+        "kd_kec": "11",
+        "kd_desa": "2010",
+        "desa": "Seliling",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.64611",
+        "longitude": "109.70778"
+    },
+    {
+        "id": 224,
+        "kd_kec": "11",
+        "kd_desa": "2011",
+        "desa": "Tlogowulung",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.63833",
+        "longitude": "109.73194"
+    },
+    {
+        "id": 225,
+        "kd_kec": "11",
+        "kd_desa": "2012",
+        "desa": "Kaliputih",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.61639",
+        "longitude": "109.75417"
+    },
+    {
+        "id": 226,
+        "kd_kec": "11",
+        "kd_desa": "2013",
+        "desa": "Wonokromo",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.62167",
+        "longitude": "109.72917"
+    },
+    {
+        "id": 227,
+        "kd_kec": "11",
+        "kd_desa": "2014",
+        "desa": "Sawangan",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.633524",
+        "longitude": "109.707437"
+    },
+    {
+        "id": 228,
+        "kd_kec": "11",
+        "kd_desa": "2015",
+        "desa": "Kalirancang",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.62028",
+        "longitude": "109.70917"
+    },
+    {
+        "id": 229,
+        "kd_kec": "11",
+        "kd_desa": "2016",
+        "desa": "Krakal",
+        "kec_dtks": "ALIAN",
+        "latitude": "-7.60528",
+        "longitude": "109.70139"
+    },
+    {
+        "id": 230,
+        "kd_kec": "12",
+        "kd_desa": "1010",
+        "desa": "Selang",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.68806",
+        "longitude": "109.67944"
+    },
+    {
+        "id": 231,
+        "kd_kec": "12",
+        "kd_desa": "1012",
+        "desa": "Tamanwinangun",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.68889",
+        "longitude": "109.66389"
+    },
+    {
+        "id": 232,
+        "kd_kec": "12",
+        "kd_desa": "1013",
+        "desa": "Panjer",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.68056",
+        "longitude": "109.66528"
+    },
+    {
+        "id": 233,
+        "kd_kec": "12",
+        "kd_desa": "1024",
+        "desa": "Kebumen",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.67139",
+        "longitude": "109.66167"
+    },
+    {
+        "id": 234,
+        "kd_kec": "12",
+        "kd_desa": "1026",
+        "desa": "Bumirejo",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.66389",
+        "longitude": "109.65722"
+    },
+    {
+        "id": 235,
+        "kd_kec": "12",
+        "kd_desa": "2001",
+        "desa": "Muktisari",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.70028",
+        "longitude": "109.66111"
+    },
+    {
+        "id": 236,
+        "kd_kec": "12",
+        "kd_desa": "2002",
+        "desa": "Murtirejo",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.709995",
+        "longitude": "109.66852"
+    },
+    {
+        "id": 237,
+        "kd_kec": "12",
+        "kd_desa": "2003",
+        "desa": "Depokrejo",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.70278",
+        "longitude": "109.68"
+    },
+    {
+        "id": 238,
+        "kd_kec": "12",
+        "kd_desa": "2004",
+        "desa": "Mengkowo",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.71583",
+        "longitude": "109.68417"
+    },
+    {
+        "id": 239,
+        "kd_kec": "12",
+        "kd_desa": "2005",
+        "desa": "Gesikan",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.705516",
+        "longitude": "109.688440"
+    },
+    {
+        "id": 240,
+        "kd_kec": "12",
+        "kd_desa": "2006",
+        "desa": "Kalibagor",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.71194",
+        "longitude": "109.70556"
+    },
+    {
+        "id": 241,
+        "kd_kec": "12",
+        "kd_desa": "2007",
+        "desa": "Argopeni",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.699438",
+        "longitude": "109.705792"
+    },
+    {
+        "id": 242,
+        "kd_kec": "12",
+        "kd_desa": "2008",
+        "desa": "Jatisari",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.69972",
+        "longitude": "109.6925"
+    },
+    {
+        "id": 243,
+        "kd_kec": "12",
+        "kd_desa": "2009",
+        "desa": "Kalirejo",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.683376",
+        "longitude": "109.684757"
+    },
+    {
+        "id": 244,
+        "kd_kec": "12",
+        "kd_desa": "2011",
+        "desa": "Adikarso",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.691355",
+        "longitude": "109.672757"
+    },
+    {
+        "id": 245,
+        "kd_kec": "12",
+        "kd_desa": "2014",
+        "desa": "Kembaran",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.67417",
+        "longitude": "109.67444"
+    },
+    {
+        "id": 246,
+        "kd_kec": "12",
+        "kd_desa": "2015",
+        "desa": "Sumberadi",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.68",
+        "longitude": "109.68"
+    },
+    {
+        "id": 247,
+        "kd_kec": "12",
+        "kd_desa": "2016",
+        "desa": "Wonosari",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.692322",
+        "longitude": "109.696971"
+    },
+    {
+        "id": 248,
+        "kd_kec": "12",
+        "kd_desa": "2017",
+        "desa": "Roworejo",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.68306",
+        "longitude": "109.70917"
+    },
+    {
+        "id": 249,
+        "kd_kec": "12",
+        "kd_desa": "2018",
+        "desa": "Tanahsari",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.67528",
+        "longitude": "109.70917"
+    },
+    {
+        "id": 250,
+        "kd_kec": "12",
+        "kd_desa": "2019",
+        "desa": "Bandung",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.667509",
+        "longitude": "109.702602"
+    },
+    {
+        "id": 251,
+        "kd_kec": "12",
+        "kd_desa": "2020",
+        "desa": "Candimulyo",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.67194",
+        "longitude": "109.69472"
+    },
+    {
+        "id": 252,
+        "kd_kec": "12",
+        "kd_desa": "2021",
+        "desa": "Kalijirek",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.66",
+        "longitude": "109.69"
+    },
+    {
+        "id": 253,
+        "kd_kec": "12",
+        "kd_desa": "2022",
+        "desa": "Candiwulan",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.66972",
+        "longitude": "109.68361"
+    },
+    {
+        "id": 254,
+        "kd_kec": "12",
+        "kd_desa": "2023",
+        "desa": "Kawedusan",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.66556",
+        "longitude": "109.67361"
+    },
+    {
+        "id": 255,
+        "kd_kec": "12",
+        "kd_desa": "2025",
+        "desa": "Kutosari",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.66472",
+        "longitude": "109.64528"
+    },
+    {
+        "id": 256,
+        "kd_kec": "12",
+        "kd_desa": "2027",
+        "desa": "Gemeksekti",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.65333",
+        "longitude": "109.65028"
+    },
+    {
+        "id": 257,
+        "kd_kec": "12",
+        "kd_desa": "2028",
+        "desa": "Karangsari",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.654863",
+        "longitude": "109.663881"
+    },
+    {
+        "id": 258,
+        "kd_kec": "12",
+        "kd_desa": "2029",
+        "desa": "Jemur",
+        "kec_dtks": "KEBUMEN",
+        "latitude": "-7.647172",
+        "longitude": "109.657435"
+    },
+    {
+        "id": 259,
+        "kd_kec": "13",
+        "kd_desa": "2001",
+        "desa": "Logede",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.68389",
+        "longitude": "109.62306"
+    },
+    {
+        "id": 260,
+        "kd_kec": "13",
+        "kd_desa": "2002",
+        "desa": "Kuwayuhan",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.68333",
+        "longitude": "109.635"
+    },
+    {
+        "id": 261,
+        "kd_kec": "13",
+        "kd_desa": "2003",
+        "desa": "Kedawung",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.68222",
+        "longitude": "109.64611"
+    },
+    {
+        "id": 262,
+        "kd_kec": "13",
+        "kd_desa": "2004",
+        "desa": "Pejagoan",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.67222",
+        "longitude": "109.645"
+    },
+    {
+        "id": 263,
+        "kd_kec": "13",
+        "kd_desa": "2005",
+        "desa": "Kebulusan",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.67278",
+        "longitude": "109.62861"
+    },
+    {
+        "id": 264,
+        "kd_kec": "13",
+        "kd_desa": "2006",
+        "desa": "Aditirto",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.66139",
+        "longitude": "109.62972"
+    },
+    {
+        "id": 265,
+        "kd_kec": "13",
+        "kd_desa": "2007",
+        "desa": "Karangpoh",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.65167",
+        "longitude": "109.63972"
+    },
+    {
+        "id": 266,
+        "kd_kec": "13",
+        "kd_desa": "2008",
+        "desa": "Jemur",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.63139",
+        "longitude": "109.64806"
+    },
+    {
+        "id": 267,
+        "kd_kec": "13",
+        "kd_desa": "2009",
+        "desa": "Prigi",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.620388",
+        "longitude": "109.644453"
+    },
+    {
+        "id": 268,
+        "kd_kec": "13",
+        "kd_desa": "2010",
+        "desa": "Kebagoran",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.61194",
+        "longitude": "109.64972"
+    },
+    {
+        "id": 269,
+        "kd_kec": "13",
+        "kd_desa": "2011",
+        "desa": "Pengaringan",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.59722",
+        "longitude": "109.63667"
+    },
+    {
+        "id": 270,
+        "kd_kec": "13",
+        "kd_desa": "2012",
+        "desa": "Peniron",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.5875",
+        "longitude": "109.65194"
+    },
+    {
+        "id": 271,
+        "kd_kec": "13",
+        "kd_desa": "2013",
+        "desa": "Watulawang",
+        "kec_dtks": "PEJAGOAN",
+        "latitude": "-7.58083",
+        "longitude": "109.62972"
+    },
+    {
+        "id": 272,
+        "kd_kec": "14",
+        "kd_desa": "2001",
+        "desa": "Menganti",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.683468",
+        "longitude": "109.598495"
+    },
+    {
+        "id": 273,
+        "kd_kec": "14",
+        "kd_desa": "2002",
+        "desa": "Trikarso",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.69",
+        "longitude": "109.61"
+    },
+    {
+        "id": 274,
+        "kd_kec": "14",
+        "kd_desa": "2003",
+        "desa": "Sidoharjo",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.669660",
+        "longitude": "109.603386"
+    },
+    {
+        "id": 275,
+        "kd_kec": "14",
+        "kd_desa": "2004",
+        "desa": "Giwangretno",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.67361",
+        "longitude": "109.61667"
+    },
+    {
+        "id": 276,
+        "kd_kec": "14",
+        "kd_desa": "2005",
+        "desa": "Jabres",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.66389",
+        "longitude": "109.61639"
+    },
+    {
+        "id": 277,
+        "kd_kec": "14",
+        "kd_desa": "2006",
+        "desa": "Sruweng",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.65972",
+        "longitude": "109.60417"
+    },
+    {
+        "id": 278,
+        "kd_kec": "14",
+        "kd_desa": "2007",
+        "desa": "Karanggedang",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.65833",
+        "longitude": "109.59083"
+    },
+    {
+        "id": 279,
+        "kd_kec": "14",
+        "kd_desa": "2008",
+        "desa": "Purwodeso",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.65",
+        "longitude": "109.58"
+    },
+    {
+        "id": 280,
+        "kd_kec": "14",
+        "kd_desa": "2009",
+        "desa": "Klepusanggar",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.64778",
+        "longitude": "109.59556"
+    },
+    {
+        "id": 281,
+        "kd_kec": "14",
+        "kd_desa": "2010",
+        "desa": "Tanggeran",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.64972",
+        "longitude": "109.60667"
+    },
+    {
+        "id": 282,
+        "kd_kec": "14",
+        "kd_desa": "2011",
+        "desa": "Karangsari",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.650915",
+        "longitude": "109.612932"
+    },
+    {
+        "id": 283,
+        "kd_kec": "14",
+        "kd_desa": "2012",
+        "desa": "Karangpule",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.64833",
+        "longitude": "109.62222"
+    },
+    {
+        "id": 284,
+        "kd_kec": "14",
+        "kd_desa": "2013",
+        "desa": "Pakuran",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.653901",
+        "longitude": "109.627405"
+    },
+    {
+        "id": 285,
+        "kd_kec": "14",
+        "kd_desa": "2014",
+        "desa": "Pengempon",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.6375",
+        "longitude": "109.63"
+    },
+    {
+        "id": 286,
+        "kd_kec": "14",
+        "kd_desa": "2015",
+        "desa": "Kejawang",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.63306",
+        "longitude": "109.61583"
+    },
+    {
+        "id": 287,
+        "kd_kec": "14",
+        "kd_desa": "2016",
+        "desa": "Karangjambu",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.63111",
+        "longitude": "109.61028"
+    },
+    {
+        "id": 288,
+        "kd_kec": "14",
+        "kd_desa": "2017",
+        "desa": "Sidoagung",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.6225",
+        "longitude": "109.59972"
+    },
+    {
+        "id": 289,
+        "kd_kec": "14",
+        "kd_desa": "2018",
+        "desa": "Penusupan",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.60389",
+        "longitude": "109.61111"
+    },
+    {
+        "id": 290,
+        "kd_kec": "14",
+        "kd_desa": "2019",
+        "desa": "Donosari",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.61222",
+        "longitude": "109.61583"
+    },
+    {
+        "id": 291,
+        "kd_kec": "14",
+        "kd_desa": "2020",
+        "desa": "Pandansari",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.626296",
+        "longitude": "109.621076"
+    },
+    {
+        "id": 292,
+        "kd_kec": "14",
+        "kd_desa": "2021",
+        "desa": "Condongcampur",
+        "kec_dtks": "SRUWENG",
+        "latitude": "-7.59806",
+        "longitude": "109.62722"
+    },
+    {
+        "id": 293,
+        "kd_kec": "15",
+        "kd_desa": "2001",
+        "desa": "Sugihwaras",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.698833",
+        "longitude": "109.551897"
+    },
+    {
+        "id": 294,
+        "kd_kec": "15",
+        "kd_desa": "2002",
+        "desa": "Tambaharjo",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.70861",
+        "longitude": "109.56028"
+    },
+    {
+        "id": 295,
+        "kd_kec": "15",
+        "kd_desa": "2003",
+        "desa": "Tepakyang",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.69667",
+        "longitude": "109.55944"
+    },
+    {
+        "id": 296,
+        "kd_kec": "15",
+        "kd_desa": "2004",
+        "desa": "Sidomulyo",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.698911",
+        "longitude": "109.571334"
+    },
+    {
+        "id": 297,
+        "kd_kec": "15",
+        "kd_desa": "2005",
+        "desa": "Wajasari",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.7",
+        "longitude": "109.58"
+    },
+    {
+        "id": 298,
+        "kd_kec": "15",
+        "kd_desa": "2006",
+        "desa": "Candiwulan",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.685444",
+        "longitude": "109.583496"
+    },
+    {
+        "id": 299,
+        "kd_kec": "15",
+        "kd_desa": "2007",
+        "desa": "Adikarto",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.674847",
+        "longitude": "109.584691"
+    },
+    {
+        "id": 300,
+        "kd_kec": "15",
+        "kd_desa": "2008",
+        "desa": "Adimulyo",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.66889",
+        "longitude": "109.57722"
+    },
+    {
+        "id": 301,
+        "kd_kec": "15",
+        "kd_desa": "2009",
+        "desa": "Temanggal",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.6775",
+        "longitude": "109.57139"
+    },
+    {
+        "id": 302,
+        "kd_kec": "15",
+        "kd_desa": "2010",
+        "desa": "Joho",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.687956",
+        "longitude": "109.574941"
+    },
+    {
+        "id": 303,
+        "kd_kec": "15",
+        "kd_desa": "2011",
+        "desa": "Adiluhur",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.6825",
+        "longitude": "109.55972"
+    },
+    {
+        "id": 304,
+        "kd_kec": "15",
+        "kd_desa": "2012",
+        "desa": "Tegalsari",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.681923",
+        "longitude": "109.542173"
+    },
+    {
+        "id": 305,
+        "kd_kec": "15",
+        "kd_desa": "2013",
+        "desa": "Sekarteja",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.67",
+        "longitude": "109.54"
+    },
+    {
+        "id": 306,
+        "kd_kec": "15",
+        "kd_desa": "2014",
+        "desa": "Kemujan",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.67528",
+        "longitude": "109.55278"
+    },
+    {
+        "id": 307,
+        "kd_kec": "15",
+        "kd_desa": "2015",
+        "desa": "Mangunharjo",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.669866",
+        "longitude": "109.562932"
+    },
+    {
+        "id": 308,
+        "kd_kec": "15",
+        "kd_desa": "2016",
+        "desa": "Banyurata",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.659207",
+        "longitude": "109.572517"
+    },
+    {
+        "id": 309,
+        "kd_kec": "15",
+        "kd_desa": "2017",
+        "desa": "Meles",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.651877",
+        "longitude": "109.562158"
+    },
+    {
+        "id": 310,
+        "kd_kec": "15",
+        "kd_desa": "2018",
+        "desa": "Caruban",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.6625",
+        "longitude": "109.55167"
+    },
+    {
+        "id": 311,
+        "kd_kec": "15",
+        "kd_desa": "2019",
+        "desa": "Bonjok",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.655",
+        "longitude": "109.54028"
+    },
+    {
+        "id": 312,
+        "kd_kec": "15",
+        "kd_desa": "2020",
+        "desa": "Arjomulyo",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.64972",
+        "longitude": "109.52889"
+    },
+    {
+        "id": 313,
+        "kd_kec": "15",
+        "kd_desa": "2021",
+        "desa": "Arjosari",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.651292",
+        "longitude": "109.548691"
+    },
+    {
+        "id": 314,
+        "kd_kec": "15",
+        "kd_desa": "2022",
+        "desa": "Pekuwon",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.64444",
+        "longitude": "109.55556"
+    },
+    {
+        "id": 315,
+        "kd_kec": "15",
+        "kd_desa": "2023",
+        "desa": "Sidomukti",
+        "kec_dtks": "ADIMULYO",
+        "latitude": "-7.636415",
+        "longitude": "109.547316"
+    },
+    {
+        "id": 316,
+        "kd_kec": "16",
+        "kd_desa": "2001",
+        "desa": "Kamulyan",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.7",
+        "longitude": "109.5"
+    },
+    {
+        "id": 317,
+        "kd_kec": "16",
+        "kd_desa": "2002",
+        "desa": "Sidomukti",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.691217",
+        "longitude": "109.498088"
+    },
+    {
+        "id": 318,
+        "kd_kec": "16",
+        "kd_desa": "2003",
+        "desa": "Tambaksari",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.684609",
+        "longitude": "109.498090"
+    },
+    {
+        "id": 319,
+        "kd_kec": "16",
+        "kd_desa": "2004",
+        "desa": "Kalipurwo",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.68028",
+        "longitude": "109.51111"
+    },
+    {
+        "id": 320,
+        "kd_kec": "16",
+        "kd_desa": "2005",
+        "desa": "Purwodadi",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.684259",
+        "longitude": "109.521402"
+    },
+    {
+        "id": 321,
+        "kd_kec": "16",
+        "kd_desa": "2006",
+        "desa": "Pondokgebangsari",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.66917",
+        "longitude": "109.52639"
+    },
+    {
+        "id": 322,
+        "kd_kec": "16",
+        "kd_desa": "2007",
+        "desa": "Kuwarasan",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.66472",
+        "longitude": "109.50972"
+    },
+    {
+        "id": 323,
+        "kd_kec": "16",
+        "kd_desa": "2008",
+        "desa": "Harjodowo",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.67389",
+        "longitude": "109.50083"
+    },
+    {
+        "id": 324,
+        "kd_kec": "16",
+        "kd_desa": "2009",
+        "desa": "Lemahduwur",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.671025",
+        "longitude": "109.494425"
+    },
+    {
+        "id": 325,
+        "kd_kec": "16",
+        "kd_desa": "2010",
+        "desa": "Madureso",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.658262",
+        "longitude": "109.503118"
+    },
+    {
+        "id": 326,
+        "kd_kec": "16",
+        "kd_desa": "2011",
+        "desa": "Mangli",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.65389",
+        "longitude": "109.50583"
+    },
+    {
+        "id": 327,
+        "kd_kec": "16",
+        "kd_desa": "2012",
+        "desa": "Gandusari",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.66333",
+        "longitude": "109.51667"
+    },
+    {
+        "id": 328,
+        "kd_kec": "16",
+        "kd_desa": "2013",
+        "desa": "Ori",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.660900",
+        "longitude": "109.523626"
+    },
+    {
+        "id": 329,
+        "kd_kec": "16",
+        "kd_desa": "2014",
+        "desa": "Serut",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.64028",
+        "longitude": "109.52056"
+    },
+    {
+        "id": 330,
+        "kd_kec": "16",
+        "kd_desa": "2015",
+        "desa": "Banjareja",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.64",
+        "longitude": "109.51"
+    },
+    {
+        "id": 331,
+        "kd_kec": "16",
+        "kd_desa": "2016",
+        "desa": "Gumawang",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.64722",
+        "longitude": "109.49861"
+    },
+    {
+        "id": 332,
+        "kd_kec": "16",
+        "kd_desa": "2017",
+        "desa": "Wonoyoso",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.62417",
+        "longitude": "109.49139"
+    },
+    {
+        "id": 333,
+        "kd_kec": "16",
+        "kd_desa": "2018",
+        "desa": "Gunungmujil",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.6275",
+        "longitude": "109.50056"
+    },
+    {
+        "id": 334,
+        "kd_kec": "16",
+        "kd_desa": "2019",
+        "desa": "Kuwaru",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.63972",
+        "longitude": "109.50167"
+    },
+    {
+        "id": 335,
+        "kd_kec": "16",
+        "kd_desa": "2020",
+        "desa": "Bendungan",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.632444",
+        "longitude": "109.516142"
+    },
+    {
+        "id": 336,
+        "kd_kec": "16",
+        "kd_desa": "2021",
+        "desa": "Jatimulyo",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.642121",
+        "longitude": "109.533710"
+    },
+    {
+        "id": 337,
+        "kd_kec": "16",
+        "kd_desa": "2022",
+        "desa": "Sawangan",
+        "kec_dtks": "KUWARASAN",
+        "latitude": "-7.625858",
+        "longitude": "109.540712"
+    },
+    {
+        "id": 338,
+        "kd_kec": "17",
+        "kd_desa": "2001",
+        "desa": "Redisari",
+        "kec_dtks": "ROWOKELE",
+        "latitude": "-7.66167",
+        "longitude": "109.425"
+    },
+    {
+        "id": 339,
+        "kd_kec": "17",
+        "kd_desa": "2002",
+        "desa": "Kalisari",
+        "kec_dtks": "ROWOKELE",
+        "latitude": "-7.587956",
+        "longitude": "109.443759"
+    },
+    {
+        "id": 340,
+        "kd_kec": "17",
+        "kd_desa": "2003",
+        "desa": "Pringtutul",
+        "kec_dtks": "ROWOKELE",
+        "latitude": "-7.65056",
+        "longitude": "109.42833"
+    },
+    {
+        "id": 341,
+        "kd_kec": "17",
+        "kd_desa": "2004",
+        "desa": "Rowokele",
+        "kec_dtks": "ROWOKELE",
+        "latitude": "-7.63528",
+        "longitude": "109.42639"
+    },
+    {
+        "id": 342,
+        "kd_kec": "17",
+        "kd_desa": "2005",
+        "desa": "Bumiagung",
+        "kec_dtks": "ROWOKELE",
+        "latitude": "-7.61861",
+        "longitude": "109.45167"
+    },
+    {
+        "id": 343,
+        "kd_kec": "17",
+        "kd_desa": "2006",
+        "desa": "Jatiluhur",
+        "kec_dtks": "ROWOKELE",
+        "latitude": "-7.596324",
+        "longitude": "109.443484"
+    },
+    {
+        "id": 344,
+        "kd_kec": "17",
+        "kd_desa": "2007",
+        "desa": "Kretek",
+        "kec_dtks": "ROWOKELE",
+        "latitude": "-7.59167",
+        "longitude": "109.45556"
+    },
+    {
+        "id": 345,
+        "kd_kec": "17",
+        "kd_desa": "2008",
+        "desa": "Sukomulyo",
+        "kec_dtks": "ROWOKELE",
+        "latitude": "-7.600168",
+        "longitude": "109.467931"
+    },
+    {
+        "id": 346,
+        "kd_kec": "17",
+        "kd_desa": "2009",
+        "desa": "Giyanti",
+        "kec_dtks": "ROWOKELE",
+        "latitude": "-7.56222",
+        "longitude": "109.46028"
+    },
+    {
+        "id": 347,
+        "kd_kec": "17",
+        "kd_desa": "2010",
+        "desa": "Wonoharjo",
+        "kec_dtks": "ROWOKELE",
+        "latitude": "-7.56472",
+        "longitude": "109.43917"
+    },
+    {
+        "id": 348,
+        "kd_kec": "17",
+        "kd_desa": "2011",
+        "desa": "Wagirpandan",
+        "kec_dtks": "ROWOKELE",
+        "latitude": "-7.57667",
+        "longitude": "109.42667"
+    },
+    {
+        "id": 349,
+        "kd_kec": "18",
+        "kd_desa": "2001",
+        "desa": "Sidoharum",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.60222",
+        "longitude": "109.48778"
+    },
+    {
+        "id": 350,
+        "kd_kec": "18",
+        "kd_desa": "2002",
+        "desa": "Selokerto",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.60917",
+        "longitude": "109.49472"
+    },
+    {
+        "id": 351,
+        "kd_kec": "18",
+        "kd_desa": "2003",
+        "desa": "Kalibeji",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.59167",
+        "longitude": "109.49194"
+    },
+    {
+        "id": 352,
+        "kd_kec": "18",
+        "kd_desa": "2004",
+        "desa": "Jatinegara",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.592777",
+        "longitude": "109.499454"
+    },
+    {
+        "id": 353,
+        "kd_kec": "18",
+        "kd_desa": "2005",
+        "desa": "Bejiruyung",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.59028",
+        "longitude": "109.50917"
+    },
+    {
+        "id": 354,
+        "kd_kec": "18",
+        "kd_desa": "2006",
+        "desa": "Pekuncen",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.586949",
+        "longitude": "109.520591"
+    },
+    {
+        "id": 355,
+        "kd_kec": "18",
+        "kd_desa": "2007",
+        "desa": "Kedungjati",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.57972",
+        "longitude": "109.53389"
+    },
+    {
+        "id": 356,
+        "kd_kec": "18",
+        "kd_desa": "2008",
+        "desa": "Semali",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.567301",
+        "longitude": "109.532755"
+    },
+    {
+        "id": 357,
+        "kd_kec": "18",
+        "kd_desa": "2009",
+        "desa": "Bonosari",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.565",
+        "longitude": "109.51444"
+    },
+    {
+        "id": 358,
+        "kd_kec": "18",
+        "kd_desa": "2010",
+        "desa": "Sempor",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.553382",
+        "longitude": "109.475364"
+    },
+    {
+        "id": 359,
+        "kd_kec": "18",
+        "kd_desa": "2011",
+        "desa": "Tunjungseto",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.57528",
+        "longitude": "109.48167"
+    },
+    {
+        "id": 360,
+        "kd_kec": "18",
+        "kd_desa": "2012",
+        "desa": "Sampang",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.534575",
+        "longitude": "109.466661"
+    },
+    {
+        "id": 361,
+        "kd_kec": "18",
+        "kd_desa": "2013",
+        "desa": "Donorojo",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.521927",
+        "longitude": "109.490630"
+    },
+    {
+        "id": 362,
+        "kd_kec": "18",
+        "kd_desa": "2014",
+        "desa": "Kedungwringin",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.53806",
+        "longitude": "109.49972"
+    },
+    {
+        "id": 363,
+        "kd_kec": "18",
+        "kd_desa": "2015",
+        "desa": "Kenteng",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.552217",
+        "longitude": "109.541006"
+    },
+    {
+        "id": 364,
+        "kd_kec": "18",
+        "kd_desa": "2016",
+        "desa": "Somagede",
+        "kec_dtks": "SEMPOR",
+        "latitude": "-7.52222",
+        "longitude": "109.56111"
+    },
+    {
+        "id": 365,
+        "kd_kec": "19",
+        "kd_desa": "1008",
+        "desa": "Gombong",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.60722",
+        "longitude": "109.51583"
+    },
+    {
+        "id": 366,
+        "kd_kec": "19",
+        "kd_desa": "1009",
+        "desa": "Wonokriyo",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.61111",
+        "longitude": "109.50833"
+    },
+    {
+        "id": 367,
+        "kd_kec": "19",
+        "kd_desa": "2001",
+        "desa": "Kalitengah",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.62306",
+        "longitude": "109.50944"
+    },
+    {
+        "id": 368,
+        "kd_kec": "19",
+        "kd_desa": "2002",
+        "desa": "Kemukus",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.62278",
+        "longitude": "109.51861"
+    },
+    {
+        "id": 369,
+        "kd_kec": "19",
+        "kd_desa": "2003",
+        "desa": "Banjarsari",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.623823",
+        "longitude": "109.527377"
+    },
+    {
+        "id": 370,
+        "kd_kec": "19",
+        "kd_desa": "2004",
+        "desa": "Panjangsari",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.61639",
+        "longitude": "109.53833"
+    },
+    {
+        "id": 371,
+        "kd_kec": "19",
+        "kd_desa": "2005",
+        "desa": "Patemon",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.61639",
+        "longitude": "109.525"
+    },
+    {
+        "id": 372,
+        "kd_kec": "19",
+        "kd_desa": "2006",
+        "desa": "Kedungpuji",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.60694",
+        "longitude": "109.5375"
+    },
+    {
+        "id": 373,
+        "kd_kec": "19",
+        "kd_desa": "2007",
+        "desa": "Wero",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.60639",
+        "longitude": "109.52667"
+    },
+    {
+        "id": 374,
+        "kd_kec": "19",
+        "kd_desa": "2010",
+        "desa": "Semondo",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.61528",
+        "longitude": "109.49972"
+    },
+    {
+        "id": 375,
+        "kd_kec": "19",
+        "kd_desa": "2011",
+        "desa": "Semanding",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.59861",
+        "longitude": "109.50722"
+    },
+    {
+        "id": 376,
+        "kd_kec": "19",
+        "kd_desa": "2012",
+        "desa": "Sidayu",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.59583",
+        "longitude": "109.51833"
+    },
+    {
+        "id": 377,
+        "kd_kec": "19",
+        "kd_desa": "2013",
+        "desa": "Wonosigro",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.59389",
+        "longitude": "109.52556"
+    },
+    {
+        "id": 378,
+        "kd_kec": "19",
+        "kd_desa": "2014",
+        "desa": "Klopogodo",
+        "kec_dtks": "GOMBONG",
+        "latitude": "-7.59639",
+        "longitude": "109.535"
+    },
+    {
+        "id": 379,
+        "kd_kec": "20",
+        "kd_desa": "1002",
+        "desa": "Panjatan",
+        "kec_dtks": "KARANGANYAR",
+        "latitude": "-7.63056",
+        "longitude": "109.56056"
+    },
+    {
+        "id": 380,
+        "kd_kec": "20",
+        "kd_desa": "1003",
+        "desa": "Karanganyar",
+        "kec_dtks": "KARANGANYAR",
+        "latitude": "-7.63",
+        "longitude": "109.57472"
+    },
+    {
+        "id": 381,
+        "kd_kec": "20",
+        "kd_desa": "1004",
+        "desa": "Jatiluhur",
+        "kec_dtks": "KARANGANYAR",
+        "latitude": "-7.64194",
+        "longitude": "109.56944"
+    },
+    {
+        "id": 382,
+        "kd_kec": "20",
+        "kd_desa": "1007",
+        "desa": "Plarangan",
+        "kec_dtks": "KARANGANYAR",
+        "latitude": "-7.62556",
+        "longitude": "109.58167"
+    },
+    {
+        "id": 383,
+        "kd_kec": "20",
+        "kd_desa": "2001",
+        "desa": "Sidomulyo",
+        "kec_dtks": "KARANGANYAR",
+        "latitude": "-7.625009",
+        "longitude": "109.556194"
+    },
+    {
+        "id": 384,
+        "kd_kec": "20",
+        "kd_desa": "2005",
+        "desa": "Candi",
+        "kec_dtks": "KARANGANYAR",
+        "latitude": "-7.626912",
+        "longitude": "109.583731"
+    },
+    {
+        "id": 385,
+        "kd_kec": "20",
+        "kd_desa": "2006",
+        "desa": "Giripurno",
+        "kec_dtks": "KARANGANYAR",
+        "latitude": "-7.60917",
+        "longitude": "109.59306"
+    },
+    {
+        "id": 386,
+        "kd_kec": "20",
+        "kd_desa": "2008",
+        "desa": "Karangkemiri",
+        "kec_dtks": "KARANGANYAR",
+        "latitude": "-7.62222",
+        "longitude": "109.57083"
+    },
+    {
+        "id": 387,
+        "kd_kec": "20",
+        "kd_desa": "2009",
+        "desa": "Wonorejo",
+        "kec_dtks": "KARANGANYAR",
+        "latitude": "-7.617630",
+        "longitude": "109.565784"
+    },
+    {
+        "id": 388,
+        "kd_kec": "20",
+        "kd_desa": "2010",
+        "desa": "Grenggeng",
+        "kec_dtks": "KARANGANYAR",
+        "latitude": "-7.60222",
+        "longitude": "109.55111"
+    },
+    {
+        "id": 389,
+        "kd_kec": "20",
+        "kd_desa": "2011",
+        "desa": "Pohkumbang",
+        "kec_dtks": "KARANGANYAR",
+        "latitude": "-7.58139",
+        "longitude": "109.54917"
+    },
+    {
+        "id": 390,
+        "kd_kec": "21",
+        "kd_desa": "2001",
+        "desa": "Karanggayam",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.59611",
+        "longitude": "109.57417"
+    },
+    {
+        "id": 391,
+        "kd_kec": "21",
+        "kd_desa": "2002",
+        "desa": "Kajoran",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.59167",
+        "longitude": "109.60472"
+    },
+    {
+        "id": 392,
+        "kd_kec": "21",
+        "kd_desa": "2003",
+        "desa": "Karangtengah",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.587619",
+        "longitude": "109.603671"
+    },
+    {
+        "id": 393,
+        "kd_kec": "21",
+        "kd_desa": "2004",
+        "desa": "Karangmaja",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.578021",
+        "longitude": "109.580369"
+    },
+    {
+        "id": 394,
+        "kd_kec": "21",
+        "kd_desa": "2005",
+        "desa": "Penimbun",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.57306",
+        "longitude": "109.56417"
+    },
+    {
+        "id": 395,
+        "kd_kec": "21",
+        "kd_desa": "2006",
+        "desa": "Kalirejo",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.561806",
+        "longitude": "109.588069"
+    },
+    {
+        "id": 396,
+        "kd_kec": "21",
+        "kd_desa": "2007",
+        "desa": "Pagebangan",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.56111",
+        "longitude": "109.60278"
+    },
+    {
+        "id": 397,
+        "kd_kec": "21",
+        "kd_desa": "2008",
+        "desa": "Clapar",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.55972",
+        "longitude": "109.61861"
+    },
+    {
+        "id": 398,
+        "kd_kec": "21",
+        "kd_desa": "2009",
+        "desa": "Logandu",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.56111",
+        "longitude": "109.63694"
+    },
+    {
+        "id": 399,
+        "kd_kec": "21",
+        "kd_desa": "2010",
+        "desa": "Kebakalan",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.56056",
+        "longitude": "109.65833"
+    },
+    {
+        "id": 400,
+        "kd_kec": "21",
+        "kd_desa": "2011",
+        "desa": "Karangrejo",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.569441",
+        "longitude": "109.675640"
+    },
+    {
+        "id": 401,
+        "kd_kec": "21",
+        "kd_desa": "2012",
+        "desa": "Wonotirto",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.53861",
+        "longitude": "109.66028"
+    },
+    {
+        "id": 402,
+        "kd_kec": "21",
+        "kd_desa": "2013",
+        "desa": "Kalibening",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.542466",
+        "longitude": "109.633142"
+    },
+    {
+        "id": 403,
+        "kd_kec": "21",
+        "kd_desa": "2014",
+        "desa": "Gunungsari",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.538402",
+        "longitude": "109.616680"
+    },
+    {
+        "id": 404,
+        "kd_kec": "21",
+        "kd_desa": "2015",
+        "desa": "Ginandong",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.55028",
+        "longitude": "109.58139"
+    },
+    {
+        "id": 405,
+        "kd_kec": "21",
+        "kd_desa": "2016",
+        "desa": "Binangun",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.530878",
+        "longitude": "109.580869"
+    },
+    {
+        "id": 406,
+        "kd_kec": "21",
+        "kd_desa": "2017",
+        "desa": "Glontor",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.52556",
+        "longitude": "109.60111"
+    },
+    {
+        "id": 407,
+        "kd_kec": "21",
+        "kd_desa": "2018",
+        "desa": "Selogiri",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.51333",
+        "longitude": "109.62222"
+    },
+    {
+        "id": 408,
+        "kd_kec": "21",
+        "kd_desa": "2019",
+        "desa": "Giritirto",
+        "kec_dtks": "KARANGGAYAM",
+        "latitude": "-7.50833",
+        "longitude": "109.64778"
+    },
+    {
+        "id": 409,
+        "kd_kec": "22",
+        "kd_desa": "2001",
+        "desa": "Pucangan",
+        "kec_dtks": "SADANG",
+        "latitude": "-7.521652",
+        "longitude": "109.697559"
+    },
+    {
+        "id": 410,
+        "kd_kec": "22",
+        "kd_desa": "2002",
+        "desa": "Seboro",
+        "kec_dtks": "SADANG",
+        "latitude": "-7.52",
+        "longitude": "109.71"
+    },
+    {
+        "id": 411,
+        "kd_kec": "22",
+        "kd_desa": "2003",
+        "desa": "Wonosari",
+        "kec_dtks": "SADANG",
+        "latitude": "-7.517833",
+        "longitude": "109.719899"
+    },
+    {
+        "id": 412,
+        "kd_kec": "22",
+        "kd_desa": "2004",
+        "desa": "Sadangkulon",
+        "kec_dtks": "SADANG",
+        "latitude": "-7.51",
+        "longitude": "109.73"
+    },
+    {
+        "id": 413,
+        "kd_kec": "22",
+        "kd_desa": "2005",
+        "desa": "Cangkring",
+        "kec_dtks": "SADANG",
+        "latitude": "-7.509527",
+        "longitude": "109.744780"
+    },
+    {
+        "id": 414,
+        "kd_kec": "22",
+        "kd_desa": "2006",
+        "desa": "Sadangwetan",
+        "kec_dtks": "SADANG",
+        "latitude": "-7.500746",
+        "longitude": "109.749046"
+    },
+    {
+        "id": 415,
+        "kd_kec": "22",
+        "kd_desa": "2007",
+        "desa": "Kedunggong",
+        "kec_dtks": "SADANG",
+        "latitude": "-7.47583",
+        "longitude": "109.74583"
+    },
+    {
+        "id": 416,
+        "kd_kec": "23",
+        "kd_desa": "2001",
+        "desa": "Patukrejo",
+        "kec_dtks": "BONOROWO",
+        "latitude": "-7.782825",
+        "longitude": "109.818968"
+    },
+    {
+        "id": 417,
+        "kd_kec": "23",
+        "kd_desa": "2002",
+        "desa": "Ngasinan",
+        "kec_dtks": "BONOROWO",
+        "latitude": "-7.792595",
+        "longitude": "109.826531"
+    },
+    {
+        "id": 418,
+        "kd_kec": "23",
+        "kd_desa": "2003",
+        "desa": "Pujodadi",
+        "kec_dtks": "BONOROWO",
+        "latitude": "-7.76222",
+        "longitude": "109.82889"
+    },
+    {
+        "id": 419,
+        "kd_kec": "23",
+        "kd_desa": "2004",
+        "desa": "Balorejo",
+        "kec_dtks": "BONOROWO",
+        "latitude": "-7.76083",
+        "longitude": "109.82139"
+    },
+    {
+        "id": 420,
+        "kd_kec": "23",
+        "kd_desa": "2005",
+        "desa": "Rowosari",
+        "kec_dtks": "BONOROWO",
+        "latitude": "-7.762780",
+        "longitude": "109.808927"
+    },
+    {
+        "id": 421,
+        "kd_kec": "23",
+        "kd_desa": "2006",
+        "desa": "Tlogorejo",
+        "kec_dtks": "BONOROWO",
+        "latitude": "-7.759575",
+        "longitude": "109.814965"
+    },
+    {
+        "id": 422,
+        "kd_kec": "23",
+        "kd_desa": "2007",
+        "desa": "Bonorowo",
+        "kec_dtks": "BONOROWO",
+        "latitude": "-7.760037",
+        "longitude": "109.805826"
+    },
+    {
+        "id": 423,
+        "kd_kec": "23",
+        "kd_desa": "2008",
+        "desa": "Sirnoboyo",
+        "kec_dtks": "BONOROWO",
+        "latitude": "-7.76",
+        "longitude": "109.79806"
+    },
+    {
+        "id": 424,
+        "kd_kec": "23",
+        "kd_desa": "2009",
+        "desa": "Bonjokkidul",
+        "kec_dtks": "BONOROWO",
+        "latitude": "-7.75",
+        "longitude": "109.81"
+    },
+    {
+        "id": 425,
+        "kd_kec": "23",
+        "kd_desa": "2010",
+        "desa": "Bonjoklor",
+        "kec_dtks": "BONOROWO",
+        "latitude": "-7.74",
+        "longitude": "109.81"
+    },
+    {
+        "id": 426,
+        "kd_kec": "23",
+        "kd_desa": "2011",
+        "desa": "Mrentul",
+        "kec_dtks": "BONOROWO",
+        "latitude": "-7.7325",
+        "longitude": "109.81528"
+    },
+    {
+        "id": 427,
+        "kd_kec": "24",
+        "kd_desa": "2001",
+        "desa": "Pejengkolan",
+        "kec_dtks": "PADURESO",
+        "latitude": "-7.65583",
+        "longitude": "109.77667"
+    },
+    {
+        "id": 428,
+        "kd_kec": "24",
+        "kd_desa": "2002",
+        "desa": "Balingasal",
+        "kec_dtks": "PADURESO",
+        "latitude": "-7.65889",
+        "longitude": "109.7875"
+    },
+    {
+        "id": 429,
+        "kd_kec": "24",
+        "kd_desa": "2003",
+        "desa": "Merden",
+        "kec_dtks": "PADURESO",
+        "latitude": "-7.64833",
+        "longitude": "109.79694"
+    },
+    {
+        "id": 430,
+        "kd_kec": "24",
+        "kd_desa": "2004",
+        "desa": "Kalijering",
+        "kec_dtks": "PADURESO",
+        "latitude": "-7.6275",
+        "longitude": "109.80778"
+    },
+    {
+        "id": 431,
+        "kd_kec": "24",
+        "kd_desa": "2005",
+        "desa": "Kaligubug",
+        "kec_dtks": "PADURESO",
+        "latitude": "-7.6228",
+        "longitude": "109.7886"
+    },
+    {
+        "id": 432,
+        "kd_kec": "24",
+        "kd_desa": "2006",
+        "desa": "Sidototo",
+        "kec_dtks": "PADURESO",
+        "latitude": "-7.636708",
+        "longitude": "109.787996"
+    },
+    {
+        "id": 433,
+        "kd_kec": "24",
+        "kd_desa": "2007",
+        "desa": "Rahayu",
+        "kec_dtks": "PADURESO",
+        "latitude": "-7.63111",
+        "longitude": "109.77028"
+    },
+    {
+        "id": 434,
+        "kd_kec": "24",
+        "kd_desa": "2008",
+        "desa": "Sendangdalem",
+        "kec_dtks": "PADURESO",
+        "latitude": "-7.61472",
+        "longitude": "109.77389"
+    },
+    {
+        "id": 435,
+        "kd_kec": "24",
+        "kd_desa": "2009",
+        "desa": "Padureso",
+        "kec_dtks": "PADURESO",
+        "latitude": "-7.61472",
+        "longitude": "109.80611"
+    },
+    {
+        "id": 436,
+        "kd_kec": "25",
+        "kd_desa": "2001",
+        "desa": "Jatipurus",
+        "kec_dtks": "PONCOWARNO",
+        "latitude": "-7.68028",
+        "longitude": "109.72472"
+    },
+    {
+        "id": 437,
+        "kd_kec": "25",
+        "kd_desa": "2002",
+        "desa": "Lerepkebumen",
+        "kec_dtks": "PONCOWARNO",
+        "latitude": "-7.675",
+        "longitude": "109.73167"
+    },
+    {
+        "id": 438,
+        "kd_kec": "25",
+        "kd_desa": "2003",
+        "desa": "Blater",
+        "kec_dtks": "PONCOWARNO",
+        "latitude": "-7.66917",
+        "longitude": "109.74222"
+    },
+    {
+        "id": 439,
+        "kd_kec": "25",
+        "kd_desa": "2004",
+        "desa": "Poncowarno",
+        "kec_dtks": "PONCOWARNO",
+        "latitude": "-7.67889",
+        "longitude": "109.74611"
+    },
+    {
+        "id": 440,
+        "kd_kec": "25",
+        "kd_desa": "2005",
+        "desa": "Tegalrejo",
+        "kec_dtks": "PONCOWARNO",
+        "latitude": "-7.668230",
+        "longitude": "109.759332"
+    },
+    {
+        "id": 441,
+        "kd_kec": "25",
+        "kd_desa": "2006",
+        "desa": "Jembangan",
+        "kec_dtks": "PONCOWARNO",
+        "latitude": "-7.66389",
+        "longitude": "109.76833"
+    },
+    {
+        "id": 442,
+        "kd_kec": "25",
+        "kd_desa": "2007",
+        "desa": "Kedungdowo",
+        "kec_dtks": "PONCOWARNO",
+        "latitude": "-7.643736",
+        "longitude": "109.769659"
+    },
+    {
+        "id": 443,
+        "kd_kec": "25",
+        "kd_desa": "2008",
+        "desa": "Karangtengah",
+        "kec_dtks": "PONCOWARNO",
+        "latitude": "-7.650247",
+        "longitude": "109.758021"
+    },
+    {
+        "id": 444,
+        "kd_kec": "25",
+        "kd_desa": "2009",
+        "desa": "Tirtomoyo",
+        "kec_dtks": "PONCOWARNO",
+        "latitude": "-7.65611",
+        "longitude": "109.74167"
+    },
+    {
+        "id": 445,
+        "kd_kec": "25",
+        "kd_desa": "2010",
+        "desa": "Soka",
+        "kec_dtks": "PONCOWARNO",
+        "latitude": "-7.654490",
+        "longitude": "109.724831"
+    },
+    {
+        "id": 446,
+        "kd_kec": "25",
+        "kd_desa": "2011",
+        "desa": "Kebapangan",
+        "kec_dtks": "PONCOWARNO",
+        "latitude": "-7.63389",
+        "longitude": "109.75694"
+    },
+    {
+        "id": 447,
+        "kd_kec": "26",
+        "kd_desa": "2001",
+        "desa": "Widoro",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.61472",
+        "longitude": "109.66472"
+    },
+    {
+        "id": 448,
+        "kd_kec": "26",
+        "kd_desa": "2002",
+        "desa": "Seling",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.601863",
+        "longitude": "109.658564"
+    },
+    {
+        "id": 449,
+        "kd_kec": "26",
+        "kd_desa": "2003",
+        "desa": "Pencil",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.601518",
+        "longitude": "109.679056"
+    },
+    {
+        "id": 450,
+        "kd_kec": "26",
+        "kd_desa": "2004",
+        "desa": "Kedungwaru",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.590460",
+        "longitude": "109.665700"
+    },
+    {
+        "id": 451,
+        "kd_kec": "26",
+        "kd_desa": "2005",
+        "desa": "Kaligending",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.58833",
+        "longitude": "109.68556"
+    },
+    {
+        "id": 452,
+        "kd_kec": "26",
+        "kd_desa": "2006",
+        "desa": "Plumbon",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.588191",
+        "longitude": "109.714534"
+    },
+    {
+        "id": 453,
+        "kd_kec": "26",
+        "kd_desa": "2007",
+        "desa": "Pujotirto",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.59528",
+        "longitude": "109.74417"
+    },
+    {
+        "id": 454,
+        "kd_kec": "26",
+        "kd_desa": "2008",
+        "desa": "Wadasmalang",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.55917",
+        "longitude": "109.72778"
+    },
+    {
+        "id": 455,
+        "kd_kec": "26",
+        "kd_desa": "2009",
+        "desa": "Tlepok",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.55694",
+        "longitude": "109.71028"
+    },
+    {
+        "id": 456,
+        "kd_kec": "26",
+        "kd_desa": "2010",
+        "desa": "Kalisana",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.55806",
+        "longitude": "109.69778"
+    },
+    {
+        "id": 457,
+        "kd_kec": "26",
+        "kd_desa": "2011",
+        "desa": "Langse",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.562858",
+        "longitude": "109.681996"
+    },
+    {
+        "id": 458,
+        "kd_kec": "26",
+        "kd_desa": "2012",
+        "desa": "Banioro",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.55139",
+        "longitude": "109.68278"
+    },
+    {
+        "id": 459,
+        "kd_kec": "26",
+        "kd_desa": "2013",
+        "desa": "Karangsambung",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.54389",
+        "longitude": "109.67528"
+    },
+    {
+        "id": 460,
+        "kd_kec": "26",
+        "kd_desa": "2014",
+        "desa": "Totogan",
+        "kec_dtks": "KARANGSAMBUNG",
+        "latitude": "-7.51667",
+        "longitude": "109.67278"
+    }
+]

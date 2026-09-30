@@ -1,0 +1,184 @@
+[
+    {
+        "id": 1,
+        "kode": "01",
+        "kecamatan": "Ayah",
+        "latitude": "-7.657596",
+        "longitude": "109.406027"
+    },
+    {
+        "id": 2,
+        "kode": "02",
+        "kecamatan": "Buayan",
+        "latitude": "-7.683391",
+        "longitude": "109.489704"
+    },
+    {
+        "id": 3,
+        "kode": "03",
+        "kecamatan": "Puring",
+        "latitude": "-7.735795",
+        "longitude": "109.522907"
+    },
+    {
+        "id": 4,
+        "kode": "04",
+        "kecamatan": "Petanahan",
+        "latitude": "-7.744564",
+        "longitude": "109.589020"
+    },
+    {
+        "id": 5,
+        "kode": "05",
+        "kecamatan": "Klirong",
+        "latitude": "-7.742219",
+        "longitude": "109.633939"
+    },
+    {
+        "id": 6,
+        "kode": "06",
+        "kecamatan": "Buluspesantren",
+        "latitude": "-7.771350",
+        "longitude": "109.667599"
+    },
+    {
+        "id": 7,
+        "kode": "07",
+        "kecamatan": "Ambal",
+        "latitude": "-7.785218",
+        "longitude": "109.719186"
+    },
+    {
+        "id": 8,
+        "kode": "08",
+        "kecamatan": "Mirit",
+        "latitude": "-7.802203",
+        "longitude": "109.787217"
+    },
+    {
+        "id": 9,
+        "kode": "09",
+        "kecamatan": "Prembun",
+        "latitude": "-7.722478",
+        "longitude": "109.801544"
+    },
+    {
+        "id": 10,
+        "kode": "10",
+        "kecamatan": "Kutowinangun",
+        "latitude": "-7.717532",
+        "longitude": "109.734682"
+    },
+    {
+        "id": 11,
+        "kode": "11",
+        "kecamatan": "Alian",
+        "latitude": "-7.611469",
+        "longitude": "109.702994"
+    },
+    {
+        "id": 12,
+        "kode": "12",
+        "kecamatan": "Kebumen",
+        "latitude": "-7.673254",
+        "longitude": "109.658006"
+    },
+    {
+        "id": 13,
+        "kode": "13",
+        "kecamatan": "Pejagoan",
+        "latitude": "-7.671952",
+        "longitude": "109.646844"
+    },
+    {
+        "id": 14,
+        "kode": "14",
+        "kecamatan": "Sruweng",
+        "latitude": "-7.661902",
+        "longitude": "109.608499"
+    },
+    {
+        "id": 15,
+        "kode": "15",
+        "kecamatan": "Adimulyo",
+        "latitude": "-7.668535",
+        "longitude": "109.554433"
+    },
+    {
+        "id": 16,
+        "kode": "16",
+        "kecamatan": "Kuwarasan",
+        "latitude": "-7.666378",
+        "longitude": "109.508912"
+    },
+    {
+        "id": 17,
+        "kode": "17",
+        "kecamatan": "Rowokele",
+        "latitude": "-7.634066",
+        "longitude": "109.427905"
+    },
+    {
+        "id": 18,
+        "kode": "18",
+        "kecamatan": "Sempor",
+        "latitude": "-7.587025",
+        "longitude": "109.501826"
+    },
+    {
+        "id": 19,
+        "kode": "19",
+        "kecamatan": "Gombong",
+        "latitude": "-7.606773",
+        "longitude": "109.514360"
+    },
+    {
+        "id": 20,
+        "kode": "20",
+        "kecamatan": "Karanganyar",
+        "latitude": "-7.628840",
+        "longitude": "109.574204"
+    },
+    {
+        "id": 21,
+        "kode": "21",
+        "kecamatan": "Karanggayam",
+        "latitude": "-7.592375",
+        "longitude": "109.579200"
+    },
+    {
+        "id": 22,
+        "kode": "22",
+        "kecamatan": "Sadang",
+        "latitude": "-7.515552",
+        "longitude": "109.727652"
+    },
+    {
+        "id": 23,
+        "kode": "23",
+        "kecamatan": "Bonorowo",
+        "latitude": "-7.750319",
+        "longitude": "109.803188"
+    },
+    {
+        "id": 24,
+        "kode": "24",
+        "kecamatan": "Padureso",
+        "latitude": "-7.611697",
+        "longitude": "109.791386"
+    },
+    {
+        "id": 25,
+        "kode": "25",
+        "kecamatan": "Poncowarno",
+        "latitude": "-7.678869",
+        "longitude": "109.741173"
+    },
+    {
+        "id": 26,
+        "kode": "26",
+        "kecamatan": "Karangsambung",
+        "latitude": "-7.583438",
+        "longitude": "109.674425"
+    }
+]
