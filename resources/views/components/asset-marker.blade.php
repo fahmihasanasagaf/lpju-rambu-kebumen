@@ -10,15 +10,20 @@
     window.assetMarkerIcon = function (asset) {
         const broken = (asset.status || '') === 'rusak';
         if (asset.type === 'lpju') {
+            const glowId = /^\d+$/.test(String(asset.id ?? '')) ? `lpju-glow-lpju-${asset.id}` : null;
+            const defs = glowId
+                ? `<defs><radialGradient id="${glowId}" cx="50%" cy="50%"><stop offset="0" stop-color="#99f6e4" stop-opacity=".65"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></radialGradient></defs>`
+                : '';
+            const glow = glowId ? `<ellipse cx="42" cy="20" rx="16" ry="13" fill="url(#${glowId})"/>` : '';
             return window.Leaflet.divIcon({
                 className: 'asset-marker-icon', iconSize: [58, 76], iconAnchor: [29, 72], popupAnchor: [0, -68],
                 html: `<div class="asset-marker asset-marker--lpju ${broken ? 'asset-marker--broken' : ''}">
                     <svg width="58" height="76" viewBox="0 0 58 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <defs><radialGradient id="lpju-glow-${asset.type}-${asset.id}" cx="50%" cy="50%"><stop offset="0" stop-color="#99f6e4" stop-opacity=".65"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></radialGradient></defs>
+                        ${defs}
                         <ellipse cx="31" cy="71" rx="17" ry="4" fill="#0f172a" opacity=".24"/>
                         <polygon points="25,18 33,20 33,69 25,72" fill="#0f766e"/><polygon points="25,18 18,21 18,69 25,72" fill="#14b8a6"/>
                         <path d="M25 20 C25 12 34 10 43 14 L43 18 C35 15 30 17 30 23" fill="none" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
-                        <path d="M39 14 L48 17 L42 22 L35 19 Z" fill="#334155"/><ellipse cx="42" cy="20" rx="16" ry="13" fill="url(#lpju-glow-${asset.type}-${asset.id})"/>
+                        <path d="M39 14 L48 17 L42 22 L35 19 Z" fill="#334155"/>${glow}
                         <ellipse cx="42" cy="19" rx="5" ry="3" fill="${broken ? '#94a3b8' : '#ccfbf1'}"/>
                     </svg>
                 </div>`,

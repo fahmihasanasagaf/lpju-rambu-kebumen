@@ -84,4 +84,98 @@ class LeafletPopupSecurityTest extends TestCase
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $process->getOutput());
         $this->assertStringNotContainsString('<script>alert(1)</script>', $process->getOutput());
     }
+
+    public function test_marker_icon_omits_svg_glow_when_asset_id_is_not_digits_only(): void
+    {
+        $view = file_get_contents(resource_path('views/components/asset-marker.blade.php'));
+        preg_match('/window\.assetMarkerIcon = function \(asset\) \{.*?\n    \};/s', $view, $iconMatch);
+        $this->assertNotEmpty($iconMatch, 'assetMarkerIcon builder not found in view.');
+
+        $script = 'globalThis.window={Leaflet:{divIcon(options){return options}}};'."\n"
+            .$iconMatch[0]."\n"
+            .'const safe = window.assetMarkerIcon({type:"lpju",id:42,status:"baik"});'
+            .'const unsafe = window.assetMarkerIcon({type:"lpju",id:"\"><img src=x onerror=alert(1)>",status:"baik"});'
+            .'const missing = window.assetMarkerIcon({type:"lpju",status:"baik"});'
+            .'process.stdout.write(JSON.stringify({safe:safe.html,unsafe:unsafe.html,missing:missing.html}));';
+        $process = new Process(['node', '--input-type=module', '-e', $script]);
+        $process->run();
+
+        $this->assertSame(0, $process->getExitCode(), $process->getErrorOutput());
+        $result = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertStringContainsString('id="lpju-glow-lpju-42"', $result['safe']);
+        $this->assertStringNotContainsString('radialGradient', $result['unsafe']);
+        $this->assertStringNotContainsString('url(#', $result['unsafe']);
+        $this->assertStringNotContainsString('<img src=x onerror=alert(1)>', $result['unsafe']);
+        $this->assertStringNotContainsString('radialGradient', $result['missing']);
+        $this->assertStringContainsString('asset-marker--lpju', $result['unsafe'], 'Marker still renders without the glow.');
+    }
+
+    public function test_complaint_detail_photo_url_accepts_only_allowed_storage_paths(): void
+    {
+        $view = file_get_contents(resource_path('views/complaints/show.blade.php'));
+        $photoMatch = [$this->extractMethod($view, 'photoUrl')];
+        $this->assertNotEmpty($photoMatch[0], 'photoUrl helper not found in view.');
+
+        $script = 'function '.$photoMatch[0]."\n"
+            .'const cases = {'
+            .'allowed: photoUrl("foto/lpju/a_1.JPG"),'
+            .'leadingSlash: photoUrl("/foto/lpju/a.jpg"),'
+            .'traversal: photoUrl("foto/../../etc/passwd"),'
+            .'protocolRelative: photoUrl("//evil.example/x.jpg"),'
+            .'external: photoUrl("https://evil.example/x.jpg"),'
+            .'javascript: photoUrl("javascript:alert(1)"),'
+            .'wrongExtension: photoUrl("foto/lpju/shell.php"),'
+            .'};'
+            .'process.stdout.write(JSON.stringify(cases));';
+        $process = new Process(['node', '--input-type=module', '-e', $script]);
+        $process->run();
+
+        $this->assertSame(0, $process->getExitCode(), $process->getErrorOutput());
+        $cases = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertSame('/storage/foto/lpju/a_1.JPG', $cases['allowed']);
+        $this->assertSame('/storage/foto/lpju/a.jpg', $cases['leadingSlash']);
+        $this->assertNull($cases['traversal']);
+        $this->assertNull($cases['protocolRelative']);
+        $this->assertNull($cases['external']);
+        $this->assertNull($cases['javascript']);
+        $this->assertNull($cases['wrongExtension']);
+    }
+
+    /**
+     * Extracts one `name(...) { ... }` method from a minified single-line script,
+     * counting braces outside backtick templates so bodies such as
+     * `return \`/storage/${path}\`` are not cut short.
+     */
+    private function extractMethod(string $view, string $name): string
+    {
+        $start = strrpos($view, $name.'(');
+        if ($start === false) {
+            return '';
+        }
+
+        $braceStart = strpos($view, '{', $start);
+        if ($braceStart === false) {
+            return '';
+        }
+
+        $depth = 0;
+        $inTemplate = false;
+        for ($i = $braceStart, $length = strlen($view); $i < $length; $i++) {
+            $character = $view[$i];
+            if ($character === '`') {
+                $inTemplate = ! $inTemplate;
+            } elseif (! $inTemplate && $character === '{') {
+                $depth++;
+            } elseif (! $inTemplate && $character === '}') {
+                $depth--;
+                if ($depth === 0) {
+                    return substr($view, $start, $i - $start + 1);
+                }
+            }
+        }
+
+        return '';
+    }
 }
