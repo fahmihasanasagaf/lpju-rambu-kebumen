@@ -238,6 +238,20 @@
                 return window.assetMarkerIcon(asset);
             },
 
+            escapeHtml(value) {
+                return String(value ?? '-').replace(/[&<>"']/g, (character) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;',
+                }[character]));
+            },
+
+            photoUrl(value) {
+                const path = String(value ?? '').replace(/^\/+/, '').replace(/^storage\//, '');
+                if (!path || path.startsWith('http:') || path.startsWith('https:')
+                    || path.includes('..')
+                    || !/^foto\/[a-zA-Z0-9_./-]+\.(?:jpe?g|png|webp)$/i.test(path)) return null;
+                return `/storage/${path}`;
+            },
+
             popupHtml(asset) {
                 const kec = asset.desa?.kecamatan?.kecamatan || asset.desa?.kec_dtks || '-';
                 const rows = [
@@ -247,11 +261,15 @@
                     ['Tahun anggaran', asset.tahun_anggaran ?? '-'],
                 ];
                 if (asset.type === 'rambu') rows.splice(1, 0, ['Jenis rambu', asset.jenis_rambu || '-']);
-                if (asset.foto) rows.push(['Foto', `<a href="/storage/${asset.foto}" target="_blank" rel="noreferrer">Lihat foto</a>`]);
+                const photoUrl = this.photoUrl(asset.foto);
+                const cells = rows.map(([label, value]) => `<div><dt>${this.escapeHtml(label)}</dt><dd>${this.escapeHtml(value)}</dd></div>`);
+                if (photoUrl) {
+                    cells.push(`<div><dt>Foto</dt><dd><a href="${photoUrl}" target="_blank" rel="noreferrer">Lihat foto</a></dd></div>`);
+                }
                 return `<div class="asset-popup">
-                    <p class="asset-popup__type">${asset.type === 'lpju' ? 'LPJU' : 'Rambu'}</p>
-                    <p class="asset-popup__code">${asset.kode}</p>
-                    <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+                    <p class="asset-popup__type">${this.escapeHtml(asset.type === 'lpju' ? 'LPJU' : 'Rambu')}</p>
+                    <p class="asset-popup__code">${this.escapeHtml(asset.kode)}</p>
+                    <dl>${cells.join('')}</dl>
                 </div>`;
             },
 
@@ -263,7 +281,7 @@
                     const lat = parseFloat(asset.latitude), lng = parseFloat(asset.longitude);
                     if (!this.validCoordinates(asset)) continue;
                     const marker = window.Leaflet.marker([lat, lng], { icon: this.markerIcon(asset), title: asset.kode });
-                    marker.bindTooltip(asset.kode, { direction: 'top', offset: [0, -50] });
+                    marker.bindTooltip(this.escapeHtml(asset.kode), { direction: 'top', offset: [0, -50] });
                     marker.bindPopup(this.popupHtml(asset));
                     marker.addTo(asset.type === 'lpju' ? this.layers.lpju : this.layers.rambu);
                 }

@@ -44,7 +44,7 @@
                     title: asset.kode,
                     alt: `${asset.type} ${asset.kode}`,
                 });
-                marker.bindTooltip(asset.kode, { direction: 'top', offset: [0, -58] });
+                marker.bindTooltip(escapeHtml(asset.kode), { direction: 'top', offset: [0, -58] });
                 marker.bindPopup(`<strong>${escapeHtml(asset.kode)}</strong><br>${escapeHtml(asset.alamat)}<br>Status: ${escapeHtml(asset.status)}`);
                 marker.addTo(layer);
             });
