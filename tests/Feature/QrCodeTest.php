@@ -8,9 +8,9 @@ use App\Models\Lpju;
 use App\Models\Rambu;
 use App\Models\SumberDana;
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Tests\TestCase;
 
 class QrCodeTest extends TestCase
@@ -20,8 +20,30 @@ class QrCodeTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        if (! Schema::hasTable('kecamatan')) Schema::create('kecamatan', function (Blueprint $table) { $table->id(); $table->string('kode'); $table->string('kecamatan'); $table->timestamps(); });
-        if (! Schema::hasTable('desa')) Schema::create('desa', function (Blueprint $table) { $table->id(); $table->string('kd_kec'); $table->string('kd_desa'); $table->string('desa'); $table->timestamps(); });
+        if (! Schema::hasTable('kecamatan')) {
+            Schema::create('kecamatan', function (Blueprint $table): void {
+                $table->integer('id')->primary();
+                $table->string('kode', 2)->unique('uq_kecamatan_kode');
+                $table->string('kecamatan')->nullable();
+                $table->string('latitude')->nullable();
+                $table->string('longitude')->nullable();
+            });
+        }
+        if (! Schema::hasTable('desa')) {
+            Schema::create('desa', function (Blueprint $table): void {
+                $table->integer('id')->primary();
+                $table->string('kd_kec', 2)->nullable();
+                $table->string('kd_desa', 4)->nullable();
+                $table->string('desa', 64)->nullable();
+                $table->string('kec_dtks', 32)->nullable();
+                $table->string('latitude')->nullable();
+                $table->string('longitude')->nullable();
+                $table->index('kd_kec', 'idx_desa_kd_kec');
+                $table->foreign('kd_kec', 'fk_desa_kecamatan')
+                    ->references('kode')->on('kecamatan')
+                    ->onUpdate('cascade')->onDelete('restrict');
+            });
+        }
         $kecamatan = Kecamatan::first() ?: Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
         Desa::first() ?: Desa::create(['kd_kec' => $kecamatan->kode, 'kd_desa' => '001', 'desa' => 'Kebumen']);
         SumberDana::first() ?: SumberDana::create(['nama_sumber' => 'APBD']);

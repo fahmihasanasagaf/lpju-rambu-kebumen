@@ -21,21 +21,30 @@ class ComplaintTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         if (! Schema::hasTable('kecamatan')) {
-            Schema::create('kecamatan', function (Blueprint $table) {
-                $table->id();
-                $table->string('kode');
-                $table->string('kecamatan');
-                $table->timestamps();
+            Schema::create('kecamatan', function (Blueprint $table): void {
+                $table->integer('id')->primary();
+                $table->string('kode', 2)->unique('uq_kecamatan_kode');
+                $table->string('kecamatan')->nullable();
+                $table->string('latitude')->nullable();
+                $table->string('longitude')->nullable();
             });
         }
+
         if (! Schema::hasTable('desa')) {
-            Schema::create('desa', function (Blueprint $table) {
-                $table->id();
-                $table->string('kd_kec');
-                $table->string('kd_desa');
-                $table->string('desa');
-                $table->timestamps();
+            Schema::create('desa', function (Blueprint $table): void {
+                $table->integer('id')->primary();
+                $table->string('kd_kec', 2)->nullable();
+                $table->string('kd_desa', 4)->nullable();
+                $table->string('desa', 64)->nullable();
+                $table->string('kec_dtks', 32)->nullable();
+                $table->string('latitude')->nullable();
+                $table->string('longitude')->nullable();
+                $table->index('kd_kec', 'idx_desa_kd_kec');
+                $table->foreign('kd_kec', 'fk_desa_kecamatan')
+                    ->references('kode')->on('kecamatan')
+                    ->onUpdate('cascade')->onDelete('restrict');
             });
         }
         $kecamatan = Kecamatan::first() ?: Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
