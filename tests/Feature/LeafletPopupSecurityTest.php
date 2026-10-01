@@ -9,7 +9,7 @@ class LeafletPopupSecurityTest extends TestCase
 {
     public function test_asset_map_popup_escapes_api_content_and_rejects_untrusted_photo_urls(): void
     {
-        $view = file_get_contents(resource_path('views/assets/map.blade.php'));
+        $view = file_get_contents(resource_path('views/partials/asset-map-panel.blade.php'));
         preg_match('/popupHtml\(asset\) \{.*?\n            \},/s', $view, $popupMatch);
         preg_match('/escapeHtml\(value\) \{.*?\n            \},/s', $view, $escapeMatch);
         preg_match('/photoUrl\(value\) \{.*?\n            \},/s', $view, $photoMatch);

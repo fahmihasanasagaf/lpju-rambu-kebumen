@@ -40,11 +40,10 @@
 }
 
 /* Isometric asset markers on the Leaflet map */
-#asset-map { width: 100%; min-height: 560px; height: 560px; background: #dbe7e5; position: relative; z-index: 0; }
+#asset-map { width: 100%; height: 100%; background: #dbe7e5; position: relative; z-index: 0; }
 .leaflet-container { font-family: inherit; background: #dbe7e5; z-index: 0; }
 .asset-marker { position: relative; transform-origin: 50% 100%; filter: drop-shadow(0 3px 3px rgb(15 23 42 / 0.28)); transition: filter 180ms ease, transform 180ms ease; }
 .asset-marker:hover { filter: drop-shadow(0 5px 5px rgb(15 23 42 / 0.38)); transform: translateY(-2px); }
-.asset-marker--broken { opacity: 0.75; }
 .asset-marker-icon[data-asset-marker] { z-index: 700 !important; }
 .asset-marker-icon { background: transparent; border: 0; }
 @media (prefers-reduced-motion: reduce) { .asset-marker { transition: none; } .asset-marker:hover { transform: none; } }
@@ -73,8 +72,9 @@
 .auth-shell__legend { position: absolute; right: clamp(1rem, 4vw, 3rem); bottom: 1.5rem; z-index: 10; display: flex; gap: 1rem; border: 1px solid rgb(255 255 255 / 0.28); border-radius: 0.85rem; background: rgb(15 23 42 / 0.7); padding: 0.7rem 0.85rem; color: white; font-size: 0.7rem; font-weight: 700; backdrop-filter: blur(8px); }
 .auth-shell__legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .auth-legend-dot { width: 0.55rem; height: 0.55rem; border-radius: 999px; }
-.auth-legend-dot--lpju { background: #2dd4bf; }
-.auth-legend-dot--rambu { background: #fbbf24; }
+.auth-legend-dot--baik { background: #2dd4bf; }
+.auth-legend-dot--perbaikan { background: #fbbf24; }
+.auth-legend-dot--rusak { background: #ef4444; }
 .auth-card-wrap { position: relative; z-index: 5; display: flex; min-height: 100dvh; align-items: center; justify-content: flex-end; padding: 6rem clamp(1rem, 7vw, 6rem); }
 .auth-card { width: min(100%, 26rem); border: 1px solid rgb(255 255 255 / 0.68); border-radius: 1.75rem; background: rgb(255 255 255 / 0.95); padding: clamp(1.35rem, 3vw, 2rem); box-shadow: 0 1.5rem 4rem rgb(11 17 32 / 0.28); backdrop-filter: blur(14px); }
 @media (max-width: 767px) { .auth-shell__topbar { padding-top: 1rem; } .auth-shell__legend { display: none; } .auth-card-wrap { align-items: flex-end; padding: 5.5rem 1rem 1rem; } .auth-card { border-radius: 1.5rem; } }

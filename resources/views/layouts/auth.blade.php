@@ -22,8 +22,9 @@
             </a>
         </div>
         <div class="auth-shell__legend" aria-hidden="true">
-            <span><i class="auth-legend-dot auth-legend-dot--lpju"></i>LPJU</span>
-            <span><i class="auth-legend-dot auth-legend-dot--rambu"></i>Rambu</span>
+            <span><i class="auth-legend-dot auth-legend-dot--baik"></i>Baik</span>
+            <span><i class="auth-legend-dot auth-legend-dot--perbaikan"></i>Perbaikan</span>
+            <span><i class="auth-legend-dot auth-legend-dot--rusak"></i>Rusak</span>
         </div>
         <section class="auth-card-wrap">
             <div class="auth-card">
