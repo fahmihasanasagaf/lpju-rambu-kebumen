@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class RambuController extends Controller
 {
@@ -62,7 +63,7 @@ class RambuController extends Controller
         $data = $request->validate([
             'desa_id' => 'required|integer|exists:desa,id',
             'sumber_dana_id' => 'required|integer|exists:sumber_dana,id',
-            'jenis_rambu' => 'required|string|max:255',
+            'jenis_rambu' => ['required', 'string', 'max:255', Rule::in(self::kategoriJenis())],
             'alamat' => 'required|string|max:255',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
@@ -113,7 +114,7 @@ class RambuController extends Controller
         $data = $request->validate([
             'desa_id' => 'sometimes|integer|exists:desa,id',
             'sumber_dana_id' => 'sometimes|integer|exists:sumber_dana,id',
-            'jenis_rambu' => 'sometimes|string|max:255',
+            'jenis_rambu' => $this->jenisRambuRule($rambu),
             'alamat' => 'sometimes|string|max:255',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
@@ -169,5 +170,31 @@ class RambuController extends Controller
         return response()->json([
             'message' => 'Data Rambu berhasil dihapus',
         ]);
+    }
+
+    /**
+     * Daftar kategori jenis rambu yang disepakati (config/rambu-jenis.php).
+     *
+     * @return array<int, string>
+     */
+    private static function kategoriJenis(): array
+    {
+        return array_values((array) config('rambu-jenis.kategori', []));
+    }
+
+    /**
+     * Validasi jenis_rambu saat edit: kategori baru, atau nilai lama record ini
+     * supaya data yang tersimpan tetap bisa disimpan ulang tanpa diubah.
+     *
+     * @return array<int, mixed>
+     */
+    private function jenisRambuRule(Rambu $rambu): array
+    {
+        $allowed = self::kategoriJenis();
+        if (filled($rambu->jenis_rambu)) {
+            $allowed[] = $rambu->jenis_rambu;
+        }
+
+        return ['sometimes', 'string', 'max:255', Rule::in($allowed)];
     }
 }

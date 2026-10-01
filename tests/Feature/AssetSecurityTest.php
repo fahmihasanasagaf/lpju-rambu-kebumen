@@ -62,12 +62,12 @@ class AssetSecurityTest extends TestCase
     {
         Storage::fake('public');
         $u = User::factory()->create(['role' => 'operator']);
-        $r = $this->actingAs($u, 'sanctum')->postJson('/api/rambu', $this->payload(['jenis_rambu' => 'Peringatan']));
+        $r = $this->actingAs($u, 'sanctum')->postJson('/api/rambu', $this->payload(['jenis_rambu' => 'Rambu peringatan']));
         $r->assertCreated();
         $id = $r->json('id');
         $this->actingAs($u, 'sanctum')->putJson("/api/rambu/$id", ['status' => 'rusak'])->assertOk();
         $this->actingAs($u, 'sanctum')->deleteJson("/api/rambu/$id")->assertForbidden();
-        $this->actingAs($u, 'sanctum')->postJson('/api/rambu', $this->payload(['jenis_rambu' => 'X', 'longitude' => -181, 'status' => 'bad']))->assertUnprocessable();
+        $this->actingAs($u, 'sanctum')->postJson('/api/rambu', $this->payload(['jenis_rambu' => 'X', 'longitude' => -181, 'status' => 'bad']))->assertUnprocessable()->assertJsonValidationErrors(['jenis_rambu', 'longitude']);
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin, 'sanctum')->deleteJson("/api/rambu/$id")->assertOk();
     }
@@ -121,7 +121,7 @@ class AssetSecurityTest extends TestCase
     {
         Storage::fake('public');
         $u = User::factory()->create(['role' => 'operator']);
-        $r = $this->actingAs($u, 'sanctum')->post('/api/rambu', $this->payload(['jenis_rambu' => 'Peringatan', 'foto' => UploadedFile::fake()->image('old.jpg')]), ['Accept' => 'application/json']);
+        $r = $this->actingAs($u, 'sanctum')->post('/api/rambu', $this->payload(['jenis_rambu' => 'Rambu peringatan', 'foto' => UploadedFile::fake()->image('old.jpg')]), ['Accept' => 'application/json']);
         $r->assertCreated();
         $oldPath = $r->json('foto');
         Storage::disk('public')->assertExists($oldPath);
