@@ -9,12 +9,10 @@ use App\Models\Lpju;
 use App\Models\Rambu;
 use App\Models\SumberDana;
 use App\Models\User;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -48,6 +46,7 @@ class AssetSecurityTest extends TestCase
 
     public function test_lpju_operator_admin_matrix_validation_upload(): void
     {
+        Storage::fake('public');
         $u = User::factory()->create(['role' => 'operator']);
         $r = $this->actingAs($u, 'sanctum')->post('/api/lpju', $this->payload(['foto' => UploadedFile::fake()->image('x.jpg')]), ['Accept' => 'application/json']);
         $r->assertCreated();
@@ -61,6 +60,7 @@ class AssetSecurityTest extends TestCase
 
     public function test_rambu_operator_admin_matrix_validation(): void
     {
+        Storage::fake('public');
         $u = User::factory()->create(['role' => 'operator']);
         $r = $this->actingAs($u, 'sanctum')->postJson('/api/rambu', $this->payload(['jenis_rambu' => 'Peringatan']));
         $r->assertCreated();
@@ -130,6 +130,30 @@ class AssetSecurityTest extends TestCase
         Storage::disk('public')->assertExists(Rambu::find($r->json('id'))->foto);
     }
 
+    public function test_upload_rejected_by_php_size_limit_reports_a_clear_reason(): void
+    {
+        Storage::fake('public');
+        $u = User::factory()->create(['role' => 'operator']);
+
+        // Di produksi PHP menolak file > upload_max_filesize (2M) lebih dulu
+        // dengan UPLOAD_ERR_INI_SIZE, sehingga aturan `max` tidak sempat
+        // berjalan dan Laravel menjawab lewat aturan implisit `uploaded`.
+        $path = tempnam(sys_get_temp_dir(), 'upload');
+        file_put_contents($path, 'x');
+
+        $this->actingAs($u, 'sanctum')->post('/api/lpju', $this->payload([
+            'foto' => new UploadedFile($path, 'besar.jpg', 'image/jpeg', UPLOAD_ERR_INI_SIZE, true),
+        ]), ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['foto'])
+            ->assertJsonPath('errors.foto.0', 'Foto gagal diunggah. Pastikan ukuran file maksimal 2 MB dan format JPG, PNG, atau WEBP.');
+
+        $this->assertDatabaseCount('lpju', 0);
+        $this->assertSame([], Storage::disk('public')->allFiles('foto/lpju'));
+
+        @unlink($path);
+    }
+
     private function payload(array $x = []): array
     {
         return array_merge(['desa_id' => Desa::first()->id, 'sumber_dana_id' => SumberDana::first()->id, 'alamat' => 'Jalan', 'latitude' => -6.2, 'longitude' => 106.8, 'status' => 'baik'], $x);
@@ -147,31 +171,13 @@ class AssetSecurityTest extends TestCase
 
     private function refs(): void
     {
-        if (! Schema::hasTable('kecamatan')) {
-            Schema::create('kecamatan', function (Blueprint $t) {
-                $t->integer('id')->primary();
-                $t->string('kode', 2)->unique('uq_kecamatan_kode');
-                $t->string('kecamatan')->nullable();
-                $t->string('latitude')->nullable();
-                $t->string('longitude')->nullable();
-            });
-        } if (! Schema::hasTable('desa')) {
-            Schema::create('desa', function (Blueprint $t) {
-                $t->integer('id')->primary();
-                $t->string('kd_kec', 2)->nullable();
-                $t->string('kd_desa', 4)->nullable();
-                $t->string('desa', 64)->nullable();
-                $t->string('kec_dtks', 32)->nullable();
-                $t->string('latitude')->nullable();
-                $t->string('longitude')->nullable();
-                $t->index('kd_kec', 'idx_desa_kd_kec');
-                $t->foreign('kd_kec', 'fk_desa_kecamatan')->references('kode')->on('kecamatan')->onUpdate('cascade')->onDelete('restrict');
-            });
-        } if (! SumberDana::exists()) {
+        if (! SumberDana::exists()) {
             SumberDana::create(['nama_sumber' => 'APBD']);
-        } if (! Kecamatan::exists()) {
+        }
+        if (! Kecamatan::exists()) {
             Kecamatan::create(['kode' => '01', 'kecamatan' => 'Test']);
-        } if (! Desa::exists()) {
+        }
+        if (! Desa::exists()) {
             Desa::create(['kd_kec' => '01', 'kd_desa' => '001', 'desa' => 'Test']);
         }
     }

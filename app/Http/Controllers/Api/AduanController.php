@@ -18,10 +18,18 @@ class AduanController extends Controller
     {
         $query = Aduan::with(['aset', 'penindak'])->latest('tanggal_aduan')->latest('id');
 
-        if ($request->filled('status_aduan')) $query->where('status_aduan', (string) $request->input('status_aduan'));
-        if ($request->filled('jenis_aset')) $query->where('aset_type', $request->jenis_aset === 'rambu' ? Rambu::class : Lpju::class);
-        if ($request->filled('from')) $query->whereDate('tanggal_aduan', '>=', $request->date('from'));
-        if ($request->filled('to')) $query->whereDate('tanggal_aduan', '<=', $request->date('to'));
+        if ($request->filled('status_aduan')) {
+            $query->where('status_aduan', (string) $request->input('status_aduan'));
+        }
+        if ($request->filled('jenis_aset')) {
+            $query->where('aset_type', $request->jenis_aset === 'rambu' ? Rambu::class : Lpju::class);
+        }
+        if ($request->filled('from')) {
+            $query->whereDate('tanggal_aduan', '>=', $request->date('from'));
+        }
+        if ($request->filled('to')) {
+            $query->whereDate('tanggal_aduan', '<=', $request->date('to'));
+        }
         if ($request->filled('search')) {
             $term = '%'.(string) $request->input('search').'%';
             $query->where(function ($builder) use ($term) {
@@ -48,6 +56,9 @@ class AduanController extends Controller
             'deskripsi' => ['required', 'string', 'max:5000'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'tanggal_aduan' => ['sometimes', 'date'],
+        ], [
+            'foto.max' => 'Ukuran foto terlalu besar: maksimal 2 MB per file (JPG, PNG, atau WEBP).',
+            'foto.uploaded' => 'Foto gagal diunggah. Pastikan ukuran file maksimal 2 MB dan format JPG, PNG, atau WEBP.',
         ]);
 
         $modelClass = $data['jenis_aset'] === 'lpju' ? Lpju::class : Rambu::class;
@@ -55,7 +66,9 @@ class AduanController extends Controller
         $foto = null;
 
         try {
-            if ($request->hasFile('foto')) $foto = $request->file('foto')->store('foto/aduan', 'public');
+            if ($request->hasFile('foto')) {
+                $foto = $request->file('foto')->store('foto/aduan', 'public');
+            }
             $aduan = DB::transaction(fn () => Aduan::create([
                 'aset_type' => $modelClass,
                 'aset_id' => $data['aset_id'],
@@ -71,7 +84,9 @@ class AduanController extends Controller
                 'tanggal_aduan' => $data['tanggal_aduan'] ?? now()->toDateString(),
             ]));
         } catch (\Throwable $exception) {
-            if ($foto) Storage::disk('public')->delete($foto);
+            if ($foto) {
+                Storage::disk('public')->delete($foto);
+            }
             throw $exception;
         }
 
@@ -82,6 +97,7 @@ class AduanController extends Controller
     {
         $total = Aduan::count();
         $selesai = Aduan::where('status_aduan', 'selesai')->count();
+
         return response()->json(['total' => $total, 'selesai' => $selesai, 'persentase_selesai' => $total ? (int) round(($selesai / $total) * 100) : 0]);
     }
 
@@ -110,14 +126,18 @@ class AduanController extends Controller
                 ]);
             }
         });
+
         return response()->json($aduan->load(['aset', 'penindak', 'histories.pengubah']));
     }
 
     public function destroy(string $id)
     {
         $aduan = Aduan::findOrFail($id);
-        if ($aduan->foto) Storage::disk('public')->delete($aduan->foto);
+        if ($aduan->foto) {
+            Storage::disk('public')->delete($aduan->foto);
+        }
         $aduan->delete();
+
         return response()->json(['message' => 'Aduan berhasil dihapus']);
     }
 }

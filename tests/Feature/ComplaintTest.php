@@ -2,15 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Aduan;
 use App\Models\Desa;
 use App\Models\Kecamatan;
 use App\Models\Lpju;
 use App\Models\SumberDana;
 use App\Models\User;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -22,31 +21,6 @@ class ComplaintTest extends TestCase
     {
         parent::setUp();
 
-        if (! Schema::hasTable('kecamatan')) {
-            Schema::create('kecamatan', function (Blueprint $table): void {
-                $table->integer('id')->primary();
-                $table->string('kode', 2)->unique('uq_kecamatan_kode');
-                $table->string('kecamatan')->nullable();
-                $table->string('latitude')->nullable();
-                $table->string('longitude')->nullable();
-            });
-        }
-
-        if (! Schema::hasTable('desa')) {
-            Schema::create('desa', function (Blueprint $table): void {
-                $table->integer('id')->primary();
-                $table->string('kd_kec', 2)->nullable();
-                $table->string('kd_desa', 4)->nullable();
-                $table->string('desa', 64)->nullable();
-                $table->string('kec_dtks', 32)->nullable();
-                $table->string('latitude')->nullable();
-                $table->string('longitude')->nullable();
-                $table->index('kd_kec', 'idx_desa_kd_kec');
-                $table->foreign('kd_kec', 'fk_desa_kecamatan')
-                    ->references('kode')->on('kecamatan')
-                    ->onUpdate('cascade')->onDelete('restrict');
-            });
-        }
         $kecamatan = Kecamatan::first() ?: Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
         Desa::first() ?: Desa::create(['kd_kec' => $kecamatan->kode, 'kd_desa' => '001', 'desa' => 'Kebumen']);
         SumberDana::first() ?: SumberDana::create(['nama_sumber' => 'APBD']);
@@ -108,6 +82,23 @@ class ComplaintTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors(['latitude', 'foto']);
     }
 
+    public function test_oversized_photo_reports_a_clear_size_reason(): void
+    {
+        $asset = $this->asset();
+
+        $this->postJson('/api/aduan', [
+            'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya',
+            'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6,
+            'longitude' => 109.6, 'deskripsi' => 'Keluhan',
+            'foto' => UploadedFile::fake()->create('besar.jpg', 3000, 'image/jpeg'),
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['foto'])
+            ->assertJsonPath('errors.foto.0', 'Ukuran foto terlalu besar: maksimal 2 MB per file (JPG, PNG, atau WEBP).');
+
+        $this->assertDatabaseCount('aduan', 0);
+    }
+
     public function test_public_complaint_page_is_renderable(): void
     {
         $this->get('/aduan')->assertOk()->assertSee('Kirim aduan')->assertSee('complaint-map');
@@ -129,13 +120,39 @@ class ComplaintTest extends TestCase
     public function test_complaint_summary_requires_auth_and_counts_all_statuses(): void
     {
         $asset = $this->asset();
-        foreach (['baru', 'selesai'] as $status) {
-            $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Keluhan']);
-        }
+
         $this->getJson('/api/aduan/summary')->assertUnauthorized();
+
         $operator = User::factory()->create(['role' => 'operator']);
+
+        // Jumlah tiap status sengaja berbeda: salah menghitung satu status saja
+        // sudah mengubah total, jumlah selesai, maupun persentasenya.
+        $create = fn () => $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Keluhan'])
+            ->assertCreated()
+            ->json('id');
+
+        $ids = ['baru' => [$create()], 'diproses' => [$create(), $create()], 'selesai' => [$create()]];
+        // Payload publik tidak boleh menyetel status, jadi status berbeda
+        // ditetapkan lewat jalur otorisasi, bukan lewat store().
+        foreach (['diproses', 'selesai'] as $status) {
+            foreach ($ids[$status] as $id) {
+                $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => $status])
+                    ->assertOk()
+                    ->assertJsonPath('status_aduan', $status);
+            }
+        }
+
+        $this->assertDatabaseCount('aduan', 4);
+        $this->assertSame(1, Aduan::where('status_aduan', 'baru')->count());
+        $this->assertSame(2, Aduan::where('status_aduan', 'diproses')->count());
+        $this->assertSame(1, Aduan::where('status_aduan', 'selesai')->count());
+
         $response = $this->actingAs($operator, 'sanctum')->getJson('/api/aduan/summary')->assertOk();
-        $response->assertJsonStructure(['total', 'selesai', 'persentase_selesai'])->assertJsonPath('total', 2)->assertJsonPath('selesai', 0)->assertJsonPath('persentase_selesai', 0);
+
+        $response->assertJsonStructure(['total', 'selesai', 'persentase_selesai'])
+            ->assertJsonPath('total', 4)
+            ->assertJsonPath('selesai', 1)
+            ->assertJsonPath('persentase_selesai', 25);
     }
 
     public function test_status_changes_create_deduplicated_complaint_history(): void

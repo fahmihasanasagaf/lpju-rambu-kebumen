@@ -64,6 +64,9 @@ class LpjuController extends Controller
             'tanggal_diterima' => 'nullable|date',
             'tanggal_pasang' => 'nullable|date',
             'status' => 'nullable|string',
+        ], [
+            'foto.max' => 'Ukuran foto terlalu besar: maksimal 2 MB per file (JPG, PNG, atau WEBP).',
+            'foto.uploaded' => 'Foto gagal diunggah. Pastikan ukuran file maksimal 2 MB dan format JPG, PNG, atau WEBP.',
         ]);
 
         $data['petugas_id'] = $request->user()->id;
@@ -112,6 +115,9 @@ class LpjuController extends Controller
             'tanggal_pasang' => 'nullable|date',
             'status' => 'sometimes|in:baik,rusak,perbaikan',
             'keterangan_histori' => 'nullable|string|max:255',
+        ], [
+            'foto.max' => 'Ukuran foto terlalu besar: maksimal 2 MB per file (JPG, PNG, atau WEBP).',
+            'foto.uploaded' => 'Foto gagal diunggah. Pastikan ukuran file maksimal 2 MB dan format JPG, PNG, atau WEBP.',
         ]);
 
         $statusLama = $lpju->status;
