@@ -6,10 +6,8 @@ use App\Models\Desa;
 use App\Models\Kecamatan;
 use App\Models\SumberDana;
 use App\Models\User;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class SecurityAuthorizationTest extends TestCase
@@ -18,31 +16,6 @@ class SecurityAuthorizationTest extends TestCase
 
     public function test_operator_can_read_reference_data_but_cannot_mutate_it(): void
     {
-        if (! Schema::hasTable('kecamatan')) {
-            Schema::create('kecamatan', function (Blueprint $table): void {
-                $table->integer('id')->primary();
-                $table->string('kode', 2)->unique('uq_kecamatan_kode');
-                $table->string('kecamatan')->nullable();
-                $table->string('latitude')->nullable();
-                $table->string('longitude')->nullable();
-            });
-        }
-
-        if (! Schema::hasTable('desa')) {
-            Schema::create('desa', function (Blueprint $table): void {
-                $table->integer('id')->primary();
-                $table->string('kd_kec', 2)->nullable();
-                $table->string('kd_desa', 4)->nullable();
-                $table->string('desa', 64)->nullable();
-                $table->string('kec_dtks', 32)->nullable();
-                $table->string('latitude')->nullable();
-                $table->string('longitude')->nullable();
-                $table->index('kd_kec', 'idx_desa_kd_kec');
-                $table->foreign('kd_kec', 'fk_desa_kecamatan')
-                    ->references('kode')->on('kecamatan')
-                    ->onUpdate('cascade')->onDelete('restrict');
-            });
-        }
         Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
         Desa::create(['kd_kec' => '01', 'kd_desa' => '001', 'desa' => 'Test']);
         SumberDana::create(['nama_sumber' => 'APBD']);

@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Desa;
 use App\Models\Kecamatan;
 use App\Models\User;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -13,44 +12,6 @@ use Tests\TestCase;
 class RegionReferenceDataTest extends TestCase
 {
     use RefreshDatabase;
-
-    /**
-     * Skema ini meniru tabel wilayah yang dipakai aplikasi: dibuat di luar
-     * migrasi Laravel dan tidak punya kolom created_at/updated_at.
-     * Menambahkan $table->timestamps() di sini akan menyembunyikan cacat
-     * yang sedang diuji, sehingga tidak boleh dilakukan.
-     */
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        if (! Schema::hasTable('kecamatan')) {
-            Schema::create('kecamatan', function (Blueprint $table): void {
-                $table->integer('id')->primary();
-                $table->string('kode', 2);
-                $table->string('kecamatan')->nullable();
-                $table->string('latitude')->nullable();
-                $table->string('longitude')->nullable();
-                $table->unique('kode', 'uq_kecamatan_kode');
-            });
-        }
-
-        if (! Schema::hasTable('desa')) {
-            Schema::create('desa', function (Blueprint $table): void {
-                $table->integer('id')->primary();
-                $table->string('kd_kec', 2)->nullable();
-                $table->string('kd_desa', 4)->nullable();
-                $table->string('desa', 64)->nullable();
-                $table->string('kec_dtks', 32)->nullable();
-                $table->string('latitude')->nullable();
-                $table->string('longitude')->nullable();
-                $table->index('kd_kec', 'idx_desa_kd_kec');
-                $table->foreign('kd_kec', 'fk_desa_kecamatan')
-                    ->references('kode')->on('kecamatan')
-                    ->onUpdate('cascade')->onDelete('restrict');
-            });
-        }
-    }
 
     public function test_admin_update_kecamatan_returns_updated_data_and_persists_without_timestamps(): void
     {
