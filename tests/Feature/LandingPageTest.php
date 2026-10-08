@@ -1,0 +1,354 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Symfony\Component\Process\Process;
+use Tests\TestCase;
+
+class LandingPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_home_renders_for_guests_without_a_panel_login_link(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk()
+            ->assertSee('Lihat kondisi LPJU dan rambu')
+            ->assertSee('Kirim aduan')
+            ->assertSee('Ringkasan aset');
+
+        $content = $response->getContent();
+
+        $this->assertStringNotContainsString('Masuk panel', $content);
+        $this->assertMatchesRegularExpression('/<a[^>]*href="[^"]*\/aduan"[^>]*>Kirim aduan<\/a>/', $content);
+        $this->assertStringNotContainsString('Masuk ke dashboard', $content);
+        $this->assertStringNotContainsString('auth-card', $content);
+        $this->assertStringNotContainsString('g-recaptcha', $content);
+    }
+
+    public function test_home_explains_the_service_in_plain_language(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk()
+            ->assertSee('Lampu Penerangan Jalan Umum')
+            ->assertSee('laporkan kalau ada masalah')
+            ->assertSee('Ada yang padam atau rusak?')
+            ->assertSee(route('complaints.create'));
+    }
+
+    public function test_home_uses_a_compact_floating_navbar(): void
+    {
+        $content = $this->get('/')->assertOk()->getContent();
+
+        // Floating pill nav (inset from edges), not a full-width heavy topbar.
+        $this->assertStringContainsString('class="landing-nav"', $content);
+        $this->assertStringContainsString('class="landing-nav__bar"', $content);
+        $this->assertStringContainsString('landing-nav__links', $content);
+        $this->assertStringNotContainsString('class="landing-topbar"', $content);
+
+        $css = file_get_contents(resource_path('css/app.css'));
+        // Cap: nav bar <= 3.25rem (52px) content height, inset from top by 1rem.
+        $this->assertMatchesRegularExpression('/\.landing-nav__bar \{[^}]*min-height: 3\.25rem/s', $css);
+        $this->assertMatchesRegularExpression('/\.landing-nav \{[^}]*top: 1rem/s', $css);
+        // Brand mark inside the nav is the compact variant, not the 2.75rem hero mark.
+        $this->assertStringContainsString('auth-brand__mark--nav', $content);
+        $this->assertMatchesRegularExpression('/\.auth-brand__mark--nav \{[^}]*width: 2\.1rem/s', $css);
+
+        // Single-line links with 44px touch targets.
+        $this->assertMatchesRegularExpression('/\.landing-nav__links a \{[^}]*min-height: 2\.75rem/s', $css);
+        $this->assertMatchesRegularExpression('/\.landing-nav__links \{[^}]*white-space: nowrap/s', $css);
+
+        // The primary intent (aduan) is one button-styled link; login stays a text link.
+        $this->assertStringContainsString('landing-nav__aduan', $content);
+    }
+
+    public function test_home_reveal_animation_is_single_load_and_respects_reduced_motion(): void
+    {
+        $content = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('data-landing-reveal="nav"', $content);
+        $this->assertStringContainsString('data-landing-reveal="content"', $content);
+
+        $css = file_get_contents(resource_path('css/app.css'));
+        $this->assertStringContainsString('@keyframes landing-rise', $css);
+        $this->assertStringContainsString('animation: none;', $css, 'Reveal must be disabled under reduced motion.');
+        // No scroll-driven or looping animation on the page.
+        $this->assertStringNotContainsString('animation-iteration-count: infinite', $css);
+    }
+
+    public function test_home_shows_a_summary_of_numbers_instead_of_an_asset_list(): void
+    {
+        $content = $this->get('/')->assertOk()->getContent();
+
+        // Summary cards with count-up targets, no asset table.
+        $this->assertStringContainsString('x-text="display.lpju"', $content);
+        $this->assertStringContainsString('x-text="display.rambu"', $content);
+        $this->assertStringContainsString('LPJU', $content);
+        $this->assertStringContainsString('Rambu', $content);
+
+        // The long asset list/table must be gone.
+        $this->assertStringNotContainsString('<table', $content);
+        $this->assertStringNotContainsString('template x-for="asset', $content);
+        $this->assertStringNotContainsString('role="tablist"', $content);
+    }
+
+    public function test_home_floats_the_summary_above_the_map_inside_the_hero(): void
+    {
+        $content = $this->get('/')->assertOk()->getContent();
+
+        $heroStart = strpos($content, 'class="landing-hero"');
+        $heroEnd = strpos($content, 'class="landing-footer"');
+        $this->assertNotFalse($heroStart, 'Hero section missing.');
+        $this->assertNotFalse($heroEnd, 'Footer missing.');
+        $hero = substr($content, $heroStart, $heroEnd - $heroStart);
+
+        $mapAt = strpos($hero, 'id="landing-asset-map"');
+        $summaryAt = strpos($hero, 'class="landing-summary"');
+        $this->assertNotFalse($mapAt, 'Map must be inside the hero.');
+        $this->assertNotFalse($summaryAt, 'Summary must float over the map.');
+        $this->assertGreaterThan($mapAt, $summaryAt, 'Summary overlays the map (rendered after it).');
+        $this->assertStringContainsString('class="landing-legend"', $hero, 'Status legend stays on the hero.');
+
+        // Summary no longer sits as a separate section below the hero.
+        $outside = substr($content, $heroEnd);
+        $this->assertStringNotContainsString('class="landing-summary"', $outside);
+        $this->assertStringNotContainsString('id="ringkasan-aset"', $outside);
+    }
+
+    public function test_home_map_uses_the_shared_marker_component_with_escaped_popups(): void
+    {
+        $content = $this->get('/')->assertOk()->getContent();
+
+        // Shared marker component drives status colours and asset shapes.
+        $this->assertStringContainsString('window.assetMarkerIcon(item)', $content);
+        $this->assertStringContainsString('window.assetMarkerIcon = function (asset)', file_get_contents(resource_path('views/components/asset-marker.blade.php')));
+        $this->assertStringContainsString('.landing-map .asset-marker', file_get_contents(resource_path('css/app.css')));
+
+        // Popup escaping follows the same standard used elsewhere.
+        $this->assertStringContainsString('popupHtml(asset)', $content);
+        $this->assertStringContainsString('escapeHtml(value)', $content);
+        $this->assertStringContainsString('bindPopup(this.popupHtml(item))', $content);
+    }
+
+    public function test_home_fetches_rows_for_markers_and_first_page_for_counts(): void
+    {
+        $result = $this->runSummaryScript(
+            totals: ['lpju' => 900, 'rambu' => 120],
+            rows: ['lpju' => [['id' => 1, 'qr_code' => 'LPJU-0001', 'alamat' => 'A', 'status' => 'baik', 'latitude' => '-7.6', 'longitude' => '109.6']], 'rambu' => []],
+        );
+
+        // Numbers come from per_page=1; marker rows from a separate capped request.
+        $this->assertContains(1, $result['perPages'], 'Counts must only request the first page.');
+        $this->assertContains(500, $result['perPages'], 'Marker rows use the endpoint cap.');
+        $this->assertSame(4, $result['calls'], 'Two requests per asset type (totals + rows).');
+        $this->assertSame(900, $result['metaLpju']);
+        $this->assertSame(1020, $result['total']);
+        $this->assertSame(1, $result['markerRows'], 'Rows loaded for markers.');
+        $this->assertTrue($result['truncated'], '900 totals vs 1 loaded row => truncated note.');
+        $this->assertSame(1, $result['markersRendered'], 'Shared marker component produced a marker.');
+    }
+
+    public function test_home_popup_escapes_untrusted_asset_content(): void
+    {
+        $result = $this->runSummaryScript(totals: ['lpju' => 0, 'rambu' => 0], popupProbe: true);
+
+        $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $result['popup']);
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $result['popup']);
+        $this->assertStringContainsString('&lt;svg onload=alert(1)&gt;', $result['popup']);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $result['popup']);
+        $this->assertStringNotContainsString('<img src=x', $result['popup']);
+    }
+
+    public function test_home_never_renders_private_fields(): void
+    {
+        $content = $this->get('/')->assertOk()->getContent();
+
+        foreach (['petugas', 'sumberDana', 'sumber_dana', 'kontak_pelapor', 'nama_pelapor', 'password', 'foto'] as $field) {
+            $this->assertStringNotContainsString("asset.{$field}", $content, "Landing page must not read asset.{$field}.");
+        }
+        // Coordinates are used only to place markers; they are never rendered as text.
+        $this->assertStringNotContainsString('x-text="asset.latitude', $content);
+        $this->assertStringNotContainsString('x-text="asset.longitude', $content);
+    }
+
+    public function test_home_shares_the_auth_visual_identity_and_keeps_the_map(): void
+    {
+        $content = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('auth-brand', $content);
+        $this->assertStringContainsString('logo-kabupaten-kebumen.png', $content);
+        $this->assertStringContainsString('id="landing-asset-map"', $content);
+        $this->assertStringContainsString('auth-legend-dot--baik', $content);
+        $this->assertStringContainsString('auth-legend-dot--rusak', $content);
+        $this->assertStringNotContainsString('login-asset-map', $content);
+    }
+
+    public function test_home_counts_with_a_single_reveal_animation_and_honours_reduced_motion(): void
+    {
+        $animated = $this->runSummaryScript(totals: ['lpju' => 120, 'rambu' => 45], reducedMotion: false);
+        $this->assertGreaterThan(1, $animated['frameCount'], 'The number reveal runs as an animation.');
+        $this->assertLessThan(1000, $animated['countDuration'], 'Reveal must finish in under a second.');
+        $this->assertLessThan($animated['finalLpju'], $animated['firstFrameLpju'] ?? 0, 'Counting starts below the final number.');
+        $this->assertSame(120, $animated['finalLpju']);
+        $this->assertSame(45, $animated['finalRambu']);
+
+        $still = $this->runSummaryScript(totals: ['lpju' => 120, 'rambu' => 45], reducedMotion: true);
+        $this->assertSame(0, $still['frameCount'], 'No counting when prefers-reduced-motion is active.');
+        $this->assertSame(120, $still['finalLpju'], 'Reduced motion shows the final number straight away.');
+        $this->assertSame(45, $still['finalRambu']);
+    }
+
+    public function test_home_reads_totals_from_the_first_page_only(): void
+    {
+        $result = $this->runSummaryScript(totals: ['lpju' => 900, 'rambu' => 120]);
+
+        $this->assertSame(900, $result['metaLpju']);
+        $this->assertSame(120, $result['metaRambu']);
+        $this->assertSame(1020, $result['total']);
+        $this->assertSame(4, $result['calls'], 'Two requests per asset type (totals + rows).');
+        $this->assertContains(1, $result['perPages'], 'Counting must only request the first page.');
+        $this->assertContains(500, $result['perPages'], 'Marker rows use the endpoint cap.');
+    }
+
+    public function test_home_shows_the_empty_state_when_no_assets_are_registered(): void
+    {
+        $result = $this->runSummaryScript(totals: ['lpju' => 0, 'rambu' => 0]);
+
+        $this->assertFalse($result['loading']);
+        $this->assertSame('', $result['error']);
+        $this->assertSame(0, $result['total']);
+
+        $content = $this->get('/')->getContent();
+        $this->assertStringContainsString('Belum ada aset yang terdaftar.', $content);
+    }
+
+    public function test_home_shows_an_error_state_with_retry_when_the_public_endpoint_fails(): void
+    {
+        $result = $this->runSummaryScript(fails: true);
+
+        $this->assertFalse($result['loading']);
+        $this->assertStringContainsString('Ringkasan aset gagal dimuat.', $result['error']);
+        $this->assertSame(0, $result['total']);
+
+        $content = $this->get('/')->getContent();
+        $this->assertStringContainsString('Coba lagi', $content);
+        $this->assertStringContainsString('Ringkasan aset gagal dimuat.', $content);
+    }
+
+    public function test_home_only_calls_the_public_asset_endpoint(): void
+    {
+        $content = $this->get('/')->assertOk()->getContent();
+
+        foreach (['/api/lpju', '/api/rambu', '/api/summary', '/api/user', '/api/admin', '/api/aduan', '/api/assets/map'] as $endpoint) {
+            $this->assertStringNotContainsString($endpoint, $content, "Landing page must not call {$endpoint}.");
+        }
+        $this->assertStringContainsString('/api/public/assets', $content);
+        $this->assertStringContainsString('per_page: 1', $content, 'Counting must only request the first page.');
+    }
+
+    public function test_home_dims_the_map_outside_kebumen_and_degrades_without_boundary_data(): void
+    {
+        $result = $this->runSummaryScript(totals: ['lpju' => 0, 'rambu' => 0]);
+
+        $this->assertCount(1, $result['outsidePolygons'], 'The outside mask must be drawn.');
+        $rings = $result['outsidePolygons'][0]['rings'];
+        $this->assertCount(2, $rings, 'Outer world ring plus the Kebumen hole.');
+        $this->assertSame([-90, -180], $rings[0][0]);
+        $this->assertSame([-7.7, 109.6], $rings[1][0], 'Hole coordinates are the regency boundary.');
+
+        $options = $result['outsidePolygons'][0]['options'];
+        $this->assertSame('evenodd', $options['fillRule']);
+        $this->assertFalse($options['stroke']);
+        $this->assertGreaterThan(0, $options['fillOpacity']);
+
+        $content = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('data/batas-kebumen.geojson', $content);
+        $this->assertFileExists(public_path('data/batas-kebumen.geojson'));
+
+        // Tanpa data batas, peta tetap berjalan tanpa mask.
+        $withoutBoundary = $this->runSummaryScript(
+            totals: ['lpju' => 3, 'rambu' => 1],
+            rows: ['lpju' => [['id' => 1, 'latitude' => '-7.6', 'longitude' => '109.6']], 'rambu' => []],
+            boundaryFails: true,
+        );
+        $this->assertSame(0, count($withoutBoundary['outsidePolygons']));
+        $this->assertSame(1, $withoutBoundary['markersRendered']);
+    }
+
+    /**
+     * Runs the landing summary component against a stubbed public endpoint.
+     *
+     * @param  array<string, int>  $totals
+     * @param  array<string, array<int, array<string, mixed>>>  $rows
+     * @return array<string, mixed>
+     */
+    private function runSummaryScript(array $totals = [], bool $fails = false, bool $reducedMotion = false, array $rows = [], bool $popupProbe = false, bool $boundaryFails = false): array
+    {
+        $view = file_get_contents(resource_path('views/welcome.blade.php'));
+        preg_match('/function publicAssetDirectory\(\) \{.*?\n\}/s', $view, $match);
+        $this->assertNotEmpty($match, 'publicAssetDirectory component not found in landing page.');
+
+        $popupProbeJs = <<<'JS'
+out.popup = state.popupHtml({type:"rambu",kode:"<img src=x onerror=alert(1)>",alamat:"<script>alert(1)</script>",status:"<b>rusak</b>",jenis_rambu:"<svg onload=alert(1)>",desa:{desa:"Kebumen"}});
+JS;
+        $script = 'const FAILS = '.($fails ? 'true' : 'false').';'."\n"
+            .'const TOTALS = '.json_encode($totals).';'."\n"
+            .'const REDUCED = '.($reducedMotion ? 'true' : 'false').';'."\n"
+            .'const BOUNDARY_FAILS = '.($boundaryFails ? 'true' : 'false').';'."\n"
+            .'let frames = 0; let perPages = []; let firstFrameLpju = null; let fakeNow = 0; let markerIcons = 0; let outsidePolygons = [];'."\n"
+            .'const REAL_NOW = Date.now; Date.now = () => fakeNow;'."\n"
+            .'globalThis.document = { getElementById: () => ({}) };'."\n"
+            .'const ROWS = '.json_encode($rows).';'.'
+'
+            .'globalThis.window = {'
+            .'matchMedia: (q) => ({ matches: REDUCED && q.includes("reduce") }),'
+            .'setTimeout: (fn) => fn(),'
+            .'fetch: () => (BOUNDARY_FAILS ? Promise.reject(new Error("network")) : Promise.resolve({ ok: true, json: () => Promise.resolve({ type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[109.6,-7.7],[109.7,-7.7],[109.7,-7.6],[109.6,-7.6],[109.6,-7.7]]] } }] }) })),'
+            .'requestAnimationFrame: (fn) => { frames += 1; fakeNow += 15; fn(); if (frames === 2) firstFrameLpju = stateRef.display.lpju; },'
+            .'Leaflet: { map: () => ({ setView() {}, fitBounds() {}, invalidateSize() {} }), control: { zoom: () => ({ addTo() {} }) }, tileLayer: () => ({ addTo() { return this; } }), layerGroup: () => ({ clearLayers() {}, addTo() { return this; } }), latLngBounds: (points) => points, marker: () => ({ bindTooltip() { return this; }, bindPopup() { return this; }, addTo() { return this; } }), polygon: (rings, options) => { outsidePolygons.push({ rings, options }); return { addTo() { return this; } }; }, geoJSON: () => ({ addTo() { return this; } }) },'
+            .'axios: { get: (url, config) => {'
+            .'if (FAILS) return Promise.reject(new Error("network"));'
+            .'const params = config?.params || {};'
+            .'perPages.push(params.per_page);'
+            .'const type = params.type;'
+            .'const data = params.per_page <= 1 ? [] : (ROWS[type] || []);'
+            .'return Promise.resolve({ data: { data, total: TOTALS[type] ?? data.length } });'
+            .'} } };'
+            .'globalThis.window.assetMarkerIcon = (item) => { markerIcons += 1; return { html: item.type }; };'.'
+'
+            .$match[0].'
+'
+            .'const state = publicAssetDirectory();'
+            .'state.$watch = () => {};'
+            .'globalThis.window.stateRef = state;'
+            .'state.countDuration = 40;'
+            .'state.init().then(() => {'
+            .'const out = {'
+            .'loading: state.loading, error: state.error, total: state.total,'
+            .'metaLpju: state.meta.lpju, metaRambu: state.meta.rambu,'
+            .'firstFrameLpju: firstFrameLpju, frameCount: frames,'
+            .'finalLpju: state.display.lpju, finalRambu: state.display.rambu,'
+            .'calls: state.calls, perPages: perPages,'
+            .'markerRows: state.markerRows, truncated: state.truncated,'
+            .'markersRendered: markerIcons, outsidePolygons: outsidePolygons,'
+            .'countDuration: state.countDuration, animated: frames > 1,'
+            .'};'
+            .($popupProbe ? $popupProbeJs : '')."\n"
+            .'process.stdout.write(JSON.stringify(out));'
+            .'}).catch((e) => { console.error(e); process.exit(1); });';
+
+        if (getenv('DUMP_LANDING_JS')) {
+            file_put_contents('/tmp/landing_probe.js', $script);
+        }
+
+        $process = new Process(['node', '--input-type=module', '-e', $script]);
+        $process->setTimeout(30);
+        $process->run();
+
+        $this->assertSame(0, $process->getExitCode(), $process->getErrorOutput());
+
+        return json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+    }
+}

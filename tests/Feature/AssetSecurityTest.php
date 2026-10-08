@@ -44,6 +44,21 @@ class AssetSecurityTest extends TestCase
         } $this->postJson('/api/aduan', $p)->assertStatus(429);
     }
 
+    public function test_lpju_and_rambu_accept_manually_entered_budget_years(): void
+    {
+        $operator = User::factory()->create(['role' => 'operator']);
+
+        $lpjuResponse = $this->actingAs($operator, 'sanctum')
+            ->postJson('/api/lpju', $this->payload(['tahun_anggaran' => 2031]));
+        $lpjuResponse->assertCreated();
+        $this->assertSame(2031, Lpju::findOrFail($lpjuResponse->json('id'))->tahun_anggaran);
+
+        $rambuResponse = $this->actingAs($operator, 'sanctum')
+            ->postJson('/api/rambu', $this->payload(['tahun_anggaran' => 2032, 'jenis_rambu' => 'Rambu peringatan']));
+        $rambuResponse->assertCreated();
+        $this->assertSame(2032, Rambu::findOrFail($rambuResponse->json('id'))->tahun_anggaran);
+    }
+
     public function test_lpju_operator_admin_matrix_validation_upload(): void
     {
         Storage::fake('public');

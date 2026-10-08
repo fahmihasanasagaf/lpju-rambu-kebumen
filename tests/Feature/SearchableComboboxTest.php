@@ -7,25 +7,33 @@ use Tests\TestCase;
 
 class SearchableComboboxTest extends TestCase
 {
-    public function test_sumber_dana_and_year_comboboxes_reuse_the_desa_pattern(): void
+    public function test_sumber_dana_comboboxes_reuse_the_desa_pattern_and_year_is_a_plain_input(): void
     {
         foreach (['lpju', 'rambu'] as $type) {
             $view = file_get_contents(resource_path("views/assets/{$type}/_form.blade.php"));
 
-            // Same ARIA pattern as the desa combobox, three comboboxes per form.
-            $this->assertSame(3, substr_count($view, 'role="combobox"'), $type);
-            $this->assertSame(3, substr_count($view, 'role="listbox"'), $type);
-            $this->assertSame(3, substr_count($view, 'aria-autocomplete="list"'), $type);
+            // Same ARIA pattern as the desa combobox, two comboboxes per form.
+            $this->assertSame(2, substr_count($view, 'role="combobox"'), $type);
+            $this->assertSame(2, substr_count($view, 'role="listbox"'), $type);
+            $this->assertSame(2, substr_count($view, 'aria-autocomplete="list"'), $type);
 
             // Labels stay tied to their inputs, and values are carried by hidden inputs.
-            foreach ([['sumber_dana_search', 'sumber_dana_id'], ['tahun_search', 'tahun_anggaran']] as [$inputId, $fieldName]) {
+            foreach ([['sumber_dana_search', 'sumber_dana_id']] as [$inputId, $fieldName]) {
                 $this->assertStringContainsString('for="'.$inputId.'"', $view, $type);
                 $this->assertStringContainsString('id="'.$inputId.'"', $view, $type);
                 $this->assertStringContainsString('name="'.$fieldName.'"', $view, $type);
             }
 
+            // The budget year is typed straight into the form, never picked from a list.
+            $this->assertStringContainsString('for="tahun_anggaran"', $view, $type);
+            $this->assertStringContainsString('name="tahun_anggaran"', $view, $type);
+            $this->assertStringContainsString('type="number"', $view, $type);
+            $this->assertStringNotContainsString('Cari tahun', $view, $type);
+            $this->assertStringNotContainsString('tahunKeydown', $view, $type);
+            $this->assertStringNotContainsString('tahun_search', $view, $type);
+
             // Keyboard handlers and shared desa CSS classes.
-            foreach (['sumberKeydown($event)', 'tahunKeydown($event)', 'desa-options', 'desa-option'] as $needle) {
+            foreach (['sumberKeydown($event)', 'desa-options', 'desa-option'] as $needle) {
                 $this->assertStringContainsString($needle, $view, $type);
             }
         }
@@ -60,30 +68,22 @@ class SearchableComboboxTest extends TestCase
         }
     }
 
-    public function test_year_options_offer_existing_plus_current_and_next_year(): void
+    public function test_budget_year_is_typed_directly_and_never_looked_up(): void
     {
         foreach (['lpju', 'rambu'] as $type) {
             $result = $this->runFormScript($type, 'tahun');
-            $current = (int) date('Y');
 
-            // Existing years from both assets plus the current and next budget year.
-            $this->assertSame(array_values(array_unique([$current + 1, $current, 2026, 2025, 2024])), $result['yearOptions'], $type);
+            // No year options to offer: nothing is fetched and no list survives on the state.
+            $this->assertSame([], $result['yearLookups'], $type);
+            $this->assertArrayNotHasKey('yearOptions', $result, $type);
+            $this->assertArrayNotHasKey('filteredTahun', $result, $type);
 
-            // Search filters by substring.
-            $this->assertSame([2024], $result['search202'], $type);
-            $this->assertSame([], $result['searchNoMatch'], $type);
+            // What the operator types is sent as a number, the API's expected shape.
+            $this->assertSame(2024, $result['typedValue'], $type);
+            $this->assertSame('number', $result['typedType'], $type);
 
-            // The value sent to the API stays a number, never a string.
-            $this->assertSame(2024, $result['selectedValue'], $type);
-            $this->assertSame('number', $result['selectedType'], $type);
-
-            // Keyboard: ArrowDown opens, Enter selects the highlighted year, Escape closes.
-            $this->assertTrue($result['arrowOpens'], $type);
-            $this->assertSame('number', $result['enterType'], $type);
-            $this->assertTrue($result['escapeClosed'], $type);
-            $this->assertSame('2026', $result['afterEscapeLabel'], $type);
-
-            $this->assertSame('', $result['afterClear'], $type);
+            // A year outside the field's bounds stays exactly as entered rather than being coerced.
+            $this->assertSame(1800, $result['outOfRange'], $type);
         }
     }
 
@@ -96,10 +96,9 @@ class SearchableComboboxTest extends TestCase
             $this->assertStringContainsString('sumber dana', $result['lookupError'], $type);
             $this->assertSame([], $result['all'], $type);
 
-            // The rest of the form still initializes: desa lookup, year options, no fatal error.
+            // The rest of the form still initializes: desa lookup, no fatal error.
             $this->assertSame(1, $result['desaCount'], $type);
             $this->assertSame('', $result['error'], $type);
-            $this->assertNotEmpty($result['yearOptions'], $type);
         }
     }
 
@@ -109,9 +108,9 @@ class SearchableComboboxTest extends TestCase
             $result = $this->runFormScript($type, 'fill');
 
             $this->assertSame('APBD', $result['sumberLabel'], $type);
-            $this->assertSame('2024', $result['tahunLabel'], $type);
             $this->assertSame('5', $result['sumberValue'], $type);
             $this->assertSame(2024, $result['tahunValue'], $type);
+            $this->assertSame('number', $result['tahunType'], $type);
         }
     }
 
@@ -154,7 +153,7 @@ class SearchableComboboxTest extends TestCase
         const main = async () => {
             const state = {$type}Form(false, null);
             await state.init();
-            const out = { all: state.lookups.sumberDana.map((source) => source.nama_sumber), yearOptions: state.yearOptions, desaCount: state.lookups.desa.length, lookupError: state.lookupError, error: state.error };
+            const out = { all: state.lookups.sumberDana.map((source) => source.nama_sumber), yearLookups: state.lookups.years || [], desaCount: state.lookups.desa.length, lookupError: state.lookupError, error: state.error };
         JS;
 
         $body = match ($scenario) {
@@ -187,28 +186,11 @@ class SearchableComboboxTest extends TestCase
                 main().catch((error) => { console.error(error); process.exit(1); });
                 JS,
             'tahun' => <<<'JS'
-                state.tahunSearch = '2024';
-                out.search202 = state.filteredTahun;
-                state.tahunSearch = 'tidak-ada';
-                out.searchNoMatch = state.filteredTahun;
-
-                state.selectTahun(2024);
-                out.selectedValue = state.form.tahun_anggaran;
-                out.selectedType = typeof state.form.tahun_anggaran;
-
-                state.clearTahun();
-                state.openTahun = false;
-                state.tahunSearch = '';
-                state.tahunKeydown(key('ArrowDown'));
-                out.arrowOpens = state.openTahun === true;
-                state.tahunKeydown(key('ArrowDown'));
-                state.tahunKeydown(key('Enter'));
-                out.enterType = typeof state.form.tahun_anggaran;
-                state.tahunKeydown(key('Escape'));
-                out.escapeClosed = state.openTahun === false;
-                out.afterEscapeLabel = state.tahunSearch;
-                state.clearTahun();
-                out.afterClear = String(state.form.tahun_anggaran);
+                state.form.tahun_anggaran = 2024;
+                out.typedValue = state.form.tahun_anggaran;
+                out.typedType = typeof state.form.tahun_anggaran;
+                state.form.tahun_anggaran = 1800;
+                out.outOfRange = state.form.tahun_anggaran;
                 process.stdout.write(JSON.stringify(out));
                 };
                 main().catch((error) => { console.error(error); process.exit(1); });
@@ -223,9 +205,9 @@ class SearchableComboboxTest extends TestCase
             'fill' => <<<'JS'
                 state.fill({ desa_id: 1, sumber_dana_id: 5, tahun_anggaran: 2024, alamat: 'Jl. Contoh' });
                 out.sumberLabel = state.sumberSearch;
-                out.tahunLabel = state.tahunSearch;
                 out.sumberValue = String(state.form.sumber_dana_id);
                 out.tahunValue = state.form.tahun_anggaran;
+                out.tahunType = typeof state.form.tahun_anggaran;
                 process.stdout.write(JSON.stringify(out));
                 };
                 main().catch((error) => { console.error(error); process.exit(1); });

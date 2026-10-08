@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\KecamatanController;
 use App\Http\Controllers\Api\LpjuController;
 use App\Http\Controllers\Api\PublicAssetController;
 use App\Http\Controllers\Api\RambuController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SumberDanaController;
 use App\Http\Controllers\Api\SummaryController;
 use App\Http\Controllers\Api\UserManagementController;
@@ -79,6 +80,7 @@ Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
 */
 
 Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
+    Route::get('/reports/installation-repair', ReportController::class);
     Route::get('/summary', SummaryController::class);
     Route::get('/aduan/summary', [AduanController::class, 'summary']);
 

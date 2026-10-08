@@ -3,7 +3,7 @@
 use App\Http\Controllers\QrCodeController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
+Route::view('/', 'welcome')->name('home');
 
 Route::view('/login', 'auth.login')->name('login');
 Route::view('/aduan', 'complaints.create')->name('complaints.create');
@@ -25,6 +25,7 @@ Route::middleware('auth')->group(function () {
     Route::view('/assets/rambu/{id}/edit', 'assets.rambu.edit')->name('assets.rambu.edit');
     Route::view('/assets/rambu/{id}', 'assets.rambu.show')->name('assets.rambu.show');
     Route::view('/history', 'history.index')->name('history.index');
+    Route::view('/reports', 'reports.index')->name('reports.index');
 
     Route::middleware('role:admin')->group(function () {
         Route::view('/users', 'users.index')->name('users.index');
