@@ -102,8 +102,6 @@ function publicAssetDirectory() {
         markerRows: 0,
         map: null,
         layers: { lpju: null, rambu: null },
-        outsideMask: null,
-        boundary: null,
         center: [-7.6786, 109.6565],
         markerPage: 500,   // batas halaman endpoint publik (tanpa perubahan API)
         countDuration: 700, // satu reveal, di bawah 1 detik
@@ -118,21 +116,8 @@ function publicAssetDirectory() {
         },
 
         async init() {
-            await Promise.all([this.load(), this.loadBoundary()]);
+            await this.load();
             this.renderMarkers(true);
-        },
-
-        // Batas Kabupaten Kebumen (file statis, sumber OpenStreetMap) dipakai
-        // untuk menggelapkan peta di luar kabupaten. Gagal memuat = tanpa mask.
-        async loadBoundary() {
-            try {
-                if (typeof window.fetch !== 'function') return;
-                const response = await window.fetch('data/batas-kebumen.geojson');
-                if (!response.ok) return;
-                this.boundary = await response.json();
-            } catch (e) {
-                this.boundary = null;
-            }
         },
 
         // Dua jenis panggilan, dua tujuan berbeda:
@@ -225,28 +210,6 @@ function publicAssetDirectory() {
             </div>`;
         },
 
-        // Gelapkan peta di luar Kabupaten Kebumen menggunakan poligon berlubang.
-        // Leaflet memperbarui overlay saat peta digeser atau diperbesar.
-        applyOutsideMask() {
-            if (!this.map || !this.boundary || this.outsideMask) return;
-            const rings = this.boundary.features?.[0]?.geometry?.coordinates;
-            if (!Array.isArray(rings?.[0])) return;
-
-            const outside = [[-90, -180], [-90, 180], [90, 180], [90, -180]];
-            const inside = rings[0].map(([lng, lat]) => [lat, lng]);
-            this.outsideMask = window.Leaflet.polygon([outside, inside], {
-                stroke: false,
-                fillColor: '#0f172a',
-                fillOpacity: 0.42,
-                fillRule: 'evenodd',
-                interactive: false,
-            }).addTo(this.map);
-
-            this.boundaryLine = window.Leaflet.geoJSON(this.boundary, {
-                interactive: false,
-                style: { color: '#64748b', weight: 1.5, opacity: 0.9, dashArray: '7 5', fill: false },
-            }).addTo(this.map);
-        },
         renderMarkers(fit) {
             // Tanpa DOM/Leaflet (mis. lingkungan pengujian) cukup dilewati.
             if (typeof document === 'undefined' || !window.Leaflet || !window.assetMarkerIcon) return;
@@ -269,7 +232,6 @@ function publicAssetDirectory() {
                 }).addTo(this.map);
                 this.layers.lpju = window.Leaflet.layerGroup().addTo(this.map);
                 this.layers.rambu = window.Leaflet.layerGroup().addTo(this.map);
-                this.applyOutsideMask();
                 window.setTimeout(() => this.map && this.map.invalidateSize(), 120);
             }
 

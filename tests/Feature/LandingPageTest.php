@@ -248,33 +248,28 @@ class LandingPageTest extends TestCase
         $this->assertStringContainsString('per_page: 1', $content, 'Counting must only request the first page.');
     }
 
-    public function test_home_dims_the_map_outside_kebumen_and_degrades_without_boundary_data(): void
+    public function test_home_draws_no_boundary_mask_over_the_map(): void
     {
         $result = $this->runSummaryScript(totals: ['lpju' => 0, 'rambu' => 0]);
 
-        $this->assertCount(1, $result['outsidePolygons'], 'The outside mask must be drawn.');
-        $rings = $result['outsidePolygons'][0]['rings'];
-        $this->assertCount(2, $rings, 'Outer world ring plus the Kebumen hole.');
-        $this->assertSame([-90, -180], $rings[0][0]);
-        $this->assertSame([-7.7, 109.6], $rings[1][0], 'Hole coordinates are the regency boundary.');
-
-        $options = $result['outsidePolygons'][0]['options'];
-        $this->assertSame('evenodd', $options['fillRule']);
-        $this->assertFalse($options['stroke']);
-        $this->assertGreaterThan(0, $options['fillOpacity']);
+        // The landing map shows tiles and markers only: no dark overlay outside
+        // the regency and no boundary line. Both caused a visible band to flash
+        // across the map during zoom-out animations.
+        $this->assertSame([], $result['outsidePolygons'], 'The outside mask must not be drawn.');
+        $this->assertSame([], $result['boundaryLines'], 'The boundary line must not be drawn.');
 
         $content = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('data/batas-kebumen.geojson', $content);
-        $this->assertFileExists(public_path('data/batas-kebumen.geojson'));
+        $this->assertStringNotContainsString('data/batas-kebumen.geojson', $content, 'The landing page must not fetch the boundary file.');
+        $this->assertStringNotContainsString('applyOutsideMask', $content);
+        $this->assertStringNotContainsString('fillRule', $content);
 
-        // Tanpa data batas, peta tetap berjalan tanpa mask.
-        $withoutBoundary = $this->runSummaryScript(
+        // Markers still render without the boundary data.
+        $withRows = $this->runSummaryScript(
             totals: ['lpju' => 3, 'rambu' => 1],
             rows: ['lpju' => [['id' => 1, 'latitude' => '-7.6', 'longitude' => '109.6']], 'rambu' => []],
-            boundaryFails: true,
         );
-        $this->assertSame(0, count($withoutBoundary['outsidePolygons']));
-        $this->assertSame(1, $withoutBoundary['markersRendered']);
+        $this->assertSame(1, $withRows['markersRendered']);
+        $this->assertSame([], $withRows['outsidePolygons']);
     }
 
     /**
@@ -284,7 +279,7 @@ class LandingPageTest extends TestCase
      * @param  array<string, array<int, array<string, mixed>>>  $rows
      * @return array<string, mixed>
      */
-    private function runSummaryScript(array $totals = [], bool $fails = false, bool $reducedMotion = false, array $rows = [], bool $popupProbe = false, bool $boundaryFails = false): array
+    private function runSummaryScript(array $totals = [], bool $fails = false, bool $reducedMotion = false, array $rows = [], bool $popupProbe = false): array
     {
         $view = file_get_contents(resource_path('views/welcome.blade.php'));
         preg_match('/function publicAssetDirectory\(\) \{.*?\n\}/s', $view, $match);
@@ -296,8 +291,7 @@ JS;
         $script = 'const FAILS = '.($fails ? 'true' : 'false').';'."\n"
             .'const TOTALS = '.json_encode($totals).';'."\n"
             .'const REDUCED = '.($reducedMotion ? 'true' : 'false').';'."\n"
-            .'const BOUNDARY_FAILS = '.($boundaryFails ? 'true' : 'false').';'."\n"
-            .'let frames = 0; let perPages = []; let firstFrameLpju = null; let fakeNow = 0; let markerIcons = 0; let outsidePolygons = [];'."\n"
+            .'let frames = 0; let perPages = []; let firstFrameLpju = null; let fakeNow = 0; let markerIcons = 0; let outsidePolygons = []; let boundaryLines = [];'."\n"
             .'const REAL_NOW = Date.now; Date.now = () => fakeNow;'."\n"
             .'globalThis.document = { getElementById: () => ({}) };'."\n"
             .'const ROWS = '.json_encode($rows).';'.'
@@ -305,9 +299,8 @@ JS;
             .'globalThis.window = {'
             .'matchMedia: (q) => ({ matches: REDUCED && q.includes("reduce") }),'
             .'setTimeout: (fn) => fn(),'
-            .'fetch: () => (BOUNDARY_FAILS ? Promise.reject(new Error("network")) : Promise.resolve({ ok: true, json: () => Promise.resolve({ type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[109.6,-7.7],[109.7,-7.7],[109.7,-7.6],[109.6,-7.6],[109.6,-7.7]]] } }] }) })),'
             .'requestAnimationFrame: (fn) => { frames += 1; fakeNow += 15; fn(); if (frames === 2) firstFrameLpju = stateRef.display.lpju; },'
-            .'Leaflet: { map: () => ({ setView() {}, fitBounds() {}, invalidateSize() {} }), control: { zoom: () => ({ addTo() {} }) }, tileLayer: () => ({ addTo() { return this; } }), layerGroup: () => ({ clearLayers() {}, addTo() { return this; } }), latLngBounds: (points) => points, marker: () => ({ bindTooltip() { return this; }, bindPopup() { return this; }, addTo() { return this; } }), polygon: (rings, options) => { outsidePolygons.push({ rings, options }); return { addTo() { return this; } }; }, geoJSON: () => ({ addTo() { return this; } }) },'
+            .'Leaflet: { map: () => ({ setView() {}, fitBounds() {}, invalidateSize() {} }), control: { zoom: () => ({ addTo() {} }) }, tileLayer: () => ({ addTo() { return this; } }), layerGroup: () => ({ clearLayers() {}, addTo() { return this; } }), latLngBounds: (points) => points, marker: () => ({ bindTooltip() { return this; }, bindPopup() { return this; }, addTo() { return this; } }), polygon: (rings, options) => { outsidePolygons.push({ rings, options }); return { addTo() { return this; } }; }, geoJSON: (geojson, options) => { boundaryLines.push({ geojson, options }); return { addTo() { return this; } }; } },'
             .'axios: { get: (url, config) => {'
             .'if (FAILS) return Promise.reject(new Error("network"));'
             .'const params = config?.params || {};'
@@ -332,7 +325,7 @@ JS;
             .'finalLpju: state.display.lpju, finalRambu: state.display.rambu,'
             .'calls: state.calls, perPages: perPages,'
             .'markerRows: state.markerRows, truncated: state.truncated,'
-            .'markersRendered: markerIcons, outsidePolygons: outsidePolygons,'
+            .'markersRendered: markerIcons, outsidePolygons: outsidePolygons, boundaryLines: boundaryLines,'
             .'countDuration: state.countDuration, animated: frames > 1,'
             .'};'
             .($popupProbe ? $popupProbeJs : '')."\n"
