@@ -17,7 +17,7 @@
         <div class="auth-shell__veil" aria-hidden="true"></div>
         <div class="auth-shell__topbar">
             <a href="{{ route('login') }}" class="auth-brand" aria-label="LPJU dan Rambu Kabupaten Kebumen">
-                <span class="auth-brand__mark"><img src="{{ asset('storage/foto/logo-kabupaten-kebumen.png') }}" alt="Logo Kabupaten Kebumen" onerror="this.remove(); this.parentElement.textContent='KB';"></span>
+                <span class="auth-brand__mark"><img src="{{ asset('images/logo-kabupaten-kebumen.png') }}" alt="Logo Kabupaten Kebumen" onerror="this.remove(); this.parentElement.textContent='KB';"></span>
                 <span><strong>LPJU &amp; Rambu</strong><small>Kabupaten Kebumen</small></span>
             </a>
         </div>
