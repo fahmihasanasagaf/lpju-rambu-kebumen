@@ -14,6 +14,15 @@ class AuthPagesTest extends TestCase
             ->assertSee('login-asset-map');
     }
 
+    public function test_login_page_points_forgotten_passwords_to_the_admin(): void
+    {
+        $content = $this->get('/login')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Lupa kata sandi? Hubungi admin', $content);
+        $this->assertStringNotContainsString('forgot-password', $content);
+        $this->assertMatchesRegularExpression('/<a href="'.preg_quote(route('home'), '/').'" class="auth-brand"/', $content);
+    }
+
     public function test_login_page_does_not_offer_public_registration(): void
     {
         $response = $this->get('/login');

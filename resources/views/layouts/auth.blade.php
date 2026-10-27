@@ -16,8 +16,11 @@
         @include('auth.partials.asset-map')
         <div class="auth-shell__veil" aria-hidden="true"></div>
         <div class="auth-shell__topbar">
-            <a href="{{ route('login') }}" class="auth-brand" aria-label="LPJU dan Rambu Kabupaten Kebumen">
-                <span class="auth-brand__mark"><img src="{{ asset('images/logo-kabupaten-kebumen.png') }}" alt="Logo Kabupaten Kebumen" onerror="this.remove(); this.parentElement.textContent='KB';"></span>
+            <a href="{{ route('home') }}" class="auth-brand" aria-label="Beranda LPJU dan Rambu Kabupaten Kebumen">
+                <span class="auth-brand__logos">
+                    <span class="auth-brand__mark"><img src="{{ asset('images/logo-kabupaten-kebumen.png') }}" alt="Logo Kabupaten Kebumen" onerror="this.remove(); this.parentElement.textContent='KB';"></span>
+                    <span class="auth-brand__mark"><img src="{{ asset('images/logo-dishub.png') }}" alt="Logo Dinas Perhubungan" onerror="this.parentElement.remove();"></span>
+                </span>
                 <span><strong>LPJU &amp; Rambu</strong><small>Kabupaten Kebumen</small></span>
             </a>
         </div>
@@ -25,10 +28,15 @@
             <span><i class="auth-legend-dot auth-legend-dot--baik"></i>Baik</span>
             <span><i class="auth-legend-dot auth-legend-dot--perbaikan"></i>Perbaikan</span>
             <span><i class="auth-legend-dot auth-legend-dot--rusak"></i>Rusak</span>
+            <span><i class="legend-complaint-badge">2</i>Aduan baru</span>
         </div>
         <section class="auth-card-wrap">
-            <div class="auth-card">
-                @yield('content')
+            @yield('aside')
+            <div class="auth-card-column">
+                <div class="auth-card">
+                    @yield('content')
+                </div>
+                <p class="auth-footnote">&copy; {{ now()->year }} Dinas Perhubungan Kabupaten Kebumen</p>
             </div>
         </section>
     </main>

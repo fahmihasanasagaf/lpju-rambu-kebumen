@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AdminOverviewController;
 use App\Http\Controllers\Api\AduanController;
 use App\Http\Controllers\Api\AssetMapController;
 use App\Http\Controllers\Api\AuthController;
@@ -98,6 +99,7 @@ Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
 });
 
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('/overview', AdminOverviewController::class);
     Route::get('/users', [UserManagementController::class, 'index']);
     Route::get('/users/{id}', [UserManagementController::class, 'show']);
     Route::post('/users', [UserManagementController::class, 'store']);

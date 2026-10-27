@@ -25,7 +25,7 @@ class SummaryController extends Controller
             'total_aduan' => $totalAduan,
             'selesai' => $selesai,
             'persentase_selesai' => $totalAduan ? (int) round(($selesai / $totalAduan) * 100) : 0,
-            'perlu_ditindak' => Aduan::whereIn('status_aduan', ['baru', 'diproses'])->count(),
+            'perlu_ditindak' => Aduan::whereIn('status_aduan', Aduan::STATUS_TERBUKA)->count(),
             'lpju_baru_bulan_ini' => Lpju::where('created_at', '>=', $bulanIni)->count(),
             'rambu_baru_bulan_ini' => Rambu::where('created_at', '>=', $bulanIni)->count(),
         ]);

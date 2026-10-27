@@ -40,6 +40,7 @@ class AssetMapController extends Controller
             }
 
             $rows = $query->with(['desa.kecamatan'])
+                ->withCount(['aduanTerbuka', 'aduanBaru'])
                 ->whereNotNull('latitude')
                 ->whereNotNull('longitude')
                 ->orderBy('id')
@@ -58,6 +59,8 @@ class AssetMapController extends Controller
                     'status' => $asset->status,
                     'tahun_anggaran' => $asset->tahun_anggaran,
                     'foto' => $asset->foto,
+                    'aduan_terbuka' => $asset->aduan_terbuka_count,
+                    'aduan_baru' => $asset->aduan_baru_count,
                     'desa' => [
                         'kd_kec' => $asset->desa?->kd_kec,
                         'kd_desa' => $asset->desa?->kd_desa,

@@ -212,6 +212,47 @@ class LandingPageTest extends TestCase
         $this->assertContains(500, $result['perPages'], 'Marker rows use the endpoint cap.');
     }
 
+    public function test_home_counts_asset_conditions_from_loaded_rows(): void
+    {
+        $result = $this->runSummaryScript(
+            totals: ['lpju' => 10, 'rambu' => 2],
+            rows: [
+                'lpju' => [
+                    ['id' => 1, 'status' => 'baik', 'latitude' => -7.6, 'longitude' => 109.6],
+                    ['id' => 2, 'status' => 'rusak', 'latitude' => -7.6, 'longitude' => 109.6],
+                    ['id' => 3, 'status' => 'toString', 'latitude' => -7.6, 'longitude' => 109.6],
+                ],
+                'rambu' => [
+                    ['id' => 1, 'status' => 'perbaikan', 'latitude' => -7.6, 'longitude' => 109.6],
+                    ['id' => 2, 'status' => 'baik', 'latitude' => -7.6, 'longitude' => 109.6],
+                ],
+            ],
+        );
+
+        $this->assertSame(['baik' => 2, 'perbaikan' => 1, 'rusak' => 1], $result['statusCounts']);
+        $this->assertSame('Berdasarkan 5 dari 12 aset terdaftar.', $result['statusLabel']);
+    }
+
+    public function test_home_search_finds_assets_by_code_or_street(): void
+    {
+        $result = $this->runSummaryScript(
+            totals: ['lpju' => 2, 'rambu' => 1],
+            rows: [
+                'lpju' => [
+                    ['id' => 1, 'qr_code' => 'LPJU-0001', 'alamat' => 'Jalan Mawar 3', 'status' => 'baik', 'latitude' => -7.6, 'longitude' => 109.6],
+                    ['id' => 2, 'qr_code' => 'LPJU-0002', 'alamat' => 'Jalan Melati', 'status' => 'rusak', 'latitude' => -7.6, 'longitude' => 109.6],
+                ],
+                'rambu' => [
+                    ['id' => 7, 'qr_code' => null, 'alamat' => 'jalan mawar ujung', 'status' => 'perbaikan', 'latitude' => -7.6, 'longitude' => 109.6],
+                ],
+            ],
+        );
+
+        $this->assertSame(['LPJU-0001', 'RAMBU-0007'], array_column($result['search']['found'], 'kode'));
+        $this->assertSame(['lpju-1', 'rambu-7'], array_column($result['search']['found'], 'key'));
+        $this->assertSame([], $result['search']['tooShort'], 'Search starts at two characters.');
+    }
+
     public function test_home_shows_the_empty_state_when_no_assets_are_registered(): void
     {
         $result = $this->runSummaryScript(totals: ['lpju' => 0, 'rambu' => 0]);
@@ -326,7 +367,8 @@ JS;
             .'calls: state.calls, perPages: perPages,'
             .'markerRows: state.markerRows, truncated: state.truncated,'
             .'markersRendered: markerIcons, outsidePolygons: outsidePolygons, boundaryLines: boundaryLines,'
-            .'countDuration: state.countDuration, animated: frames > 1,'
+            .'countDuration: state.countDuration, animated: frames > 1, statusCounts: state.statusCounts, statusLabel: state.statusLabel,'
+            .'search: (() => { state.query = "jalan mawar"; const found = state.searchResults; state.query = "r"; const tooShort = state.searchResults; state.query = ""; return { found, tooShort }; })(),'
             .'};'
             .($popupProbe ? $popupProbeJs : '')."\n"
             .'process.stdout.write(JSON.stringify(out));'

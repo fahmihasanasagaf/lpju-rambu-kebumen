@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Aduan;
 use App\Models\Desa;
+use App\Models\Histori;
 use App\Models\Kecamatan;
 use App\Models\Lpju;
 use App\Models\SumberDana;
@@ -183,6 +184,48 @@ class ComplaintTest extends TestCase
         $this->actingAs($operator, 'sanctum')->getJson('/api/aduan/'.$id)->assertJsonCount(2, 'histories');
         $this->actingAs($operator, 'sanctum')->getJson('/api/histori')->assertJsonFragment(['name' => $operator->name, 'role' => 'operator']);
         $this->actingAs($operator, 'sanctum')->getJson('/api/histori?source=aduan')->assertOk()->assertJsonCount(2);
+    }
+
+    public function test_complaint_stages_move_the_asset_status_and_log_asset_history(): void
+    {
+        $asset = $this->asset();
+        $operator = User::factory()->create(['role' => 'operator']);
+        $id = $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam'])->json('id');
+        $this->assertSame('baik', $asset->fresh()->status, 'A new complaint alone does not change the asset.');
+
+        $expected = ['dikonfirmasi' => 'rusak', 'diproses' => 'perbaikan', 'selesai' => 'baik'];
+        foreach ($expected as $statusAduan => $statusAset) {
+            $this->actingAs($operator, 'sanctum')
+                ->putJson("/api/aduan/{$id}", ['status_aduan' => $statusAduan, 'keterangan' => 'Dicek di lokasi'])
+                ->assertOk()
+                ->assertJsonPath('aset.status', $statusAset);
+        }
+
+        $kode = 'ADUAN-'.str_pad((string) $id, 6, '0', STR_PAD_LEFT);
+        $this->assertDatabaseHas('histori', ['aset_type' => Lpju::class, 'aset_id' => $asset->id, 'status_lama' => 'baik', 'status_baru' => 'rusak', 'diubah_oleh' => $operator->id, 'keterangan' => "Dari aduan {$kode}: Dicek di lokasi"]);
+        $this->assertDatabaseHas('histori', ['aset_id' => $asset->id, 'status_lama' => 'rusak', 'status_baru' => 'perbaikan']);
+        $this->assertDatabaseHas('histori', ['aset_id' => $asset->id, 'status_lama' => 'perbaikan', 'status_baru' => 'baik']);
+    }
+
+    public function test_rejected_complaint_and_unchanged_stage_leave_the_asset_alone(): void
+    {
+        $asset = $this->asset();
+        $operator = User::factory()->create(['role' => 'operator']);
+        $rejected = $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Iseng'])->json('id');
+
+        $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$rejected}", ['status_aduan' => 'ditolak'])->assertOk();
+        $this->assertSame('baik', $asset->fresh()->status);
+
+        $confirmed = $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Rusak'])->json('id');
+        $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$confirmed}", ['status_aduan' => 'dikonfirmasi'])->assertOk();
+
+        // A manual override after confirmation survives re-saving the same complaint stage.
+        $asset->fresh()->update(['status' => 'baik']);
+        $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$confirmed}", ['status_aduan' => 'dikonfirmasi'])->assertOk();
+        $this->assertSame('baik', $asset->fresh()->status);
+
+        $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$confirmed}", ['status_aduan' => 'hilang'])->assertJsonValidationErrors(['status_aduan']);
+        $this->assertSame(1, Histori::where('aset_id', $asset->id)->count(), 'Only the confirmation changed the asset.');
     }
 
     private function asset(): Lpju

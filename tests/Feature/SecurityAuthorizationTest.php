@@ -7,6 +7,8 @@ use App\Models\Kecamatan;
 use App\Models\SumberDana;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -71,6 +73,33 @@ class SecurityAuthorizationTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin, 'sanctum')->deleteJson('/api/admin/users/'.$admin->id)->assertStatus(422);
         $this->actingAs($admin, 'sanctum')->putJson('/api/admin/users/'.$admin->id, ['role' => 'operator'])->assertStatus(422);
+    }
+
+    public function test_admin_password_reset_revokes_the_users_tokens_and_sessions(): void
+    {
+        config(['session.driver' => 'database']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $operator = User::factory()->create(['role' => 'operator']);
+        $operator->createToken('auth_token');
+        DB::table('sessions')->insert(['id' => 'operator-session', 'user_id' => $operator->id, 'payload' => '', 'last_activity' => now()->timestamp]);
+
+        $this->actingAs($admin, 'sanctum')
+            ->putJson('/api/admin/users/'.$operator->id, ['password' => 'sandi-baru-123', 'password_confirmation' => 'sandi-baru-123'])
+            ->assertOk();
+
+        $this->assertTrue(Hash::check('sandi-baru-123', $operator->fresh()->password));
+        $this->assertSame(0, $operator->tokens()->count());
+        $this->assertDatabaseMissing('sessions', ['id' => 'operator-session']);
+    }
+
+    public function test_admin_password_reset_requires_matching_confirmation(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $operator = User::factory()->create(['role' => 'operator']);
+
+        $this->actingAs($admin, 'sanctum')
+            ->putJson('/api/admin/users/'.$operator->id, ['password' => 'sandi-baru-123', 'password_confirmation' => 'beda'])
+            ->assertJsonValidationErrors(['password']);
     }
 
     private function mockCaptcha(): void

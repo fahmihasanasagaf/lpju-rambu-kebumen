@@ -26,6 +26,7 @@
                     <p class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded bg-teal-500"></span> Status baik</p>
                     <p class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded bg-amber-500"></span> Dalam perbaikan</p>
                     <p class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded bg-red-500"></span> Status rusak</p>
+                    <p class="flex items-center gap-2"><i class="legend-complaint-badge" aria-hidden="true">2</i> Aduan baru, belum dikonfirmasi</p>
                     <p class="border-t border-border pt-1.5 text-slate-500">Bentuk marker membedakan LPJU (tiang lampu) dan Rambu (papan).</p>
                 </div>
             </div>
@@ -58,7 +59,7 @@
             kebumenCenter: [-7.6786, 109.6565],
             assets: [], kecamatanList: [],
             search: '',
-            filters: { type: '', kecamatan: '', status: '', year: '' },
+            filters: { type: '', kecamatan: '', status: '', year: '', complaints: false },
             layers: { lpju: null, rambu: null },
 
             get yearList() {
@@ -71,6 +72,7 @@
                     if (this.filters.kecamatan && String(a.desa?.kd_kec ?? '') !== this.filters.kecamatan) return false;
                     if (this.filters.status && (a.status || '') !== this.filters.status) return false;
                     if (this.filters.year && String(a.tahun_anggaran ?? '') !== this.filters.year) return false;
+                    if (this.filters.complaints && !(Number(a.aduan_terbuka) > 0)) return false;
                     if (q && !(a.kode.toLowerCase().includes(q) || (a.alamat || '').toLowerCase().includes(q))) return false;
                     return true;
                 });
@@ -114,9 +116,28 @@
                 setTimeout(() => map.invalidateSize(), 100);
             },
 
-            fitToKebumen() {
+            // Peta dibuat saat panel masih x-cloak (ukuran 0x0). Leaflet harus
+            // mengukur ulang kontainer dulu, kalau tidak fitBounds melompat ke maxZoom.
+            whenMapSized(callback) {
                 if (!this.map) return;
-                this.map.setView(this.kebumenCenter, 11);
+                const container = this.map.getContainer();
+                const ready = () => container.clientWidth > 0 && container.clientHeight > 0;
+                if (ready()) {
+                    this.map.invalidateSize();
+                    callback();
+                    return;
+                }
+                const observer = new ResizeObserver(() => {
+                    if (!ready()) return;
+                    observer.disconnect();
+                    this.map.invalidateSize();
+                    callback();
+                });
+                observer.observe(container);
+            },
+
+            fitToKebumen() {
+                this.whenMapSized(() => this.map.setView(this.kebumenCenter, 11));
             },
 
             validCoordinates(asset) {
@@ -127,14 +148,15 @@
             },
 
             fitToAssetsOrKebumen() {
-                if (!this.map) return;
-                const points = this.filtered.filter((asset) => this.validCoordinates(asset));
-                if (points.length === 0) {
-                    this.map.setView(this.kebumenCenter, 11);
-                    return;
-                }
-                const bounds = window.Leaflet.latLngBounds(points.map((asset) => [Number.parseFloat(asset.latitude), Number.parseFloat(asset.longitude)]));
-                this.map.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
+                this.whenMapSized(() => {
+                    const points = this.filtered.filter((asset) => this.validCoordinates(asset));
+                    if (points.length === 0) {
+                        this.map.setView(this.kebumenCenter, 11);
+                        return;
+                    }
+                    const bounds = window.Leaflet.latLngBounds(points.map((asset) => [Number.parseFloat(asset.latitude), Number.parseFloat(asset.longitude)]));
+                    this.map.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
+                });
             },
 
             async loadData() {
@@ -186,7 +208,8 @@
                 return `/storage/${path}`;
             },
 
-            popupHtml(asset) {
+            // complaints: undefined = belum dimuat, array = daftar aduan terbuka aset ini.
+            popupHtml(asset, complaints = undefined, complaintError = '') {
                 const kec = asset.desa?.kecamatan?.kecamatan || asset.desa?.kec_dtks || '-';
                 const rows = [
                     ['Kecamatan', kec],
@@ -200,10 +223,27 @@
                 if (photoUrl) {
                     cells.push(`<div><dt>Foto</dt><dd><a href="${photoUrl}" target="_blank" rel="noreferrer">Lihat foto</a></dd></div>`);
                 }
+                const openCount = Number(asset.aduan_terbuka) || 0;
+                let complaintSection = '';
+                if (openCount > 0) {
+                    let body = '<p class="asset-popup__muted">Memuat aduan...</p>';
+                    if (complaintError) {
+                        body = `<p class="asset-popup__muted">${this.escapeHtml(complaintError)}</p>`;
+                    } else if (Array.isArray(complaints)) {
+                        body = complaints.length
+                            ? `<ul class="asset-popup__complaints">${complaints.map((item) => {
+                                const id = Number(item.id);
+                                return `<li><a href="/complaints/${id}">ADUAN-${String(id).padStart(6, '0')}</a><span>${this.escapeHtml(item.kategori_aduan)} &middot; ${this.escapeHtml(item.status_aduan)} &middot; ${this.escapeHtml(item.tanggal_aduan)}</span></li>`;
+                            }).join('')}</ul>`
+                            : '<p class="asset-popup__muted">Tidak ada aduan terbuka.</p>';
+                    }
+                    complaintSection = `<div class="asset-popup__section"><p class="asset-popup__section-title">Aduan warga belum selesai (${openCount})</p>${body}</div>`;
+                }
                 return `<div class="asset-popup">
                     <p class="asset-popup__type">${this.escapeHtml(asset.type === 'lpju' ? 'LPJU' : 'Rambu')}</p>
                     <p class="asset-popup__code">${this.escapeHtml(asset.kode)}</p>
                     <dl>${cells.join('')}</dl>
+                    ${complaintSection}
                 </div>`;
             },
 
@@ -217,13 +257,25 @@
                     const marker = window.Leaflet.marker([lat, lng], { icon: this.markerIcon(asset), title: asset.kode });
                     marker.bindTooltip(this.escapeHtml(asset.kode), { direction: 'top', offset: [0, -50] });
                     marker.bindPopup(this.popupHtml(asset));
+                    if (Number(asset.aduan_terbuka) > 0) {
+                        marker.on('popupopen', () => this.loadComplaints(asset, marker));
+                    }
                     marker.addTo(asset.type === 'lpju' ? this.layers.lpju : this.layers.rambu);
+                }
+            },
+
+            async loadComplaints(asset, marker) {
+                try {
+                    const response = await window.axios.get('/api/aduan', { params: { jenis_aset: asset.type, aset_id: asset.id, terbuka: 1 } });
+                    marker.setPopupContent(this.popupHtml(asset, response.data?.data || []));
+                } catch (e) {
+                    marker.setPopupContent(this.popupHtml(asset, undefined, 'Daftar aduan gagal dimuat.'));
                 }
             },
 
             resetFilters() {
                 this.search = '';
-                this.filters = { type: '', kecamatan: '', status: '', year: '' };
+                this.filters = { type: '', kecamatan: '', status: '', year: '', complaints: false };
                 this.fitToKebumen();
             },
         };

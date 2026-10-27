@@ -21,7 +21,7 @@ class PublicAssetController extends Controller
         ]);
         $perPage = min(max($request->integer('per_page', 200), 1), 500);
         $model = $validated['type'] === 'lpju' ? Lpju::class : Rambu::class;
-        $query = $model::with(['desa.kecamatan'])->orderBy('id');
+        $query = $model::with(['desa.kecamatan'])->withCount(['aduanTerbuka', 'aduanBaru'])->orderBy('id');
 
         if (! empty($validated['search'])) {
             $search = trim($validated['search']);
@@ -48,7 +48,7 @@ class PublicAssetController extends Controller
     {
         abort_unless(in_array($type, ['lpju', 'rambu'], true), 404);
         $model = $type === 'lpju' ? Lpju::class : Rambu::class;
-        $asset = $model::with(['desa.kecamatan'])->findOrFail($id);
+        $asset = $model::with(['desa.kecamatan'])->withCount(['aduanTerbuka', 'aduanBaru'])->findOrFail($id);
 
         return response()->json((new AssetPublicResource($asset))->resolve());
     }

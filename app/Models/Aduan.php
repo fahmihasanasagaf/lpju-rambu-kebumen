@@ -6,6 +6,23 @@ use Illuminate\Database\Eloquent\Model;
 
 class Aduan extends Model
 {
+    /** Urutan tahapan aduan; "ditolak" menutup aduan tanpa mengubah aset. */
+    public const STATUSES = ['baru', 'dikonfirmasi', 'diproses', 'selesai', 'ditolak'];
+
+    /** Status aduan yang masih perlu ditindaklanjuti. */
+    public const STATUS_TERBUKA = ['baru', 'dikonfirmasi', 'diproses'];
+
+    /**
+     * Status aset yang otomatis mengikuti tahapan aduan.
+     *
+     * @var array<string, string>
+     */
+    public const STATUS_ASET = [
+        'dikonfirmasi' => 'rusak',
+        'diproses' => 'perbaikan',
+        'selesai' => 'baik',
+    ];
+
     protected $table = 'aduan';
 
     protected $fillable = [

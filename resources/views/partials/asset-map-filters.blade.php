@@ -32,6 +32,10 @@
         </div>
     </div>
     <div class="mt-3 flex flex-wrap items-center gap-2">
+        <label class="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <input type="checkbox" x-model="filters.complaints" class="h-4 w-4 rounded border-border accent-violet-700">
+            Hanya yang ada aduan
+        </label>
         <button type="button" @click="resetFilters()" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
             <svg class="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16.023 9.35A8 8 0 1 0 12 20m4-11h4V5" /></svg>
             Reset filter

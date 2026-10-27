@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\AssetPublicResource;
 use App\Models\Aduan;
 use App\Models\AduanHistory;
+use App\Models\Histori;
 use App\Models\Lpju;
 use App\Models\Rambu;
 use Illuminate\Http\Request;
@@ -24,6 +25,12 @@ class AduanController extends Controller
         }
         if ($request->filled('jenis_aset')) {
             $query->where('aset_type', $request->jenis_aset === 'rambu' ? Rambu::class : Lpju::class);
+        }
+        if ($request->filled('aset_id')) {
+            $query->where('aset_id', $request->integer('aset_id'));
+        }
+        if ($request->boolean('terbuka')) {
+            $query->whereIn('status_aduan', Aduan::STATUS_TERBUKA);
         }
         if ($request->filled('from')) {
             $query->whereDate('tanggal_aduan', '>=', $request->date('from'));
@@ -118,7 +125,7 @@ class AduanController extends Controller
     {
         $aduan = Aduan::findOrFail($id);
         $data = $request->validate([
-            'status_aduan' => ['required', Rule::in(['baru', 'diproses', 'selesai'])],
+            'status_aduan' => ['required', Rule::in(Aduan::STATUSES)],
             'keterangan' => ['nullable', 'string', 'max:2000'],
         ]);
         $statusLama = $aduan->status_aduan;
@@ -132,10 +139,39 @@ class AduanController extends Controller
                     'keterangan' => $data['keterangan'] ?? null,
                     'diubah_oleh' => $request->user()->id,
                 ]);
+
+                $this->syncAssetStatus($aduan, $data['keterangan'] ?? null, $request->user()->id);
             }
         });
 
         return response()->json($aduan->load(['aset', 'penindak', 'histories.pengubah']));
+    }
+
+    /**
+     * Tahapan aduan menggerakkan status aset (dikonfirmasi: rusak, diproses: perbaikan,
+     * selesai: baik) dan mencatatnya di histori aset. Ditolak/baru tidak mengubah aset.
+     */
+    private function syncAssetStatus(Aduan $aduan, ?string $keterangan, int $userId): void
+    {
+        $statusAset = Aduan::STATUS_ASET[$aduan->status_aduan] ?? null;
+        $aset = $aduan->aset;
+        if (! $statusAset || ! $aset || $aset->status === $statusAset) {
+            return;
+        }
+
+        $statusLama = $aset->status;
+        $aset->update(['status' => $statusAset]);
+
+        $kode = 'ADUAN-'.str_pad((string) $aduan->id, 6, '0', STR_PAD_LEFT);
+        Histori::create([
+            'aset_type' => $aduan->aset_type,
+            'aset_id' => $aduan->aset_id,
+            'status_lama' => $statusLama,
+            'status_baru' => $statusAset,
+            'keterangan' => $keterangan ? "Dari aduan {$kode}: {$keterangan}" : "Dari aduan {$kode}",
+            'diubah_oleh' => $userId,
+            'tanggal' => now(),
+        ]);
     }
 
     public function destroy(string $id)

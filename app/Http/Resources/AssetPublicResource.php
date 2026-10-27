@@ -38,6 +38,8 @@ class AssetPublicResource extends JsonResource
             'tanggal_diterima' => $this->tanggal_diterima,
             'tanggal_pasang' => $this->tanggal_pasang,
             'jenis_rambu' => $this->whenLoadedAttribute('jenis_rambu'),
+            'aduan_terbuka' => $this->whenCounted('aduanTerbuka'),
+            'aduan_baru' => $this->whenCounted('aduanBaru'),
             'desa' => $this->whenLoaded('desa', fn () => new DesaResource($this->resource->getRelationValue('desa'))),
         ];
     }

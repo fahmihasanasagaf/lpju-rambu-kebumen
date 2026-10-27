@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -34,6 +35,7 @@ class UserManagementController extends Controller
             'role' => ['required', Rule::in(['admin', 'operator'])],
         ]);
         $data['password'] = Hash::make($data['password']);
+
         return response()->json($this->output(User::create($data)), 201);
     }
 
@@ -51,9 +53,31 @@ class UserManagementController extends Controller
             return response()->json(['message' => 'Admin terakhir tidak dapat diturunkan menjadi operator.'], 422);
         }
 
-        if (!empty($data['password'])) $data['password'] = Hash::make($data['password']); else unset($data['password']);
+        $passwordReset = ! empty($data['password']);
+        if ($passwordReset) {
+            $data['password'] = Hash::make($data['password']);
+        } else {
+            unset($data['password']);
+        }
+
         $user->update($data);
+
+        // Kata sandi direset admin: akses lama pengguna lain dicabut agar
+        // token/sesi yang dibuat dengan kata sandi lama tidak bisa dipakai lagi.
+        if ($passwordReset && (int) $request->user()->id !== (int) $user->id) {
+            $this->revokeAccess($user);
+        }
+
         return response()->json($this->output($user->fresh()));
+    }
+
+    private function revokeAccess(User $user): void
+    {
+        $user->tokens()->delete();
+
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+        }
     }
 
     public function destroy(Request $request, string $id)
@@ -68,6 +92,7 @@ class UserManagementController extends Controller
         }
 
         $user->delete();
+
         return response()->json(['message' => 'Pengguna berhasil dihapus.']);
     }
 }

@@ -15,6 +15,13 @@
         };
         const status = statusColors[asset.status] ? asset.status : 'baik';
         const colors = statusColors[status];
+        // Bulatan merah = aduan warga yang belum dikonfirmasi petugas. Setelah dikonfirmasi,
+        // warna marker sendiri yang berubah (rusak, lalu perbaikan, lalu baik).
+        const newComplaints = Math.max(0, Number.parseInt(asset.aduan_baru, 10) || 0);
+        const complaintClass = newComplaints > 0 ? ' asset-marker--aduan' : '';
+        const badge = newComplaints > 0
+            ? `<span class="asset-marker__badge" title="${newComplaints} aduan baru belum dikonfirmasi">${newComplaints > 9 ? '9+' : newComplaints}</span>`
+            : '';
         if (asset.type === 'lpju') {
             const glowId = /^\d+$/.test(String(asset.id ?? '')) ? `lpju-glow-lpju-${asset.id}` : null;
             const defs = glowId
@@ -23,7 +30,7 @@
             const glow = glowId ? `<ellipse cx="42" cy="20" rx="16" ry="13" fill="url(#${glowId})"/>` : '';
             return window.Leaflet.divIcon({
                 className: 'asset-marker-icon', iconSize: [58, 76], iconAnchor: [29, 72], popupAnchor: [0, -68],
-                html: `<div class="asset-marker asset-marker--lpju asset-marker--${status}">
+                html: `<div class="asset-marker asset-marker--lpju asset-marker--${status}${complaintClass}">
                     <svg width="58" height="76" viewBox="0 0 58 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         ${defs}
                         <ellipse cx="31" cy="71" rx="17" ry="4" fill="#0f172a" opacity=".24"/>
@@ -32,6 +39,7 @@
                         <path d="M39 14 L48 17 L42 22 L35 19 Z" fill="#334155"/>${glow}
                         <ellipse cx="42" cy="19" rx="5" ry="3" fill="${colors.light}"/>
                     </svg>
+                    ${badge}
                 </div>`,
             });
         }
@@ -56,7 +64,7 @@
 
         return window.Leaflet.divIcon({
             className: 'asset-marker-icon', iconSize: [58, 70], iconAnchor: [29, 66], popupAnchor: [0, -62],
-            html: `<div class="asset-marker asset-marker--rambu-${kind} asset-marker--${status}">
+            html: `<div class="asset-marker asset-marker--rambu-${kind} asset-marker--${status}${complaintClass}">
                 <svg width="58" height="70" viewBox="0 0 58 70" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <ellipse cx="29" cy="65" rx="15" ry="3.5" fill="#0f172a" opacity=".24"/>
                     <polygon points="28,39 24,40 24,61 28,64" fill="${colors.accent}"/>
@@ -64,6 +72,7 @@
                     ${board}
                     ${glyphs[kind]}
                 </svg>
+                ${badge}
             </div>`,
         });
     };

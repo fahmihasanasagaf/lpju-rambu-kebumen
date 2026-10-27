@@ -46,6 +46,22 @@ class Lpju extends Model
         return $this->morphMany(Aduan::class, 'aset');
     }
 
+    /**
+     * Aduan warga yang belum selesai (baru, dikonfirmasi, atau diproses).
+     */
+    public function aduanTerbuka()
+    {
+        return $this->morphMany(Aduan::class, 'aset')->whereIn('status_aduan', Aduan::STATUS_TERBUKA);
+    }
+
+    /**
+     * Aduan yang belum dikonfirmasi petugas, untuk lencana merah di marker.
+     */
+    public function aduanBaru()
+    {
+        return $this->morphMany(Aduan::class, 'aset')->where('status_aduan', 'baru');
+    }
+
     public function histori()
     {
         return $this->morphMany(Histori::class, 'aset');

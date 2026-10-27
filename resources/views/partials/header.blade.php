@@ -1,6 +1,10 @@
 <header class="sticky top-0 z-30 flex w-full min-h-20 items-center justify-between border-b border-border bg-white px-4 shadow-sm sm:px-6 lg:px-8">
     <div class="pl-16 lg:pl-0">
+        @if (auth()->user()?->role === 'admin')
+        <p class="text-xs font-semibold uppercase tracking-widest text-amber-600">Panel admin</p>
+        @else
         <p class="text-xs font-semibold uppercase tracking-widest text-teal-600">Panel internal</p>
+        @endif
         <h1 class="text-lg font-semibold text-navy-900">@yield('page-title', 'Dashboard operasional')</h1>
     </div>
     <div class="flex items-center gap-3" x-data="{ menu: false }">

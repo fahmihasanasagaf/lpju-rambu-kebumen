@@ -63,6 +63,9 @@
                     showAssets(assets.filter((asset) => asset.jenis === 'lpju'), 'lpju', lpjuLayer);
                     showAssets(assets.filter((asset) => asset.jenis === 'rambu'), 'rambu', rambuLayer);
                     focusAssets();
+                    // Panel sambutan login memakai data yang sama, tanpa request tambahan.
+                    window.authAssets = assets;
+                    window.dispatchEvent(new CustomEvent('auth-assets-loaded', { detail: assets }));
                 })
                 .catch(() => {})
                 .finally(() => {

@@ -1,3 +1,4 @@
+@php($isAdmin = auth()->user()?->role === 'admin')
 <div x-data="{ open: false }" @keydown.escape.window="open = false" @open-mobile-menu.window="open = true">
 <aside id="mobile-sidebar" class="fixed inset-y-0 left-0 z-[90] flex w-72 -translate-x-full flex-col bg-navy-900 text-white transition-transform duration-200 lg:translate-x-0" :class="{ 'translate-x-0': open }" aria-label="Navigasi utama">
     <div class="flex h-20 items-center gap-3 border-b border-white/10 pl-[4.5rem] pr-6 lg:px-6">
@@ -15,7 +16,7 @@
             <div class="flex h-10 w-10 items-center justify-center rounded-full bg-navy-800 font-semibold text-teal-400" x-text="($store.auth.user?.name || 'Petugas').slice(0, 1).toUpperCase()">P</div>
             <div class="min-w-0">
                 <p class="truncate text-sm font-medium" x-text="$store.auth.user?.name || 'Petugas lapangan'">Petugas lapangan</p>
-                <span class="mt-1 inline-flex rounded-full bg-teal-500/15 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-300" x-text="$store.auth.role || 'operator'">operator</span>
+                <span class="mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide {{ $isAdmin ? 'bg-amber-400/15 text-amber-300' : 'bg-teal-500/15 text-teal-300' }}">{{ $isAdmin ? 'Admin' : 'Operator' }}</span>
             </div>
         </div>
     </div>
@@ -34,19 +35,28 @@
                 <a href="{{ route('assets.rambu.index') }}" class="block rounded px-3 py-2 text-sm text-slate-300 hover:bg-navy-800 hover:text-white">Rambu</a>
             </div>
         </div>
-        <a x-show="$store.auth.role === 'admin'" href="{{ route('users.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 transition-colors hover:bg-navy-800 hover:text-white">
-            <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-3v6m3-3h-6" /></svg>
-            Pengguna
-        </a>
         <a x-show="['admin', 'operator'].includes($store.auth.role)" href="{{ route('complaints.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 transition-colors hover:bg-navy-800 hover:text-white"><span aria-hidden="true">!</span>Aduan</a>
+        @if (! $isAdmin)
         <a href="{{ route('reports.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 transition-colors hover:bg-navy-800 hover:text-white">
             <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 19V5m0 14h16M8 15V9m4 6V5m4 10v-4m4 4V7" /></svg>
             Laporan
         </a>
+        @endif
         <a href="{{ route('history.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 transition-colors hover:bg-navy-800 hover:text-white">
             <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6v6l4 2m5-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
             Histori perubahan
         </a>
+        @if ($isAdmin)
+        <p class="px-3 pb-2 pt-5 text-[11px] font-semibold uppercase tracking-widest text-amber-300/80">Administrasi</p>
+        <a href="{{ route('users.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 px-3 text-sm transition-colors hover:bg-navy-800 hover:text-white {{ request()->routeIs('users.*') ? 'border-amber-400 bg-navy-800 text-white' : 'border-transparent text-slate-300' }}">
+            <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-3v6m3-3h-6" /></svg>
+            Pengguna
+        </a>
+        <a href="{{ route('reports.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 px-3 text-sm transition-colors hover:bg-navy-800 hover:text-white {{ request()->routeIs('reports.*') ? 'border-amber-400 bg-navy-800 text-white' : 'border-transparent text-slate-300' }}">
+            <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 19V5m0 14h16M8 15V9m4 6V5m4 10v-4m4 4V7" /></svg>
+            Laporan
+        </a>
+        @endif
     </nav>
     <div class="border-t border-white/10 p-3">
         <button type="button" @click="$store.auth.logout()" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm text-slate-300 transition-colors hover:bg-red-500/10 hover:text-red-200">
