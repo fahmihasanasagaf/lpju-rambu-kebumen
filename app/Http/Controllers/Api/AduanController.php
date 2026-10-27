@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\AssetPublicResource;
 use App\Models\Aduan;
 use App\Models\AduanHistory;
 use App\Models\Lpju;
@@ -90,7 +91,14 @@ class AduanController extends Controller
             throw $exception;
         }
 
-        return response()->json($aduan->load('aset'), 201);
+        // Endpoint ini publik: aset dikirim dalam bentuk whitelist agar
+        // field internal (petugas_id, sumber_dana_id) tidak ikut terbuka.
+        $aset = $aduan->aset()->with('desa.kecamatan')->first();
+
+        return response()->json([
+            ...$aduan->toArray(),
+            'aset' => $aset ? (new AssetPublicResource($aset))->resolve() : null,
+        ], 201);
     }
 
     public function summary()

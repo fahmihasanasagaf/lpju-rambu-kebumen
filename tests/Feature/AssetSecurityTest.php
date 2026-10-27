@@ -59,6 +59,18 @@ class AssetSecurityTest extends TestCase
         $this->assertSame(2032, Rambu::findOrFail($rambuResponse->json('id'))->tahun_anggaran);
     }
 
+    public function test_qr_code_follows_inserted_id_after_latest_asset_is_deleted(): void
+    {
+        $operator = User::factory()->create(['role' => 'operator']);
+        $this->actingAs($operator, 'sanctum')->postJson('/api/lpju', $this->payload())->assertCreated();
+        Lpju::findOrFail($this->postJson('/api/lpju', $this->payload())->json('id'))->delete();
+        $lpju = $this->postJson('/api/lpju', $this->payload())->assertCreated();
+        $rambu = $this->postJson('/api/rambu', $this->payload(['jenis_rambu' => 'Rambu peringatan']))->assertCreated();
+
+        $this->assertSame('LPJU-'.str_pad((string) $lpju->json('id'), 4, '0', STR_PAD_LEFT), $lpju->json('qr_code'));
+        $this->assertSame('RAMBU-'.str_pad((string) $rambu->json('id'), 4, '0', STR_PAD_LEFT), $rambu->json('qr_code'));
+    }
+
     public function test_lpju_operator_admin_matrix_validation_upload(): void
     {
         Storage::fake('public');

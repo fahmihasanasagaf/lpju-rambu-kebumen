@@ -43,6 +43,21 @@ class ComplaintTest extends TestCase
         Storage::disk('public')->assertExists($response->json('foto'));
     }
 
+    public function test_public_complaint_response_only_exposes_public_asset_fields(): void
+    {
+        $asset = $this->asset();
+
+        $response = $this->postJson('/api/aduan', [
+            'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya',
+            'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Keluhan',
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('aset.id', $asset->id)
+            ->assertJsonMissingPath('aset.petugas_id')
+            ->assertJsonMissingPath('aset.sumber_dana_id');
+    }
+
     public function test_guests_cannot_read_or_update_internal_complaints(): void
     {
         $asset = $this->asset();

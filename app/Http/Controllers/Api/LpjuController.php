@@ -70,13 +70,19 @@ class LpjuController extends Controller
         ]);
 
         $data['petugas_id'] = $request->user()->id;
-        $data['qr_code'] = 'LPJU-'.str_pad((string) ((Lpju::max('id') ?? 0) + 1), 4, '0', STR_PAD_LEFT);
 
         if ($request->hasFile('foto')) {
             $data['foto'] = $request->file('foto')->store('foto/lpju', 'public');
         }
 
-        $lpju = Lpju::create($data);
+        // Kode QR diturunkan dari id hasil insert, bukan max(id) + 1,
+        // agar request bersamaan tidak menghasilkan kode yang bentrok.
+        $lpju = DB::transaction(function () use ($data): Lpju {
+            $lpju = Lpju::create($data);
+            $lpju->update(['qr_code' => 'LPJU-'.str_pad((string) $lpju->id, 4, '0', STR_PAD_LEFT)]);
+
+            return $lpju;
+        });
 
         return response()->json(
             (new AssetInternalResource($lpju->load(['desa.kecamatan', 'sumberDana', 'petugas'])))->resolve(),

@@ -78,13 +78,19 @@ class RambuController extends Controller
         ]);
 
         $data['petugas_id'] = $request->user()->id;
-        $data['qr_code'] = 'RAMBU-'.str_pad((string) ((Rambu::max('id') ?? 0) + 1), 4, '0', STR_PAD_LEFT);
 
         if ($request->hasFile('foto')) {
             $data['foto'] = $request->file('foto')->store('foto/rambu', 'public');
         }
 
-        $rambu = Rambu::create($data);
+        // Kode QR diturunkan dari id hasil insert, bukan max(id) + 1,
+        // agar request bersamaan tidak menghasilkan kode yang bentrok.
+        $rambu = DB::transaction(function () use ($data): Rambu {
+            $rambu = Rambu::create($data);
+            $rambu->update(['qr_code' => 'RAMBU-'.str_pad((string) $rambu->id, 4, '0', STR_PAD_LEFT)]);
+
+            return $rambu;
+        });
 
         return response()->json(
             (new AssetInternalResource($rambu->load(['desa.kecamatan', 'sumberDana', 'petugas'])))->resolve(),
