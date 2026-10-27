@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CleansUpAssetRelations;
 use Illuminate\Database\Eloquent\Model;
 
 class Lpju extends Model
 {
+    use CleansUpAssetRelations;
+
     protected $table = 'lpju';
 
     protected $fillable = [
@@ -37,7 +40,8 @@ class Lpju extends Model
     {
         return $this->belongsTo(User::class, 'petugas_id');
     }
-        public function aduan()
+
+    public function aduan()
     {
         return $this->morphMany(Aduan::class, 'aset');
     }

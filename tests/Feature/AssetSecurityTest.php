@@ -99,6 +99,32 @@ class AssetSecurityTest extends TestCase
         $this->actingAs($admin, 'sanctum')->deleteJson("/api/rambu/$id")->assertOk();
     }
 
+    public function test_deleting_asset_removes_its_photos_complaints_and_history_only(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        foreach (['lpju' => $this->lpju(), 'rambu' => $this->rambu()] as $type => $asset) {
+            $other = $type === 'lpju' ? $this->rambu() : $this->lpju();
+            $assetFoto = UploadedFile::fake()->image('aset.jpg')->store("foto/$type", 'public');
+            $asset->update(['foto' => $assetFoto]);
+            $aduanFoto = UploadedFile::fake()->image('aduan.jpg')->store('foto/aduan', 'public');
+            $aduan = $asset->aduan()->create(['nama_pelapor' => 'Warga', 'kategori_aduan' => 'lainnya', 'deskripsi' => 'Rusak', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'foto' => $aduanFoto, 'status_aduan' => 'baru', 'tanggal_aduan' => now()->toDateString()]);
+            $aduan->histories()->create(['status_lama' => 'baru', 'status_baru' => 'diproses', 'diubah_oleh' => $admin->id]);
+            $asset->histori()->create(['status_lama' => 'baik', 'status_baru' => 'rusak', 'diubah_oleh' => $admin->id, 'tanggal' => now()]);
+            $otherAduan = $other->aduan()->create(['nama_pelapor' => 'Warga', 'kategori_aduan' => 'lainnya', 'deskripsi' => 'Rusak', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'status_aduan' => 'baru', 'tanggal_aduan' => now()->toDateString()]);
+
+            $this->actingAs($admin, 'sanctum')->deleteJson("/api/$type/{$asset->id}")->assertOk();
+
+            Storage::disk('public')->assertMissing($assetFoto);
+            Storage::disk('public')->assertMissing($aduanFoto);
+            $this->assertDatabaseMissing('aduan', ['id' => $aduan->id]);
+            $this->assertDatabaseMissing('aduan_histories', ['aduan_id' => $aduan->id]);
+            $this->assertDatabaseMissing('histori', ['aset_type' => $asset::class, 'aset_id' => $asset->id]);
+            $this->assertDatabaseHas('aduan', ['id' => $otherAduan->id]);
+        }
+    }
+
     public function test_history_only_on_status_change(): void
     {
         $u = User::factory()->create(['role' => 'operator']);

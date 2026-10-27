@@ -171,7 +171,7 @@ class RambuController extends Controller
 
     public function destroy(string $id)
     {
-        Rambu::findOrFail($id)->delete();
+        DB::transaction(fn () => Rambu::findOrFail($id)->delete());
 
         return response()->json([
             'message' => 'Data Rambu berhasil dihapus',

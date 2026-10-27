@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CleansUpAssetRelations;
 use Illuminate\Database\Eloquent\Model;
 
 class Rambu extends Model
 {
+    use CleansUpAssetRelations;
+
     protected $table = 'rambu';
 
     protected $fillable = [
@@ -38,7 +41,8 @@ class Rambu extends Model
     {
         return $this->belongsTo(User::class, 'petugas_id');
     }
-        public function aduan()
+
+    public function aduan()
     {
         return $this->morphMany(Aduan::class, 'aset');
     }

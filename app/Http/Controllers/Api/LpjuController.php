@@ -162,7 +162,7 @@ class LpjuController extends Controller
 
     public function destroy(string $id)
     {
-        Lpju::findOrFail($id)->delete();
+        DB::transaction(fn () => Lpju::findOrFail($id)->delete());
 
         return response()->json([
             'message' => 'Data LPJU berhasil dihapus',
