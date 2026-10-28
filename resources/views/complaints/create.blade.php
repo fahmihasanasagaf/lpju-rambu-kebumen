@@ -216,14 +216,15 @@ function complaintCreate() {
             const params = new URLSearchParams(window.location.search);
             this.requestedType = params.get('asset_type');
             this.requestedId = params.get('asset_id');
-            // Layer dipasang ke objek peta asli, bukan `this.map` (proxy Alpine): lewat proxy,
-            // Leaflet gagal melepas listener zoom marker yang dibuang cluster, lalu animasi zoom macet.
             const map = window.Leaflet.map('complaint-map', { center: [-7.6786, 109.6565], zoom: 11, scrollWheelZoom: false });
             window.Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap contributors',
             }).addTo(map);
             assetLayer = window.assetClusterLayer().addTo(map);
+            // __v_skip: Alpine tidak membungkus peta ini dengan proxy reaktif. Leaflet yang berjalan lewat proxy
+            // ikut membungkus marker/cluster, lalu gagal melepas listener zoom (marker hilang/error saat zoom).
+            map.__v_skip = true;
             this.map = map;
             await this.loadAssets();
             setTimeout(() => this.map.invalidateSize(), 100);
@@ -345,7 +346,9 @@ function complaintCreate() {
             if (this.marker) {
                 this.marker.setLatLng([lat, lng]);
             } else {
-                this.marker = window.Leaflet.marker([lat, lng], { icon: window.locationMarkerIcon(), title: 'Lokasi terpilih' }).addTo(this.map);
+                const marker = window.Leaflet.marker([lat, lng], { icon: window.locationMarkerIcon(), title: 'Lokasi terpilih' }).addTo(this.map);
+                marker.__v_skip = true;
+                this.marker = marker;
                 this.marker.bindTooltip('Lokasi terpilih', { direction: 'top' });
             }
             if (zoom) {

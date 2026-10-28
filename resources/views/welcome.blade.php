@@ -371,8 +371,6 @@ function publicAssetDirectory() {
             if (!node) return;
 
             if (!this.map) {
-                // Layer dipasang ke objek peta asli, bukan `this.map` (proxy Alpine): lewat proxy,
-                // Leaflet gagal melepas listener zoom marker yang dibuang cluster, lalu animasi zoom macet.
                 const map = window.Leaflet.map(node, {
                     center: this.center,
                     zoom: 11,
@@ -387,6 +385,9 @@ function publicAssetDirectory() {
                     attribution: '&copy; OpenStreetMap contributors',
                 }).addTo(map);
                 assetLayer = window.assetClusterLayer().addTo(map);
+                // __v_skip: Alpine tidak membungkus peta ini dengan proxy reaktif. Leaflet yang berjalan lewat proxy
+                // ikut membungkus marker/cluster, lalu gagal melepas listener zoom (marker hilang/error saat zoom).
+                map.__v_skip = true;
                 this.map = map;
                 window.setTimeout(() => this.map && this.map.invalidateSize(), 120);
             }

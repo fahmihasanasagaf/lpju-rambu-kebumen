@@ -277,7 +277,7 @@ class LandingPageTest extends TestCase
         $this->assertStringContainsString('Ringkasan aset gagal dimuat.', $content);
     }
 
-    public function test_marker_clusters_are_attached_to_the_raw_leaflet_map_not_the_alpine_proxy(): void
+    public function test_leaflet_maps_and_clusters_stay_outside_alpine_reactivity(): void
     {
         $views = ['welcome.blade.php', 'complaints/create.blade.php', 'partials/asset-map-panel.blade.php', 'auth/partials/asset-map.blade.php'];
 
@@ -285,6 +285,13 @@ class LandingPageTest extends TestCase
             $content = file_get_contents(resource_path("views/{$view}"));
             $this->assertStringContainsString('window.assetClusterLayer().addTo(map)', $content, "{$view} must attach the cluster to the raw map.");
             $this->assertStringNotContainsString('assetClusterLayer().addTo(this.map)', $content, "Through the Alpine proxy Leaflet leaks marker zoom listeners and zoom animation stalls ({$view}).");
+        }
+
+        // Peta yang disimpan di state Alpine harus ditandai non-reaktif: Leaflet yang dipanggil lewat
+        // proxy (fitBounds, setView) membungkus marker dan cluster, lalu marker hilang setelah zoom.
+        foreach (['welcome.blade.php', 'complaints/create.blade.php', 'partials/asset-map-panel.blade.php'] as $view) {
+            $content = file_get_contents(resource_path("views/{$view}"));
+            $this->assertMatchesRegularExpression('/map\.__v_skip = true;\s*(?:\/\/[^\n]*\s*)*this\.map = map;/', $content, "{$view} must keep the Leaflet map out of Alpine reactivity.");
         }
     }
 

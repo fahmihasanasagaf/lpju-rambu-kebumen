@@ -112,6 +112,9 @@
                     this.error = 'Tile peta gagal dimuat. Periksa koneksi internet atau akses OpenStreetMap.';
                 });
                 assetLayer = window.assetClusterLayer().addTo(map);
+                // __v_skip: Alpine tidak membungkus peta ini dengan proxy reaktif. Leaflet yang berjalan lewat proxy
+                // ikut membungkus marker/cluster, lalu gagal melepas listener zoom (marker hilang/error saat zoom).
+                map.__v_skip = true;
                 this.map = map;
                 this.fitToKebumen();
                 setTimeout(() => map.invalidateSize(), 100);
