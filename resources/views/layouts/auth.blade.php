@@ -28,7 +28,7 @@
             <span><i class="auth-legend-dot auth-legend-dot--baik"></i>Baik</span>
             <span><i class="auth-legend-dot auth-legend-dot--perbaikan"></i>Perbaikan</span>
             <span><i class="auth-legend-dot auth-legend-dot--rusak"></i>Rusak</span>
-            <span><i class="legend-complaint-badge">2</i>Aduan baru</span>
+            <span><i class="legend-complaint-badge" aria-hidden="true"></i>Aduan baru</span>
         </div>
         <section class="auth-card-wrap">
             @yield('aside')

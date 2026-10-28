@@ -50,7 +50,7 @@
                     <span><i class="auth-legend-dot auth-legend-dot--baik" aria-hidden="true"></i>Baik</span>
                     <span><i class="auth-legend-dot auth-legend-dot--perbaikan" aria-hidden="true"></i>Perbaikan</span>
                     <span><i class="auth-legend-dot auth-legend-dot--rusak" aria-hidden="true"></i>Rusak</span>
-                    <span><i class="legend-complaint-badge" aria-hidden="true">2</i>Aduan baru, belum dikonfirmasi</span>
+                    <span><i class="legend-complaint-badge" aria-hidden="true"></i>Aduan baru, belum dikonfirmasi</span>
                 </div>
             </section>
 
