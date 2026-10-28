@@ -40,6 +40,8 @@
         </article>
     </section>
 
+    @include('dashboard._queue')
+
     <div class="admin-grid">
         {{-- Kondisi aset: bar bertumpuk per jenis, warna status + label teks + angka. --}}
         <section class="admin-card admin-grid__condition" aria-labelledby="kondisi-aset-judul">
@@ -168,23 +170,25 @@
             <p x-cloak x-show="!loading && !data.activity.length" class="admin-empty">Belum ada perubahan status aset.</p>
         </section>
 
-        <section x-data="dashboardComplaints()" x-init="init()" class="admin-card admin-grid__complaints" aria-labelledby="aduan-terbaru-judul">
+        <section class="admin-card admin-grid__complaints" aria-labelledby="kinerja-judul">
             <header class="admin-card__head">
-                <h3 id="aduan-terbaru-judul" class="admin-card__title">Aduan terbaru</h3>
-                <a href="{{ route('complaints.index') }}" class="admin-card__link">Lihat semua</a>
+                <h3 id="kinerja-judul" class="admin-card__title">Kinerja penanganan</h3>
+                <p class="admin-card__hint">Dihitung dari riwayat tahapan aduan.</p>
             </header>
-            <ul class="admin-activity" x-show="items.length">
-                <template x-for="item in items" :key="item.id">
-                    <li class="admin-activity__item">
-                        <div class="admin-activity__main">
-                            <p><a :href="`{{ url('/complaints') }}/${item.id}`" class="admin-activity__link" x-text="code(item)"></a></p>
-                            <p class="admin-activity__meta" x-text="`${item.alamat_kejadian || item.aset?.alamat || '-'}, ${item.tanggal_aduan || '-'}`"></p>
-                        </div>
-                        <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="statusClass(item.status_aduan)" x-text="item.status_aduan"></span>
-                    </li>
-                </template>
-            </ul>
-            <p x-cloak x-show="!loading && !items.length" class="admin-empty">Belum ada aduan.</p>
+            <dl class="dash-performance">
+                <div>
+                    <dt>Rata-rata sampai selesai</dt>
+                    <dd x-text="loadingWork ? '-' : (work.kinerja.rata_hari_selesai !== null ? durationLabel(work.kinerja.rata_hari_selesai) : 'Belum ada')"></dd>
+                </div>
+                <div>
+                    <dt>Selesai bulan ini</dt>
+                    <dd x-text="loadingWork ? '-' : `${number(work.kinerja.selesai_bulan_ini)} aduan`"></dd>
+                </div>
+                <div>
+                    <dt>Aduan terbuka tertua</dt>
+                    <dd x-text="loadingWork ? '-' : (work.kinerja.tertua_terbuka_hari !== null ? ageLabel(work.kinerja.tertua_terbuka_hari) : 'Tidak ada')"></dd>
+                </div>
+            </dl>
         </section>
     </div>
 </div>
@@ -193,6 +197,7 @@
 function adminOverview() {
     const emptyStatus = () => ({ baik: 0, perbaikan: 0, rusak: 0, total: 0 });
     return {
+        ...workOverviewState(),
         loading: true,
         error: '',
         tip: '',
@@ -225,6 +230,7 @@ function adminOverview() {
         },
 
         async init() {
+            this.loadWork();
             this.loading = true;
             this.error = '';
             try {

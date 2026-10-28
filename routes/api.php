@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SumberDanaController;
 use App\Http\Controllers\Api\SummaryController;
 use App\Http\Controllers\Api\UserManagementController;
+use App\Http\Controllers\Api\WorkOverviewController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -83,6 +84,7 @@ Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
 Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
     Route::get('/reports/installation-repair', ReportController::class);
     Route::get('/summary', SummaryController::class);
+    Route::get('/overview', WorkOverviewController::class);
     Route::get('/aduan/summary', [AduanController::class, 'summary']);
 
     Route::apiResource('sumber-dana', SumberDanaController::class)
