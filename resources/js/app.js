@@ -38,6 +38,11 @@ axios.interceptors.response.use(
     (error) => {
         if (error.response?.status === 401) {
             console.warn('[auth] unauthorized response', { url: error.config?.url, origin: window.location.origin });
+            // Token kedaluwarsa dan sesi web juga habis: bersihkan lalu minta login ulang.
+            if (error.config?.headers?.Authorization && window.location.pathname !== '/login') {
+                clearAuth();
+                window.location.href = '/login';
+            }
         }
         return Promise.reject(error);
     },

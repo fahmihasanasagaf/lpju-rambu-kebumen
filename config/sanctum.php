@@ -50,7 +50,9 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Token bearer disimpan di localStorage; batasi umurnya (default 12 jam)
+    // agar token yang bocor tidak bisa dipakai selamanya.
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 720),
 
     /*
     |--------------------------------------------------------------------------

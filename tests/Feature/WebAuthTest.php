@@ -85,6 +85,17 @@ class WebAuthTest extends TestCase
         $this->get('/dashboard')->assertRedirect('/login');
     }
 
+    public function test_login_reports_an_unreachable_captcha_service_without_a_server_error(): void
+    {
+        Http::fake(['google.com/recaptcha/api/siteverify' => Http::failedConnection()]);
+        $user = User::factory()->create(['password' => 'password123', 'role' => 'operator']);
+
+        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'password123', 'captcha_token' => 'test-token'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['captcha_token']);
+        $this->assertGuest('web');
+    }
+
     public function test_login_without_captcha_token_is_rejected_before_any_session(): void
     {
         Http::fake();

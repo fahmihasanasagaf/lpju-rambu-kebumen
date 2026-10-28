@@ -94,6 +94,19 @@ class SecurityAuthorizationTest extends TestCase
         $this->assertModelMissing($idle);
     }
 
+    public function test_api_tokens_expire_after_twelve_hours(): void
+    {
+        $token = User::factory()->create(['role' => 'operator'])->createToken('auth_token')->plainTextToken;
+
+        $this->withToken($token)->getJson('/api/user')->assertOk();
+
+        $this->travel(12)->hours();
+        $this->travel(1)->minute();
+        app('auth')->forgetGuards();
+
+        $this->withToken($token)->getJson('/api/user')->assertUnauthorized();
+    }
+
     public function test_admin_password_reset_revokes_the_users_tokens_and_sessions(): void
     {
         config(['session.driver' => 'database']);

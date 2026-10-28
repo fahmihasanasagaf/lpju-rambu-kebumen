@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AduanController extends Controller
 {
@@ -55,7 +56,7 @@ class AduanController extends Controller
         $data = $request->validate([
             'jenis_aset' => ['required', Rule::in(['lpju', 'rambu'])],
             'aset_id' => ['required', 'integer'],
-            'kategori_aduan' => ['required', 'string', 'max:100'],
+            'kategori_aduan' => ['required', Rule::in(Aduan::KATEGORI)],
             'nama_pelapor' => ['required', 'string', 'max:255'],
             'kontak_pelapor' => ['nullable', 'string', 'max:255'],
             'alamat_kejadian' => ['required', 'string', 'max:255'],
@@ -129,6 +130,12 @@ class AduanController extends Controller
             'keterangan' => ['nullable', 'string', 'max:2000'],
         ]);
         $statusLama = $aduan->status_aduan;
+        if ($data['status_aduan'] !== $statusLama && ! in_array($data['status_aduan'], Aduan::TAHAPAN_BERIKUTNYA[$statusLama] ?? [], true)) {
+            throw ValidationException::withMessages([
+                'status_aduan' => ["Aduan berstatus {$statusLama} tidak dapat diubah menjadi {$data['status_aduan']}."],
+            ]);
+        }
+
         DB::transaction(function () use ($aduan, $data, $request, $statusLama) {
             $aduan->update(['status_aduan' => $data['status_aduan'], 'ditindak_oleh' => $request->user()->id]);
             if ($statusLama !== $aduan->status_aduan) {

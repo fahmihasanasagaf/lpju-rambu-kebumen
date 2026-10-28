@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -73,11 +74,19 @@ class AuthController extends Controller
             'captcha_token' => 'required|string',
         ]);
 
-        $response = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
-            'secret' => config('services.recaptcha.secret_key'),
-            'response' => $request->input('captcha_token'),
-            'remoteip' => $request->ip(),
-        ]);
+        try {
+            $response = Http::asForm()->timeout(5)->post('https://www.google.com/recaptcha/api/siteverify', [
+                'secret' => config('services.recaptcha.secret_key'),
+                'response' => $request->input('captcha_token'),
+                'remoteip' => $request->ip(),
+            ]);
+        } catch (ConnectionException $exception) {
+            Log::warning('reCAPTCHA verification unreachable', ['error' => $exception->getMessage()]);
+
+            throw ValidationException::withMessages([
+                'captcha_token' => ['Layanan verifikasi captcha sedang tidak dapat dihubungi, silakan coba lagi.'],
+            ]);
+        }
 
         $result = $response->json();
 

@@ -23,6 +23,22 @@ class Aduan extends Model
         'selesai' => 'baik',
     ];
 
+    /**
+     * Tahapan hanya boleh maju (boleh melompati tahap); selesai dan ditolak adalah tahap akhir.
+     *
+     * @var array<string, list<string>>
+     */
+    public const TAHAPAN_BERIKUTNYA = [
+        'baru' => ['dikonfirmasi', 'diproses', 'selesai', 'ditolak'],
+        'dikonfirmasi' => ['diproses', 'selesai', 'ditolak'],
+        'diproses' => ['selesai'],
+        'selesai' => [],
+        'ditolak' => [],
+    ];
+
+    /** Kategori yang bisa dipilih pelapor pada form aduan publik. */
+    public const KATEGORI = ['lampu_mati', 'kerusakan_fisik', 'rambu_tidak_jelas', 'lainnya'];
+
     protected $table = 'aduan';
 
     protected $fillable = [

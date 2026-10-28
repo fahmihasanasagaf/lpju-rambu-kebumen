@@ -96,6 +96,11 @@ class ComplaintTest extends TestCase
             'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => 91,
             'longitude' => 109, 'deskripsi' => 'Keluhan', 'foto' => UploadedFile::fake()->create('script.php', 10, 'application/x-php'),
         ])->assertUnprocessable()->assertJsonValidationErrors(['latitude', 'foto']);
+
+        $this->postJson('/api/aduan', [
+            'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'apa saja',
+            'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Keluhan',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['kategori_aduan']);
     }
 
     public function test_oversized_photo_reports_a_clear_size_reason(): void
@@ -183,7 +188,7 @@ class ComplaintTest extends TestCase
         $this->assertDatabaseHas('aduan_histories', ['aduan_id' => $id, 'status_lama' => 'baru', 'status_baru' => 'diproses', 'diubah_oleh' => $operator->id]);
         $this->actingAs($operator, 'sanctum')->getJson('/api/aduan/'.$id)->assertJsonCount(2, 'histories');
         $this->actingAs($operator, 'sanctum')->getJson('/api/histori')->assertJsonFragment(['name' => $operator->name, 'role' => 'operator']);
-        $this->actingAs($operator, 'sanctum')->getJson('/api/histori?source=aduan')->assertOk()->assertJsonCount(2);
+        $this->actingAs($operator, 'sanctum')->getJson('/api/histori?source=aduan')->assertOk()->assertJsonCount(2, 'data');
     }
 
     public function test_complaint_stages_move_the_asset_status_and_log_asset_history(): void
@@ -258,6 +263,27 @@ class ComplaintTest extends TestCase
 
         $setStage($second, 'diproses');
         $setStage($second, 'selesai');
+        $this->assertSame('baik', $asset->fresh()->status);
+    }
+
+    public function test_complaint_stages_only_move_forward_and_closed_complaints_stay_closed(): void
+    {
+        $asset = $this->asset();
+        $operator = User::factory()->create(['role' => 'operator']);
+        $complaint = fn (): int => $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam'])->json('id');
+        $setStage = fn (int $id, string $stage) => $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => $stage]);
+        [$finished, $rejected] = [$complaint(), $complaint()];
+
+        $setStage($finished, 'diproses')->assertOk();
+        $setStage($finished, 'dikonfirmasi')->assertUnprocessable()->assertJsonValidationErrors(['status_aduan']);
+        $setStage($finished, 'selesai')->assertOk();
+        $setStage($finished, 'baru')->assertUnprocessable()
+            ->assertJsonPath('errors.status_aduan.0', 'Aduan berstatus selesai tidak dapat diubah menjadi baru.');
+
+        $setStage($rejected, 'ditolak')->assertOk();
+        $setStage($rejected, 'selesai')->assertUnprocessable();
+
+        $this->assertSame(['selesai', 'ditolak'], [Aduan::find($finished)->status_aduan, Aduan::find($rejected)->status_aduan]);
         $this->assertSame('baik', $asset->fresh()->status);
     }
 
