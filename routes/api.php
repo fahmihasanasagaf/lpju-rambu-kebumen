@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AdminOverviewController;
 use App\Http\Controllers\Api\AduanController;
 use App\Http\Controllers\Api\AssetMapController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ComplaintStatusController;
 use App\Http\Controllers\Api\DesaController;
 use App\Http\Controllers\Api\HistoriController;
 use App\Http\Controllers\Api\KecamatanController;
@@ -65,6 +66,7 @@ Route::apiResource('rambu', RambuController::class)
 Route::get('/assets/map', AssetMapController::class);
 Route::get('/public/assets', [PublicAssetController::class, 'index']);
 Route::get('/public/assets/{type}/{id}', [PublicAssetController::class, 'show']);
+Route::get('/public/aduan/{kode}', ComplaintStatusController::class)->middleware('throttle:cek-aduan');
 
 Route::apiResource('aduan', AduanController::class)
     ->only(['store'])

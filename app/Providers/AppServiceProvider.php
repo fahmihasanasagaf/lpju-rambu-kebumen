@@ -29,5 +29,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('aduan', fn (Request $request) => [
             Limit::perMinute(10)->by($request->ip()),
         ]);
+
+        RateLimiter::for('cek-aduan', fn (Request $request) => [
+            Limit::perMinute(30)->by($request->ip()),
+        ]);
     }
 }

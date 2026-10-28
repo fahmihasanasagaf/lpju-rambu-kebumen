@@ -7,6 +7,7 @@ Route::view('/', 'welcome')->name('home');
 
 Route::view('/login', 'auth.login')->name('login');
 Route::view('/aduan', 'complaints.create')->name('complaints.create');
+Route::view('/aduan/cek', 'complaints.track')->name('complaints.track');
 
 Route::get('/assets/lpju/{id}/qr', [QrCodeController::class, 'lpju'])->name('assets.lpju.qr');
 Route::get('/assets/rambu/{id}/qr', [QrCodeController::class, 'rambu'])->name('assets.rambu.qr');

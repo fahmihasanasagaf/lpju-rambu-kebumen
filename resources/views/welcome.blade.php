@@ -22,6 +22,7 @@
                     <span><strong>LPJU &amp; Rambu</strong><small>Kabupaten Kebumen</small></span>
                 </a>
                 <nav class="landing-nav__links" aria-label="Tautan utama">
+                    <a href="{{ route('complaints.track') }}">Cek aduan</a>
                     <a href="{{ route('complaints.create') }}" class="landing-nav__aduan">Kirim aduan</a>
                 </nav>
             </div>
@@ -188,6 +189,7 @@
                 <a href="#peta">Peta aset</a>
                 <a href="#cara-melapor">Cara melapor</a>
                 <a href="{{ route('complaints.create') }}">Kirim aduan</a>
+                <a href="{{ route('complaints.track') }}">Cek status aduan</a>
             </nav>
         </footer>
     </div>

@@ -449,6 +449,43 @@ html:has(.landing-page) { scroll-behavior: smooth; }
     .complaint-button, .complaint-chip span, .complaint-segment__option span, .complaint-topbar__link { transition: none; }
 }
 
+/* Public complaint tracking: one search field, then a single result card with a vertical stage list. */
+.track-main { max-width: 44rem; }
+.track-search { padding: 1.25rem; border: 1px solid #e2e8f0; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.05); }
+.track-search__row { display: flex; gap: 0.75rem; margin-top: 0.4rem; }
+.track-search__input { flex: 1; min-height: 3rem; font-size: 1rem; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.track-result { margin-top: 1.25rem; padding: clamp(1.25rem, 4vw, 1.75rem); border: 1px solid #e2e8f0; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.05); }
+.track-result__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.track-result__eyebrow { font-size: 0.75rem; font-weight: 600; color: #64748b; }
+.track-result__code { margin-top: 0.15rem; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.track-result__summary { margin-top: 0.85rem; font-size: 0.95rem; line-height: 1.6; color: #334155; }
+.track-badge { display: inline-flex; align-items: center; min-height: 1.85rem; padding: 0 0.75rem; border-radius: 999px; background: #e2e8f0; color: #334155; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.track-badge--dikonfirmasi, .track-badge--diproses { background: #fef3c7; color: #92400e; }
+.track-badge--selesai { background: #ccfbf1; color: #115e59; }
+.track-badge--ditolak { background: #fee2e2; color: #991b1b; }
+.track-facts { display: grid; gap: 0.85rem 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.25rem; padding: 1rem 0; border-block: 1px solid #e2e8f0; }
+.track-facts dt { font-size: 0.75rem; font-weight: 600; color: #64748b; }
+.track-facts dd { margin-top: 0.15rem; font-size: 0.9rem; font-weight: 600; color: #0f172a; }
+.track-facts__wide { grid-column: 1 / -1; }
+.track-facts__muted { display: block; margin-top: 0.1rem; font-weight: 400; color: #475569; }
+.track-steps { display: grid; margin-top: 1.25rem; }
+.track-step { position: relative; display: flex; gap: 0.85rem; padding-bottom: 1.1rem; }
+.track-step:last-child { padding-bottom: 0; }
+.track-step:not(:last-child)::before { content: ""; position: absolute; top: 1.25rem; bottom: 0.15rem; left: 0.55rem; width: 2px; background: #e2e8f0; }
+.track-step--done:not(:last-child)::before, .track-step--skipped:not(:last-child)::before { background: #14b8a6; }
+.track-step__dot { position: relative; flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.1rem; border: 2px solid #cbd5e1; border-radius: 999px; background: #fff; }
+.track-step--done .track-step__dot { border-color: #0d9488; background: #0d9488; }
+.track-step--skipped .track-step__dot { border-color: #14b8a6; border-style: dashed; }
+.track-step--current .track-step__dot { border-color: #0f172a; background: #0f172a; box-shadow: 0 0 0 4px rgb(20 184 166 / 0.25); }
+.track-step--current.track-step--ditolak .track-step__dot { border-color: #dc2626; background: #dc2626; box-shadow: 0 0 0 4px rgb(220 38 38 / 0.18); }
+.track-step__title { font-size: 0.9rem; font-weight: 650; color: #0f172a; }
+.track-step--pending .track-step__title { color: #64748b; font-weight: 500; }
+.track-step__time { margin-top: 0.1rem; font-size: 0.8rem; color: #64748b; font-variant-numeric: tabular-nums; }
+@media (max-width: 539px) {
+    .track-search__row { flex-direction: column; }
+    .track-facts { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Admin dashboard: control-center hero, KPI tiles, and quiet charts (status colors carry labels, never color alone). */
 .admin-dashboard { display: grid; gap: 1.25rem; }
 .admin-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 2rem; padding: clamp(1.4rem, 3vw, 2rem); border-radius: 1.25rem; background: radial-gradient(120% 160% at 100% 0%, rgb(20 184 166 / 0.22), transparent 55%), #0f172a; color: #e2e8f0; }

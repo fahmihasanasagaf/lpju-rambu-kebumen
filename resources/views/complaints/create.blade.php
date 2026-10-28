@@ -30,10 +30,11 @@
 
         <section x-cloak x-show="success" role="status" class="complaint-success" aria-labelledby="aduan-terkirim">
             <h2 id="aduan-terkirim" class="complaint-success__title">Aduan berhasil diterima</h2>
-            <p class="complaint-success__body">Simpan nomor aduan berikut sebagai bukti laporan Anda.</p>
+            <p class="complaint-success__body">Simpan nomor aduan berikut untuk memantau perkembangan penanganannya.</p>
             <p class="complaint-success__code" x-text="successCode"></p>
             <div class="complaint-success__actions">
-                <button type="button" @click="resetForm()" class="complaint-button">Kirim aduan lain</button>
+                <a :href="`{{ route('complaints.track') }}?kode=${successCode}`" class="complaint-button">Pantau status aduan</a>
+                <button type="button" @click="resetForm()" class="complaint-button complaint-button--ghost">Kirim aduan lain</button>
                 <a href="{{ route('home') }}" class="complaint-button complaint-button--ghost">Kembali ke beranda</a>
             </div>
         </section>
