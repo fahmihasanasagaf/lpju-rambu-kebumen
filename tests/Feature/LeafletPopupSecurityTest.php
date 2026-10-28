@@ -49,7 +49,6 @@ class LeafletPopupSecurityTest extends TestCase
             .'const marker = {bindPopup(value){html=value;return this},on(){return this},addTo(){return this}};'
             .'globalThis.window={Leaflet:{marker(){return marker}},assetMarkerIcon(){return null}};'
             .'const state = complaintCreate();'
-            .'state.assetLpjuLayer = {}; state.assetRambuLayer = {};'
             .'state.code = () => "<img src=x onerror=alert(1)>";'
             .'state.renderAssetMarkers([{jenis:"lpju",id:1,latitude:1,longitude:1,qr_code:"<svg onload=alert(1)>",alamat:"<script>alert(1)</script>",status:"<b>rusak</b>"}]);'
             .'process.stdout.write(html);';
@@ -72,7 +71,6 @@ class LeafletPopupSecurityTest extends TestCase
             .'const state = complaintCreate();'
             .'state.$nextTick = () => Promise.resolve();'
             .'state.map = {setView(){},panTo(){}};'
-            .'state.assetLpjuLayer = {}; state.assetRambuLayer = {};'
             .'state.assets = [{type:"lpju",id:4,alamat:"Jalan Lpju",latitude:-7.6,longitude:109.6}];'
             .'state.form.kategori_aduan = "lampu_mati";'
             .'state.renderAssetMarkers([{jenis:"rambu",id:9,qr_code:"RAMBU-0009",alamat:"Jalan Rambu",latitude:-7.7,longitude:109.7,status:"rusak"}]);'

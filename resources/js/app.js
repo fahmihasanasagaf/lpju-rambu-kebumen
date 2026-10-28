@@ -1,6 +1,8 @@
 import axios from 'axios';
-import L from 'leaflet';
+import L from './leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'leaflet.markercluster';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
 import Alpine from 'alpinejs';
 
 window.axios = axios;

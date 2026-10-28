@@ -7,6 +7,38 @@
         return 'guide';
     };
 
+    // Marker berdekatan digabung menjadi satu lingkaran berangka agar ribuan aset tetap ringan.
+    // Warna cluster = kondisi terburuk di dalamnya; titik merah = ada aduan baru di dalamnya.
+    // Marker anak wajib membawa data asetnya lewat opsi `asset`.
+    window.assetClusterLayer = function () {
+        const severity = { baik: 0, perbaikan: 1, rusak: 2 };
+        return window.Leaflet.markerClusterGroup({
+            chunkedLoading: true,
+            showCoverageOnHover: false,
+            spiderfyOnMaxZoom: true,
+            disableClusteringAtZoom: 17,
+            maxClusterRadius: 48,
+            iconCreateFunction(cluster) {
+                let worst = 'baik';
+                let hasNewComplaint = false;
+                for (const marker of cluster.getAllChildMarkers()) {
+                    const asset = marker.options.asset || {};
+                    if ((severity[asset.status] ?? 0) > severity[worst]) worst = asset.status;
+                    if (Number(asset.aduan_baru) > 0) hasNewComplaint = true;
+                    if (worst === 'rusak' && hasNewComplaint) break;
+                }
+                const count = cluster.getChildCount();
+                const size = count < 10 ? 36 : count < 100 ? 42 : count < 1000 ? 48 : 56;
+                const label = count.toLocaleString('id-ID');
+                return window.Leaflet.divIcon({
+                    className: 'asset-cluster-icon',
+                    iconSize: [size, size],
+                    html: `<div class="asset-cluster asset-cluster--${worst}" title="${label} aset di area ini, klik untuk memperbesar"><span>${label}</span>${hasNewComplaint ? '<i class="asset-cluster__badge" aria-hidden="true"></i>' : ''}</div>`,
+                });
+            },
+        });
+    };
+
     window.assetMarkerIcon = function (asset) {
         const statusColors = {
             baik: { body: '#0f766e', accent: '#14b8a6', light: '#ccfbf1', glow: '#99f6e4' },

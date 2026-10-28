@@ -132,22 +132,22 @@ class LandingPageTest extends TestCase
         $this->assertStringContainsString('bindPopup(this.popupHtml(item))', $content);
     }
 
-    public function test_home_fetches_rows_for_markers_and_first_page_for_counts(): void
+    public function test_home_loads_every_mapped_asset_and_registered_totals_in_one_request(): void
     {
         $result = $this->runSummaryScript(
             totals: ['lpju' => 900, 'rambu' => 120],
             rows: ['lpju' => [['id' => 1, 'qr_code' => 'LPJU-0001', 'alamat' => 'A', 'status' => 'baik', 'latitude' => '-7.6', 'longitude' => '109.6']], 'rambu' => []],
         );
 
-        // Numbers come from per_page=1; marker rows from a separate capped request.
-        $this->assertContains(1, $result['perPages'], 'Counts must only request the first page.');
-        $this->assertContains(500, $result['perPages'], 'Marker rows use the endpoint cap.');
-        $this->assertSame(4, $result['calls'], 'Two requests per asset type (totals + rows).');
+        // Markers come from the clustered map endpoint, so there is no 500-per-type cap any more.
+        $this->assertSame(['/api/assets/map'], $result['requested']);
+        $this->assertSame(1, $result['calls']);
         $this->assertSame(900, $result['metaLpju']);
         $this->assertSame(1020, $result['total']);
         $this->assertSame(1, $result['markerRows'], 'Rows loaded for markers.');
-        $this->assertTrue($result['truncated'], '900 totals vs 1 loaded row => truncated note.');
+        $this->assertTrue($result['truncated'], 'Registered assets without coordinates => note below the map.');
         $this->assertSame(1, $result['markersRendered'], 'Shared marker component produced a marker.');
+        $this->assertSame(1, $result['clusteredMarkers'], 'Markers are added to the cluster layer in one batch.');
     }
 
     public function test_home_popup_escapes_untrusted_asset_content(): void
@@ -202,16 +202,13 @@ class LandingPageTest extends TestCase
         $this->assertSame(45, $still['finalRambu']);
     }
 
-    public function test_home_reads_totals_from_the_first_page_only(): void
+    public function test_home_reads_registered_totals_from_the_map_endpoint(): void
     {
         $result = $this->runSummaryScript(totals: ['lpju' => 900, 'rambu' => 120]);
 
         $this->assertSame(900, $result['metaLpju']);
         $this->assertSame(120, $result['metaRambu']);
         $this->assertSame(1020, $result['total']);
-        $this->assertSame(4, $result['calls'], 'Two requests per asset type (totals + rows).');
-        $this->assertContains(1, $result['perPages'], 'Counting must only request the first page.');
-        $this->assertContains(500, $result['perPages'], 'Marker rows use the endpoint cap.');
     }
 
     public function test_home_counts_asset_conditions_from_loaded_rows(): void
@@ -280,15 +277,25 @@ class LandingPageTest extends TestCase
         $this->assertStringContainsString('Ringkasan aset gagal dimuat.', $content);
     }
 
-    public function test_home_only_calls_the_public_asset_endpoint(): void
+    public function test_marker_clusters_are_attached_to_the_raw_leaflet_map_not_the_alpine_proxy(): void
+    {
+        $views = ['welcome.blade.php', 'complaints/create.blade.php', 'partials/asset-map-panel.blade.php', 'auth/partials/asset-map.blade.php'];
+
+        foreach ($views as $view) {
+            $content = file_get_contents(resource_path("views/{$view}"));
+            $this->assertStringContainsString('window.assetClusterLayer().addTo(map)', $content, "{$view} must attach the cluster to the raw map.");
+            $this->assertStringNotContainsString('assetClusterLayer().addTo(this.map)', $content, "Through the Alpine proxy Leaflet leaks marker zoom listeners and zoom animation stalls ({$view}).");
+        }
+    }
+
+    public function test_home_only_calls_the_public_map_endpoint(): void
     {
         $content = $this->get('/')->assertOk()->getContent();
 
-        foreach (['/api/lpju', '/api/rambu', '/api/summary', '/api/user', '/api/admin', '/api/aduan', '/api/assets/map'] as $endpoint) {
+        foreach (['/api/lpju', '/api/rambu', '/api/summary', '/api/user', '/api/admin', '/api/aduan'] as $endpoint) {
             $this->assertStringNotContainsString($endpoint, $content, "Landing page must not call {$endpoint}.");
         }
-        $this->assertStringContainsString('/api/public/assets', $content);
-        $this->assertStringContainsString('per_page: 1', $content, 'Counting must only request the first page.');
+        $this->assertStringContainsString('/api/assets/map', $content);
     }
 
     public function test_home_draws_no_boundary_mask_over_the_map(): void
@@ -334,7 +341,7 @@ JS;
         $script = 'const FAILS = '.($fails ? 'true' : 'false').';'."\n"
             .'const TOTALS = '.json_encode($totals).';'."\n"
             .'const REDUCED = '.($reducedMotion ? 'true' : 'false').';'."\n"
-            .'let frames = 0; let perPages = []; let firstFrameLpju = null; let fakeNow = 0; let markerIcons = 0; let outsidePolygons = []; let boundaryLines = [];'."\n"
+            .'let frames = 0; let requested = []; let clusteredMarkers = 0; let firstFrameLpju = null; let fakeNow = 0; let markerIcons = 0; let outsidePolygons = []; let boundaryLines = [];'."\n"
             .'const REAL_NOW = Date.now; Date.now = () => fakeNow;'."\n"
             .'globalThis.document = { getElementById: () => ({}) };'."\n"
             .'const ROWS = '.json_encode($rows).';'.'
@@ -344,14 +351,13 @@ JS;
             .'setTimeout: (fn) => fn(),'
             .'requestAnimationFrame: (fn) => { frames += 1; fakeNow += 15; fn(); if (frames === 2) firstFrameLpju = stateRef.display.lpju; },'
             .'Leaflet: { map: () => ({ setView() {}, fitBounds() {}, invalidateSize() {} }), control: { zoom: () => ({ addTo() {} }) }, tileLayer: () => ({ addTo() { return this; } }), layerGroup: () => ({ clearLayers() {}, addTo() { return this; } }), latLngBounds: (points) => points, marker: () => ({ bindTooltip() { return this; }, bindPopup() { return this; }, addTo() { return this; } }), polygon: (rings, options) => { outsidePolygons.push({ rings, options }); return { addTo() { return this; } }; }, geoJSON: (geojson, options) => { boundaryLines.push({ geojson, options }); return { addTo() { return this; } }; } },'
-            .'axios: { get: (url, config) => {'
+            .'axios: { get: (url) => {'
             .'if (FAILS) return Promise.reject(new Error("network"));'
-            .'const params = config?.params || {};'
-            .'perPages.push(params.per_page);'
-            .'const type = params.type;'
-            .'const data = params.per_page <= 1 ? [] : (ROWS[type] || []);'
-            .'return Promise.resolve({ data: { data, total: TOTALS[type] ?? data.length } });'
+            .'requested.push(url);'
+            .'const data = ["lpju", "rambu"].flatMap((type) => (ROWS[type] || []).map((row) => ({ ...row, jenis: type })));'
+            .'return Promise.resolve({ data: { data, total_lpju: TOTALS.lpju ?? (ROWS.lpju || []).length, total_rambu: TOTALS.rambu ?? (ROWS.rambu || []).length } });'
             .'} } };'
+            .'globalThis.window.assetClusterLayer = () => ({ addTo() { return this; }, clearLayers() {}, addLayers(markers) { clusteredMarkers += markers.length; } });'
             .'globalThis.window.assetMarkerIcon = (item) => { markerIcons += 1; return { html: item.type }; };'.'
 '
             .$match[0].'
@@ -366,7 +372,7 @@ JS;
             .'metaLpju: state.meta.lpju, metaRambu: state.meta.rambu,'
             .'firstFrameLpju: firstFrameLpju, frameCount: frames,'
             .'finalLpju: state.display.lpju, finalRambu: state.display.rambu, finalRusak: state.display.rusak,'
-            .'calls: state.calls, perPages: perPages,'
+            .'calls: state.calls, requested: requested, clusteredMarkers: clusteredMarkers,'
             .'markerRows: state.markerRows, truncated: state.truncated,'
             .'markersRendered: markerIcons, outsidePolygons: outsidePolygons, boundaryLines: boundaryLines,'
             .'countDuration: state.countDuration, animated: frames > 1, statusCounts: state.statusCounts, statusLabel: state.statusLabel,'

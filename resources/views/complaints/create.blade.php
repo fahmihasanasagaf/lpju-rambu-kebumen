@@ -166,6 +166,9 @@ const complaintApiBase = window.appApiBase;
 const escapeHtml = (value) => String(value ?? '-').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character]));
 
 function complaintCreate() {
+    // Disimpan di luar state Alpine: proxy reaktif memperlambat ribuan operasi internal cluster.
+    let assetLayer = null;
+
     return {
         assets: [],
         selected: null,
@@ -213,13 +216,15 @@ function complaintCreate() {
             const params = new URLSearchParams(window.location.search);
             this.requestedType = params.get('asset_type');
             this.requestedId = params.get('asset_id');
-            this.map = window.Leaflet.map('complaint-map', { center: [-7.6786, 109.6565], zoom: 11, scrollWheelZoom: false });
+            // Layer dipasang ke objek peta asli, bukan `this.map` (proxy Alpine): lewat proxy,
+            // Leaflet gagal melepas listener zoom marker yang dibuang cluster, lalu animasi zoom macet.
+            const map = window.Leaflet.map('complaint-map', { center: [-7.6786, 109.6565], zoom: 11, scrollWheelZoom: false });
             window.Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap contributors',
-            }).addTo(this.map);
-            this.assetLpjuLayer = window.Leaflet.layerGroup().addTo(this.map);
-            this.assetRambuLayer = window.Leaflet.layerGroup().addTo(this.map);
+            }).addTo(map);
+            assetLayer = window.assetClusterLayer().addTo(map);
+            this.map = map;
             await this.loadAssets();
             setTimeout(() => this.map.invalidateSize(), 100);
         },
@@ -228,16 +233,10 @@ function complaintCreate() {
             this.loadingAssets = true;
             this.assetError = '';
             try {
-                const [lpjuResponse, rambuResponse, mapResponse] = await Promise.all([
-                    window.axios.get(`${complaintApiBase}/public/assets`, { params: { type: 'lpju', per_page: 500 } }),
-                    window.axios.get(`${complaintApiBase}/public/assets`, { params: { type: 'rambu', per_page: 500 } }),
-                    window.axios.get(`${complaintApiBase}/assets/map`),
-                ]);
-                this.assets = [
-                    ...this.normalize(lpjuResponse).map((asset) => ({ ...asset, type: 'lpju' })),
-                    ...this.normalize(rambuResponse).map((asset) => ({ ...asset, type: 'rambu' })),
-                ];
-                this.renderAssetMarkers(this.normalize(mapResponse));
+                // Satu endpoint memuat semua aset (marker + daftar pilihan); tidak lagi terpotong di 500 per jenis.
+                const mapAssets = this.normalize(await window.axios.get(`${complaintApiBase}/assets/map`));
+                this.assets = mapAssets.map((asset) => ({ ...asset, type: asset.jenis }));
+                this.renderAssetMarkers(mapAssets);
 
                 if (this.requestedType && ['lpju', 'rambu'].includes(this.requestedType)) {
                     this.form.jenis_aset = this.requestedType;
@@ -270,17 +269,19 @@ function complaintCreate() {
         },
 
         renderAssetMarkers(assets) {
+            const markers = [];
             for (const asset of assets) {
                 const type = asset.jenis || asset.type;
                 const lat = Number(asset.latitude);
                 const lng = Number(asset.longitude);
                 if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
                 const item = { ...asset, type, kode: asset.qr_code || this.code({ ...asset, type }) };
-                window.Leaflet.marker([lat, lng], { icon: window.assetMarkerIcon(item), title: item.kode })
+                const marker = window.Leaflet.marker([lat, lng], { icon: window.assetMarkerIcon(item), title: item.kode, asset: item })
                     .bindPopup(`<strong>${escapeHtml(item.kode)}</strong><br>${escapeHtml(type === 'lpju' ? 'LPJU' : 'Rambu')}<br>${escapeHtml(item.alamat || '-')}<br>Status: ${escapeHtml(item.status || '-')}${Number(item.aduan_terbuka) > 0 ? `<br>Aduan warga: ${Number(item.aduan_terbuka)} sedang ditangani` : ''}`)
-                    .on('click', () => this.pickAsset(item))
-                    .addTo(type === 'lpju' ? this.assetLpjuLayer : this.assetRambuLayer);
+                    .on('click', () => this.pickAsset(item));
+                markers.push(marker);
             }
+            assetLayer?.addLayers(markers);
         },
 
         code(asset) {

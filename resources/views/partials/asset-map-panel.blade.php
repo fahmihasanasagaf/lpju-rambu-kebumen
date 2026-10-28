@@ -54,13 +54,15 @@
 </div>
 <script>
     function assetMap() {
+        // Disimpan di luar state Alpine: proxy reaktif memperlambat ribuan operasi internal cluster.
+        let assetLayer = null;
+
         return {
             map: null, loading: true, error: '',
             kebumenCenter: [-7.6786, 109.6565],
             assets: [], kecamatanList: [],
             search: '',
             filters: { type: '', kecamatan: '', status: '', year: '', complaints: false },
-            layers: { lpju: null, rambu: null },
 
             get yearList() {
                 return [...new Set(this.assets.map(a => a.tahun_anggaran).filter(Boolean))].sort((a, b) => b - a);
@@ -109,8 +111,7 @@
                 tiles.on('tileerror', () => {
                     this.error = 'Tile peta gagal dimuat. Periksa koneksi internet atau akses OpenStreetMap.';
                 });
-                this.layers.lpju = window.Leaflet.layerGroup().addTo(map);
-                this.layers.rambu = window.Leaflet.layerGroup().addTo(map);
+                assetLayer = window.assetClusterLayer().addTo(map);
                 this.map = map;
                 this.fitToKebumen();
                 setTimeout(() => map.invalidateSize(), 100);
@@ -249,19 +250,20 @@
 
             renderMarkers() {
                 if (!this.map) return;
-                this.layers.lpju.clearLayers();
-                this.layers.rambu.clearLayers();
+                assetLayer.clearLayers();
+                const markers = [];
                 for (const asset of this.filtered) {
                     const lat = parseFloat(asset.latitude), lng = parseFloat(asset.longitude);
                     if (!this.validCoordinates(asset)) continue;
-                    const marker = window.Leaflet.marker([lat, lng], { icon: this.markerIcon(asset), title: asset.kode });
+                    const marker = window.Leaflet.marker([lat, lng], { icon: this.markerIcon(asset), title: asset.kode, asset });
                     marker.bindTooltip(this.escapeHtml(asset.kode), { direction: 'top', offset: [0, -50] });
                     marker.bindPopup(this.popupHtml(asset));
                     if (Number(asset.aduan_terbuka) > 0) {
                         marker.on('popupopen', () => this.loadComplaints(asset, marker));
                     }
-                    marker.addTo(asset.type === 'lpju' ? this.layers.lpju : this.layers.rambu);
+                    markers.push(marker);
                 }
+                assetLayer.addLayers(markers);
             },
 
             async loadComplaints(asset, marker) {

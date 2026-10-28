@@ -64,6 +64,15 @@
 .asset-marker--rusak::before,
 .asset-marker--rusak::after { position: absolute; z-index: -1; left: 50%; bottom: 0.15rem; width: 1.25rem; height: 1.25rem; border: 2px solid #ef4444; border-radius: 50%; content: ''; pointer-events: none; transform: translate(-50%, 50%) scale(0.7); animation: asset-marker-pulse 2s ease-out infinite; }
 .asset-marker--rusak::after { animation-delay: 1s; }
+/* Cluster: lingkaran berangka dengan warna kondisi terburuk di dalamnya; titik merah = ada aduan baru. */
+.asset-cluster-icon { background: transparent; border: 0; }
+.asset-cluster { position: relative; display: grid; width: 100%; height: 100%; place-items: center; border-radius: 999px; color: #fff; font-size: 0.8rem; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform 160ms ease; }
+.asset-cluster:hover { transform: scale(1.08); }
+.asset-cluster--baik { background: #0f766e; box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgb(20 184 166 / 0.35), 0 4px 10px rgb(15 23 42 / 0.3); }
+.asset-cluster--perbaikan { background: #b45309; box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgb(245 158 11 / 0.4), 0 4px 10px rgb(15 23 42 / 0.3); }
+.asset-cluster--rusak { background: #b91c1c; box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgb(239 68 68 / 0.38), 0 4px 10px rgb(15 23 42 / 0.3); }
+.asset-cluster__badge { position: absolute; top: -3px; right: -3px; width: 0.8rem; height: 0.8rem; border-radius: 999px; background: #dc2626; box-shadow: 0 0 0 2px #fff; }
+@media (prefers-reduced-motion: reduce) { .asset-cluster { transition: none; } .asset-cluster:hover { transform: none; } }
 @keyframes asset-marker-pulse {
     0% { opacity: 0.7; transform: translate(-50%, 50%) scale(0.7); }
     100% { opacity: 0; transform: translate(-50%, 50%) scale(3.2); }

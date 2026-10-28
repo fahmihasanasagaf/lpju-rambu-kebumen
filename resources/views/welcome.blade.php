@@ -111,7 +111,7 @@
                         </div>
 
                         <p x-cloak x-show="!loading && !error && truncated" class="landing-summary__note">
-                            Peta menampilkan <span x-text="markerRows">0</span> baris pertama per jenis; total <span x-text="total">0</span>.
+                            Peta menampilkan <span x-text="loadedRows">0</span> aset yang memiliki titik lokasi dari <span x-text="total">0</span> aset terdaftar.
                         </p>
                     </div>
                 </div>
@@ -208,8 +208,9 @@ document.addEventListener('click', (event) => {
 });
 
 function publicAssetDirectory() {
-    // Marker Leaflet disimpan di luar state Alpine agar tidak dibungkus proxy reaktif.
+    // Marker dan cluster Leaflet disimpan di luar state Alpine agar tidak dibungkus proxy reaktif.
     const landingMarkers = new Map();
+    let assetLayer = null;
 
     return {
         query: '',
@@ -221,9 +222,7 @@ function publicAssetDirectory() {
         calls: 0,
         markerRows: 0,
         map: null,
-        layers: { lpju: null, rambu: null },
         center: [-7.6786, 109.6565],
-        markerPage: 500,   // batas halaman endpoint publik (tanpa perubahan API)
         countDuration: 700, // satu reveal, di bawah 1 detik
 
         get total() { return this.meta.lpju + this.meta.rambu; },
@@ -250,9 +249,9 @@ function publicAssetDirectory() {
         focusResult(result) {
             const marker = landingMarkers.get(result.key);
             this.query = '';
-            if (!marker || !this.map) return;
-            this.map.setView(marker.getLatLng(), 17);
-            marker.openPopup();
+            if (!marker || !this.map || !assetLayer) return;
+            // Marker bisa masih tergabung di cluster: perbesar sampai terlihat, baru buka popup.
+            assetLayer.zoomToShowLayer(marker, () => marker.openPopup());
             if (window.matchMedia && window.matchMedia('(max-width: 1023px)').matches) {
                 document.getElementById('landing-asset-map')?.scrollIntoView({ behavior: this.reducedMotion ? 'auto' : 'smooth', block: 'center' });
             }
@@ -282,28 +281,21 @@ function publicAssetDirectory() {
             this.renderMarkers(true);
         },
 
-        // Dua jenis panggilan, dua tujuan berbeda:
-        // - per_page: 1 → hanya membaca `total` untuk angka ringkasan (ringan).
-        // - per_page: 500 → baris untuk marker peta (batas atas endpoint publik).
+        // Satu panggilan: endpoint peta publik memuat semua aset berkoordinat (cluster
+        // membuatnya tetap ringan) sekaligus total terdaftar per jenis untuk angka ringkasan.
         async load() {
             this.loading = true;
             this.error = '';
             try {
-                const types = ['lpju', 'rambu'];
-                this.calls += types.length * 2;
-
-                const [totalsRes, rowsRes] = await Promise.all([
-                    Promise.all(types.map((type) => window.axios.get('/api/public/assets', { params: { type, per_page: 1 } }))),
-                    Promise.all(types.map((type) => window.axios.get('/api/public/assets', { params: { type, per_page: this.markerPage } }))),
-                ]);
-
-                types.forEach((type, index) => {
-                    const totalBody = totalsRes[index]?.data ?? totalsRes[index];
-                    this.meta[type] = Number(totalBody?.total ?? 0);
-
-                    const rowsBody = rowsRes[index]?.data ?? rowsRes[index];
-                    this.rows[type] = Array.isArray(rowsBody?.data) ? rowsBody.data : [];
-                });
+                this.calls += 1;
+                const response = await window.axios.get('/api/assets/map');
+                const body = response?.data ?? response;
+                const rows = Array.isArray(body?.data) ? body.data : [];
+                this.meta = { lpju: Number(body?.total_lpju ?? 0), rambu: Number(body?.total_rambu ?? 0) };
+                this.rows = {
+                    lpju: rows.filter((row) => row.jenis === 'lpju'),
+                    rambu: rows.filter((row) => row.jenis === 'rambu'),
+                };
 
                 this.markerRows = Math.max(this.rows.lpju.length, this.rows.rambu.length);
                 this.revealCounts();
@@ -357,7 +349,7 @@ function publicAssetDirectory() {
         // Escaping sama dengan popup peta internal (standar keamanan yang sudah ada).
         popupHtml(asset) {
             const rows = [
-                ['Kecamatan', asset.desa?.kecamatan?.kecamatan || asset.desa?.kec_dtks || asset.desa?.desa || '-'],
+                ['Kecamatan', (typeof asset.desa?.kecamatan === 'string' ? asset.desa.kecamatan : asset.desa?.kecamatan?.kecamatan) || asset.desa?.kec_dtks || asset.desa?.desa || '-'],
                 ['Alamat', asset.alamat || '-'],
                 ['Status', asset.status || '-'],
             ];
@@ -379,7 +371,9 @@ function publicAssetDirectory() {
             if (!node) return;
 
             if (!this.map) {
-                this.map = window.Leaflet.map(node, {
+                // Layer dipasang ke objek peta asli, bukan `this.map` (proxy Alpine): lewat proxy,
+                // Leaflet gagal melepas listener zoom marker yang dibuang cluster, lalu animasi zoom macet.
+                const map = window.Leaflet.map(node, {
                     center: this.center,
                     zoom: 11,
                     minZoom: 9,
@@ -387,19 +381,19 @@ function publicAssetDirectory() {
                     scrollWheelZoom: false,
                     zoomControl: false,
                 });
-                window.Leaflet.control.zoom({ position: 'bottomright' }).addTo(this.map);
+                window.Leaflet.control.zoom({ position: 'bottomright' }).addTo(map);
                 window.Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     maxZoom: 19,
                     attribution: '&copy; OpenStreetMap contributors',
-                }).addTo(this.map);
-                this.layers.lpju = window.Leaflet.layerGroup().addTo(this.map);
-                this.layers.rambu = window.Leaflet.layerGroup().addTo(this.map);
+                }).addTo(map);
+                assetLayer = window.assetClusterLayer().addTo(map);
+                this.map = map;
                 window.setTimeout(() => this.map && this.map.invalidateSize(), 120);
             }
 
-            this.layers.lpju.clearLayers();
-            this.layers.rambu.clearLayers();
+            assetLayer.clearLayers();
             landingMarkers.clear();
+            const markers = [];
 
             const points = [];
             for (const type of ['lpju', 'rambu']) {
@@ -413,13 +407,15 @@ function publicAssetDirectory() {
                         icon: window.assetMarkerIcon(item), // komponen marker bersama
                         title: item.kode,
                         alt: `${type === 'lpju' ? 'LPJU' : 'Rambu'} ${item.kode}`,
+                        asset: item,
                     })
                         .bindTooltip(this.escapeHtml(item.kode), { direction: 'top', offset: [0, -56] })
-                        .bindPopup(this.popupHtml(item))
-                        .addTo(type === 'lpju' ? this.layers.lpju : this.layers.rambu);
+                        .bindPopup(this.popupHtml(item));
+                    markers.push(marker);
                     landingMarkers.set(`${type}-${asset.id}`, marker);
                 }
             }
+            assetLayer.addLayers(markers);
 
             if (fit) {
                 if (points.length) {

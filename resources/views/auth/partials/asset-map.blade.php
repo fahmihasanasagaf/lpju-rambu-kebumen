@@ -25,9 +25,9 @@
             }).addTo(map);
 
             const validAssets = [];
-            const lpjuLayer = window.Leaflet.layerGroup().addTo(map);
-            const rambuLayer = window.Leaflet.layerGroup().addTo(map);
-            const showAssets = (items, type, layer) => (items || []).forEach((item, index) => {
+            const assetLayer = window.assetClusterLayer().addTo(map);
+            const markers = [];
+            const showAssets = (items, type) => (items || []).forEach((item, index) => {
                 const asset = {
                     ...item,
                     type,
@@ -43,10 +43,11 @@
                     icon: window.assetMarkerIcon(asset),
                     title: asset.kode,
                     alt: `${asset.type} ${asset.kode}`,
+                    asset,
                 });
                 marker.bindTooltip(escapeHtml(asset.kode), { direction: 'top', offset: [0, -58] });
                 marker.bindPopup(`<strong>${escapeHtml(asset.kode)}</strong><br>${escapeHtml(asset.alamat)}<br>Status: ${escapeHtml(asset.status)}`);
-                marker.addTo(layer);
+                markers.push(marker);
             });
             const focusAssets = () => {
                 if (!validAssets.length) return;
@@ -60,8 +61,9 @@
                     let body = response?.data ?? response;
                     while (body && body.data && !Array.isArray(body.data)) body = body.data;
                     const assets = Array.isArray(body?.data) ? body.data : [];
-                    showAssets(assets.filter((asset) => asset.jenis === 'lpju'), 'lpju', lpjuLayer);
-                    showAssets(assets.filter((asset) => asset.jenis === 'rambu'), 'rambu', rambuLayer);
+                    showAssets(assets.filter((asset) => asset.jenis === 'lpju'), 'lpju');
+                    showAssets(assets.filter((asset) => asset.jenis === 'rambu'), 'rambu');
+                    assetLayer.addLayers(markers);
                     focusAssets();
                     // Panel sambutan login memakai data yang sama, tanpa request tambahan.
                     window.authAssets = assets;
