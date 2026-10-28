@@ -188,21 +188,22 @@ class WorkOverviewController extends Controller
      */
     private function performance(): array
     {
-        $finished = AduanHistory::query()
-            ->with('aduan:id,created_at')
-            ->where('status_baru', 'selesai')
-            ->oldest()
-            ->get()
-            ->unique('aduan_id');
+        // Satu baris per aduan (waktu pertama kali selesai) tanpa membangun model:
+        // jumlahnya terus bertambah, jadi hydrate ribuan model tiap buka dashboard terlalu mahal.
+        $finished = DB::table('aduan_histories')
+            ->join('aduan', 'aduan.id', '=', 'aduan_histories.aduan_id')
+            ->where('aduan_histories.status_baru', 'selesai')
+            ->groupBy('aduan_histories.aduan_id', 'aduan.created_at')
+            ->selectRaw('MIN(aduan_histories.created_at) as selesai_pada, aduan.created_at as dibuat_pada')
+            ->get();
 
-        $durations = $finished
-            ->filter(fn (AduanHistory $history): bool => $history->aduan !== null)
-            ->map(fn (AduanHistory $history): float => $history->aduan->created_at->diffInHours($history->created_at) / 24);
+        $durations = $finished->map(fn (object $row): float => (strtotime($row->selesai_pada) - strtotime($row->dibuat_pada)) / 86400);
+        $startOfMonth = Carbon::now()->startOfMonth()->getTimestamp();
 
         $oldestOpen = Aduan::query()->whereIn('status_aduan', Aduan::STATUS_TERBUKA)->min('tanggal_aduan');
 
         return [
-            'selesai_bulan_ini' => $finished->where('created_at', '>=', Carbon::now()->startOfMonth())->count(),
+            'selesai_bulan_ini' => $finished->filter(fn (object $row): bool => strtotime($row->selesai_pada) >= $startOfMonth)->count(),
             'rata_hari_selesai' => $durations->isEmpty() ? null : round($durations->avg(), 1),
             'tertua_terbuka_hari' => $oldestOpen ? $this->daysSince($oldestOpen) : null,
         ];
