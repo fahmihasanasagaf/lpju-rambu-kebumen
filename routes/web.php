@@ -10,6 +10,8 @@ Route::view('/aduan', 'complaints.create')->name('complaints.create');
 
 Route::get('/assets/lpju/{id}/qr', [QrCodeController::class, 'lpju'])->name('assets.lpju.qr');
 Route::get('/assets/rambu/{id}/qr', [QrCodeController::class, 'rambu'])->name('assets.rambu.qr');
+Route::get('/assets/lpju/{id}/qr/stiker', [QrCodeController::class, 'lpjuSticker'])->name('assets.lpju.qr.sticker');
+Route::get('/assets/rambu/{id}/qr/stiker', [QrCodeController::class, 'rambuSticker'])->name('assets.rambu.qr.sticker');
 
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard.index')->name('dashboard');
