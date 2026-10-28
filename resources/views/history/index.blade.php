@@ -48,7 +48,7 @@ function historyIndex() {
         },
         type(x) { return x.source; },
         code(x) { return x.code; },
-        formatDate(x) { return x ? new Date(x).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'; },
+        formatDate(x) { return x ? new Date(x).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'; },
     };
 }
 </script>

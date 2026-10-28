@@ -18,6 +18,16 @@ class Histori extends Model
         'tanggal',
     ];
 
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'tanggal' => 'datetime',
+        ];
+    }
+
     public function aset()
     {
         return $this->morphTo();

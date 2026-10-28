@@ -42,6 +42,20 @@ class HistoriIndexTest extends TestCase
             ->assertJsonPath('data.0.source', 'lpju');
     }
 
+    public function test_asset_history_keeps_the_time_so_same_day_changes_stay_in_order(): void
+    {
+        [$operator, $lpju, $rambu] = $this->fixtures();
+        $this->travelTo('2026-10-28 15:30:00');
+        $this->assetHistory($rambu, $operator, 'rusak');
+        $this->travelTo('2026-10-28 08:00:00');
+        $this->assetHistory($lpju, $operator, 'rusak');
+
+        $rows = $this->actingAs($operator, 'sanctum')->getJson('/api/histori')->assertOk()->json('data');
+
+        $this->assertSame(['rambu', 'lpju'], array_column($rows, 'source'));
+        $this->assertStringStartsWith('2026-10-28T15:30:00', $rows[0]['tanggal']);
+    }
+
     public function test_history_is_filtered_by_source_status_and_search_on_the_server(): void
     {
         [$operator, $lpju, $rambu, $aduan] = $this->fixtures();

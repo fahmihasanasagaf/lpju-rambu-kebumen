@@ -70,7 +70,7 @@ class HistoriController extends Controller
     private function assetHistoryQuery(?string $source, ?string $status, string $search): Builder
     {
         return Histori::query()
-            ->select([DB::raw("'aset' as jenis"), 'id', DB::raw('COALESCE(created_at, tanggal) as waktu')])
+            ->select([DB::raw("'aset' as jenis"), 'id', 'tanggal as waktu'])
             ->when($source, fn (Builder $query) => $query->where('aset_type', $source === 'rambu' ? Rambu::class : Lpju::class))
             ->when($status, fn (Builder $query) => $query->where('status_baru', $status))
             ->when($search !== '', fn (Builder $query) => $query->where(function (Builder $query) use ($search): void {
