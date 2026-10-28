@@ -52,8 +52,8 @@
             </dl>
 
             <ol class="track-steps" aria-label="Tahapan penanganan">
-                <template x-for="step in steps" :key="step.status">
-                    <li class="track-step" :class="[`track-step--${step.state}`, step.status === 'ditolak' ? 'track-step--ditolak' : '']" :aria-current="step.state === 'current' ? 'step' : null">
+                <template x-for="(step, index) in steps" :key="`${result.kode}-${step.status}`">
+                    <li class="track-step" :style="`--step: ${index}`" :class="[`track-step--${step.state}`, step.status === 'ditolak' ? 'track-step--ditolak' : '', step.state === 'current' && !['selesai', 'ditolak'].includes(step.status) ? 'track-step--live' : '']" :aria-current="step.state === 'current' ? 'step' : null">
                         <span class="track-step__dot" aria-hidden="true"></span>
                         <div>
                             <p class="track-step__title" x-text="statusLabel(step.status)"></p>

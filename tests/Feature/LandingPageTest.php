@@ -187,12 +187,14 @@ class LandingPageTest extends TestCase
 
     public function test_home_counts_with_a_single_reveal_animation_and_honours_reduced_motion(): void
     {
-        $animated = $this->runSummaryScript(totals: ['lpju' => 120, 'rambu' => 45], reducedMotion: false);
+        $brokenRows = ['lpju' => [['id' => 1, 'status' => 'rusak', 'latitude' => '-7.6', 'longitude' => '109.6'], ['id' => 2, 'status' => 'rusak', 'latitude' => '-7.6', 'longitude' => '109.6']], 'rambu' => []];
+        $animated = $this->runSummaryScript(totals: ['lpju' => 120, 'rambu' => 45], reducedMotion: false, rows: $brokenRows);
         $this->assertGreaterThan(1, $animated['frameCount'], 'The number reveal runs as an animation.');
         $this->assertLessThan(1000, $animated['countDuration'], 'Reveal must finish in under a second.');
         $this->assertLessThan($animated['finalLpju'], $animated['firstFrameLpju'] ?? 0, 'Counting starts below the final number.');
         $this->assertSame(120, $animated['finalLpju']);
         $this->assertSame(45, $animated['finalRambu']);
+        $this->assertSame(2, $animated['finalRusak'], 'The broken-asset count reveals together with the totals.');
 
         $still = $this->runSummaryScript(totals: ['lpju' => 120, 'rambu' => 45], reducedMotion: true);
         $this->assertSame(0, $still['frameCount'], 'No counting when prefers-reduced-motion is active.');
@@ -363,7 +365,7 @@ JS;
             .'loading: state.loading, error: state.error, total: state.total,'
             .'metaLpju: state.meta.lpju, metaRambu: state.meta.rambu,'
             .'firstFrameLpju: firstFrameLpju, frameCount: frames,'
-            .'finalLpju: state.display.lpju, finalRambu: state.display.rambu,'
+            .'finalLpju: state.display.lpju, finalRambu: state.display.rambu, finalRusak: state.display.rusak,'
             .'calls: state.calls, perPages: perPages,'
             .'markerRows: state.markerRows, truncated: state.truncated,'
             .'markersRendered: markerIcons, outsidePolygons: outsidePolygons, boundaryLines: boundaryLines,'

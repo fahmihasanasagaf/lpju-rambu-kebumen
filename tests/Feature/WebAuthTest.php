@@ -139,6 +139,15 @@ class WebAuthTest extends TestCase
             ->assertUnauthorized();
     }
 
+    public function test_mobile_bottom_menu_button_is_inside_an_alpine_scope_so_it_opens_the_sidebar(): void
+    {
+        $content = $this->actingAs(User::factory()->create(['role' => 'operator']), 'web')->get('/assets/map')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<nav x-data[^>]*aria-label="Navigasi mobile"/', $content, 'Without x-data Alpine ignores the Menu button click.');
+        $this->assertMatchesRegularExpression('/<nav x-data[^>]*aria-label="Navigasi mobile".*?\$dispatch\(\'open-mobile-menu\'\).*?<\/nav>/s', $content);
+        $this->assertStringContainsString('@open-mobile-menu.window="open = true"', $content);
+    }
+
     public function test_only_admins_can_open_user_management_pages(): void
     {
         $operator = User::factory()->create(['role' => 'operator']);

@@ -29,6 +29,10 @@
         </div>
 
         <section x-cloak x-show="success" role="status" class="complaint-success" aria-labelledby="aduan-terkirim">
+            <svg class="complaint-success__check" viewBox="0 0 52 52" aria-hidden="true">
+                <circle cx="26" cy="26" r="25"/>
+                <path d="M15 27.5l7.5 7.5L37.5 19"/>
+            </svg>
             <h2 id="aduan-terkirim" class="complaint-success__title">Aduan berhasil diterima</h2>
             <p class="complaint-success__body">Simpan nomor aduan berikut untuk memantau perkembangan penanganannya.</p>
             <p class="complaint-success__code" x-text="successCode"></p>

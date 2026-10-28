@@ -328,6 +328,10 @@ html:has(.landing-page) { scroll-behavior: smooth; }
     .auth-brand__mark--nav:has(img) img { height: 1.65rem; }
     .landing-stat__value { font-size: clamp(1.35rem, 1.1rem + 2vw, 1.75rem); }
 }
+/* Two nav links + brand text need ~336px; on 360px phones keep only the logos (the hero names the service). */
+@media (max-width: 399px) {
+    .landing-nav__bar .auth-brand > span:last-child { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
     .landing-spinner { animation: none; }
     .landing-stat__value { transition: none; }
@@ -435,6 +439,16 @@ html:has(.landing-page) { scroll-behavior: smooth; }
 .complaint-success__body { margin-top: 0.4rem; color: #475569; }
 .complaint-success__code { display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; border-radius: 0.75rem; background: #f0fdfa; color: #115e59; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
 .complaint-success__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+/* Success moment: card rises, the circle pops, the tick draws itself, then the complaint number lands. */
+.complaint-success { animation: success-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.complaint-success__check { display: block; width: 3.25rem; height: 3.25rem; margin-bottom: 1rem; }
+.complaint-success__check circle { fill: #ccfbf1; transform-origin: center; animation: success-circle 380ms 120ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.complaint-success__check path { fill: none; stroke: #0f766e; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 34; stroke-dashoffset: 34; animation: success-tick 360ms 380ms ease-out forwards; }
+.complaint-success__code { animation: success-code 460ms 620ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes success-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes success-circle { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes success-tick { to { stroke-dashoffset: 0; } }
+@keyframes success-code { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
 @media (max-width: 899px) {
     .complaint-layout { grid-template-columns: minmax(0, 1fr); }
     .complaint-map-panel { position: static; }
@@ -447,6 +461,8 @@ html:has(.landing-page) { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
     .complaint-button, .complaint-chip span, .complaint-segment__option span, .complaint-topbar__link { transition: none; }
+    .complaint-success, .complaint-success__check circle, .complaint-success__check path, .complaint-success__code { animation: none; }
+    .complaint-success__check path { stroke-dashoffset: 0; }
 }
 
 /* Public complaint tracking: one search field, then a single result card with a vertical stage list. */
@@ -471,19 +487,32 @@ html:has(.landing-page) { scroll-behavior: smooth; }
 .track-steps { display: grid; margin-top: 1.25rem; }
 .track-step { position: relative; display: flex; gap: 0.85rem; padding-bottom: 1.1rem; }
 .track-step:last-child { padding-bottom: 0; }
-.track-step:not(:last-child)::before { content: ""; position: absolute; top: 1.25rem; bottom: 0.15rem; left: 0.55rem; width: 2px; background: #e2e8f0; }
-.track-step--done:not(:last-child)::before, .track-step--skipped:not(:last-child)::before { background: #14b8a6; }
+.track-step:not(:last-child)::before, .track-step:not(:last-child)::after { content: ""; position: absolute; top: 1.25rem; bottom: 0.15rem; left: 0.55rem; width: 2px; background: #e2e8f0; }
+.track-step:not(:last-child)::after { background: #14b8a6; transform: scaleY(0); transform-origin: top; }
+.track-step--done:not(:last-child)::after, .track-step--skipped:not(:last-child)::after { transform: scaleY(1); }
 .track-step__dot { position: relative; flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.1rem; border: 2px solid #cbd5e1; border-radius: 999px; background: #fff; }
 .track-step--done .track-step__dot { border-color: #0d9488; background: #0d9488; }
 .track-step--skipped .track-step__dot { border-color: #14b8a6; border-style: dashed; }
 .track-step--current .track-step__dot { border-color: #0f172a; background: #0f172a; box-shadow: 0 0 0 4px rgb(20 184 166 / 0.25); }
 .track-step--current.track-step--ditolak .track-step__dot { border-color: #dc2626; background: #dc2626; box-shadow: 0 0 0 4px rgb(220 38 38 / 0.18); }
 .track-step__title { font-size: 0.9rem; font-weight: 650; color: #0f172a; }
+/* Stages appear one after another and the line fills down to the current stage; an open complaint's dot keeps a soft ping. */
+.track-result { animation: success-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.track-step { animation: track-step-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--step, 0) * 160ms + 150ms); }
+.track-step--done:not(:last-child)::after, .track-step--skipped:not(:last-child)::after { animation: track-line-fill 260ms ease-out both; animation-delay: calc(var(--step, 0) * 160ms + 330ms); }
+.track-step--live .track-step__dot::after { content: ""; position: absolute; inset: -6px; border: 2px solid rgb(20 184 166 / 0.55); border-radius: 999px; animation: track-ping 1.8s ease-out infinite; animation-delay: calc(var(--step, 0) * 160ms + 500ms); opacity: 0; }
+@keyframes track-step-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes track-line-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes track-ping { 0% { opacity: 0.8; transform: scale(0.7); } 80%, 100% { opacity: 0; transform: scale(1.6); } }
 .track-step--pending .track-step__title { color: #64748b; font-weight: 500; }
 .track-step__time { margin-top: 0.1rem; font-size: 0.8rem; color: #64748b; font-variant-numeric: tabular-nums; }
 @media (max-width: 539px) {
     .track-search__row { flex-direction: column; }
     .track-facts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .track-result, .track-step, .track-step::after { animation: none !important; }
+    .track-step--live .track-step__dot::after { display: none; }
 }
 
 /* Admin dashboard: control-center hero, KPI tiles, and quiet charts (status colors carry labels, never color alone). */

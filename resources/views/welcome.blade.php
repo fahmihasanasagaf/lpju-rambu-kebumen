@@ -105,7 +105,7 @@
                                 <span class="landing-stat__label">Rambu</span>
                             </div>
                             <div class="landing-stat">
-                                <span class="landing-stat__value" x-text="loading ? 0 : statusCounts.rusak">0</span>
+                                <span class="landing-stat__value" x-text="display.rusak">0</span>
                                 <span class="landing-stat__label">Rusak</span>
                             </div>
                         </div>
@@ -216,7 +216,7 @@ function publicAssetDirectory() {
         loading: true,
         error: '',
         meta: { lpju: 0, rambu: 0 },
-        display: { lpju: 0, rambu: 0 },
+        display: { lpju: 0, rambu: 0, rusak: 0 },
         rows: { lpju: [], rambu: [] },
         calls: 0,
         markerRows: 0,
@@ -309,7 +309,7 @@ function publicAssetDirectory() {
                 this.revealCounts();
             } catch (e) {
                 this.meta = { lpju: 0, rambu: 0 };
-                this.display = { lpju: 0, rambu: 0 };
+                this.display = { lpju: 0, rambu: 0, rusak: 0 };
                 this.rows = { lpju: [], rambu: [] };
                 this.markerRows = 0;
                 this.error = 'Ringkasan aset gagal dimuat. Periksa koneksi internet lalu coba lagi.';
@@ -323,8 +323,9 @@ function publicAssetDirectory() {
         // Satu momen reveal: angka menghitung naik sekali dari 0 ke nilai sebenarnya.
         // Dengan prefers-reduced-motion, angka langsung tampil tanpa menghitung.
         revealCounts() {
+            const target = { ...this.meta, rusak: this.statusCounts.rusak };
             if (this.reducedMotion) {
-                this.display = { ...this.meta };
+                this.display = target;
                 return;
             }
             const from = { ...this.display };
@@ -332,10 +333,7 @@ function publicAssetDirectory() {
             const step = () => {
                 const progress = Math.min((Date.now() - startedAt) / this.countDuration, 1);
                 const eased = 1 - Math.pow(1 - progress, 3);
-                this.display = {
-                    lpju: Math.round(from.lpju + (this.meta.lpju - from.lpju) * eased),
-                    rambu: Math.round(from.rambu + (this.meta.rambu - from.rambu) * eased),
-                };
+                this.display = Object.fromEntries(Object.keys(target).map((key) => [key, Math.round(from[key] + (target[key] - from[key]) * eased)]));
                 if (progress < 1) window.requestAnimationFrame(step);
             };
             window.requestAnimationFrame(step);
