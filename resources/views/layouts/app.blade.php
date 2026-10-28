@@ -13,7 +13,7 @@
         @include('partials.sidebar')
         <div class="app-shell__content relative isolate z-0 min-h-screen lg:pl-[var(--sidebar-width)]">
             @include('partials.header')
-            <main class="app-shell__main w-full px-4 py-8 pb-28 sm:px-6 lg:px-8 lg:pb-8">
+            <main class="app-shell__main w-full px-4 py-8 sm:px-6 lg:px-8">
                 <div class="w-full max-w-none">
                     @yield('content')
                 </div>

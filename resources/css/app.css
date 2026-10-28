@@ -357,11 +357,13 @@ html:has(.landing-page) { scroll-behavior: smooth; }
 .auth-form-mark:has(img) { width: auto; height: auto; padding: 0; overflow: visible; background: transparent; }
 .auth-form-mark img { display: block; width: auto; height: 2.25rem; max-width: none; }
 
-/* Keep the internal footer after short content and below long content. */
-@media (min-width: 1024px) {
-    .app-shell { min-height: 100dvh; }
-    .app-shell__content { display: flex; min-height: 100dvh; flex-direction: column; }
-    .app-shell__main { flex: 1 1 auto; }
+/* Keep the internal footer at the bottom after short content and below long content.
+   On phones the fixed bottom navigation (4rem + 0.25rem padding + 1px border) sits below it. */
+.app-shell { min-height: 100dvh; }
+.app-shell__content { display: flex; min-height: 100dvh; flex-direction: column; }
+.app-shell__main { flex: 1 1 auto; }
+@media (max-width: 1023px) {
+    .app-shell__content { padding-bottom: calc(4.25rem + 1px + env(safe-area-inset-bottom)); }
 }
 .dashboard-map-spinner { width: 1rem; height: 1rem; border: 2px solid #99f6e4; border-top-color: #0d9488; border-radius: 999px; animation: dashboard-spin 700ms linear infinite; }
 @keyframes dashboard-spin { to { transform: rotate(360deg); } }
