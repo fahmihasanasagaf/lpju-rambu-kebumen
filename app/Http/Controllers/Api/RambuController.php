@@ -71,13 +71,14 @@ class RambuController extends Controller
             'tahun_anggaran' => 'nullable|integer',
             'tanggal_diterima' => 'nullable|date',
             'tanggal_pasang' => 'nullable|date',
-            'status' => 'nullable|string',
+            'status' => 'nullable|in:baik,rusak,perbaikan',
         ], [
             'foto.max' => 'Ukuran foto terlalu besar: maksimal 2 MB per file (JPG, PNG, atau WEBP).',
             'foto.uploaded' => 'Foto gagal diunggah. Pastikan ukuran file maksimal 2 MB dan format JPG, PNG, atau WEBP.',
         ]);
 
         $data['petugas_id'] = $request->user()->id;
+        $data['status'] ??= 'baik';
 
         if ($request->hasFile('foto')) {
             $data['foto'] = $request->file('foto')->store('foto/rambu', 'public');

@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AduanHistory;
+use App\Models\Histori;
+use App\Models\Lpju;
+use App\Models\Rambu;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -80,6 +84,25 @@ class UserManagementController extends Controller
         }
     }
 
+    /**
+     * Ringkasan data yang mencatat pengguna sebagai petugas/pengubah.
+     * Kolom-kolom ini memakai foreign key restrict, jadi pengguna tersebut tidak bisa dihapus.
+     */
+    private function recordedWork(User $user): ?string
+    {
+        $usage = array_filter([
+            'aset' => Lpju::where('petugas_id', $user->id)->count() + Rambu::where('petugas_id', $user->id)->count(),
+            'histori aset' => Histori::where('diubah_oleh', $user->id)->count(),
+            'histori aduan' => AduanHistory::where('diubah_oleh', $user->id)->count(),
+        ]);
+
+        if ($usage === []) {
+            return null;
+        }
+
+        return collect($usage)->map(fn (int $count, string $label): string => "{$count} {$label}")->join(', ', ' dan ');
+    }
+
     public function destroy(Request $request, string $id)
     {
         if ((int) $request->user()->id === (int) $id) {
@@ -89,6 +112,12 @@ class UserManagementController extends Controller
         $user = User::findOrFail($id);
         if ($user->role === 'admin' && User::where('role', 'admin')->count() === 1) {
             return response()->json(['message' => 'Admin terakhir tidak dapat dihapus.'], 422);
+        }
+
+        if ($usage = $this->recordedWork($user)) {
+            return response()->json([
+                'message' => "{$user->name} masih tercatat pada {$usage}, sehingga tidak dapat dihapus agar riwayat tetap utuh. Reset kata sandinya untuk mencabut akses.",
+            ], 422);
         }
 
         $user->delete();

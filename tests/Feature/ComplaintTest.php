@@ -228,6 +228,39 @@ class ComplaintTest extends TestCase
         $this->assertSame(1, Histori::where('aset_id', $asset->id)->count(), 'Only the confirmation changed the asset.');
     }
 
+    public function test_public_reporters_cannot_backdate_a_complaint(): void
+    {
+        $asset = $this->asset();
+
+        $this->postJson('/api/aduan', [
+            'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga',
+            'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam', 'tanggal_aduan' => '2020-01-01',
+        ])->assertCreated();
+
+        $this->assertSame(now()->toDateString(), Aduan::sole()->tanggal_aduan);
+    }
+
+    public function test_asset_status_accounts_for_other_active_complaints_on_the_same_asset(): void
+    {
+        $asset = $this->asset();
+        $operator = User::factory()->create(['role' => 'operator']);
+        $complaint = fn (): int => $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam'])->json('id');
+        $setStage = fn (int $id, string $stage) => $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => $stage])->assertOk();
+        [$first, $second] = [$complaint(), $complaint()];
+
+        $setStage($first, 'dikonfirmasi');
+        $setStage($first, 'diproses');
+        $setStage($second, 'dikonfirmasi');
+        $this->assertSame('perbaikan', $asset->fresh()->status, 'A newly confirmed duplicate does not undo a repair in progress.');
+
+        $setStage($first, 'selesai');
+        $this->assertSame('rusak', $asset->fresh()->status, 'The asset stays broken while another confirmed complaint is open.');
+
+        $setStage($second, 'diproses');
+        $setStage($second, 'selesai');
+        $this->assertSame('baik', $asset->fresh()->status);
+    }
+
     private function asset(): Lpju
     {
         return Lpju::create([

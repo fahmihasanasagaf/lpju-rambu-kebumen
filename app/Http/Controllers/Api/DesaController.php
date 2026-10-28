@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Desa;
+use App\Models\Lpju;
+use App\Models\Rambu;
 use Illuminate\Http\Request;
 
 class DesaController extends Controller
@@ -56,7 +58,16 @@ class DesaController extends Controller
 
     public function destroy(string $id)
     {
-        Desa::findOrFail($id)->delete();
+        $desa = Desa::findOrFail($id);
+        $assetCount = Lpju::where('desa_id', $desa->id)->count() + Rambu::where('desa_id', $desa->id)->count();
+
+        if ($assetCount > 0) {
+            return response()->json([
+                'message' => "Desa {$desa->desa} masih memiliki {$assetCount} aset, sehingga tidak dapat dihapus.",
+            ], 422);
+        }
+
+        $desa->delete();
 
         return response()->json(['message' => 'Desa berhasil dihapus']);
     }

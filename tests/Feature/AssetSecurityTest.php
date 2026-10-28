@@ -99,6 +99,19 @@ class AssetSecurityTest extends TestCase
         $this->actingAs($admin, 'sanctum')->deleteJson("/api/rambu/$id")->assertOk();
     }
 
+    public function test_new_assets_only_accept_known_conditions_and_default_to_good(): void
+    {
+        $operator = User::factory()->create(['role' => 'operator']);
+
+        $this->actingAs($operator, 'sanctum')->postJson('/api/lpju', $this->payload(['status' => 'hilang']))
+            ->assertUnprocessable()->assertJsonValidationErrors(['status']);
+        $this->actingAs($operator, 'sanctum')->postJson('/api/rambu', $this->payload(['status' => 'hilang', 'jenis_rambu' => 'Rambu peringatan']))
+            ->assertUnprocessable()->assertJsonValidationErrors(['status']);
+
+        $this->actingAs($operator, 'sanctum')->postJson('/api/lpju', $this->payload(['status' => null]))
+            ->assertCreated()->assertJsonPath('status', 'baik');
+    }
+
     public function test_deleting_asset_removes_its_photos_complaints_and_history_only(): void
     {
         Storage::fake('public');

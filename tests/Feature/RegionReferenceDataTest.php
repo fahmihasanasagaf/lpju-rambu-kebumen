@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Desa;
 use App\Models\Kecamatan;
+use App\Models\Lpju;
+use App\Models\SumberDana;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
@@ -132,5 +134,41 @@ class RegionReferenceDataTest extends TestCase
             Schema::hasColumn('desa', 'created_at'),
             'Fixture tidak boleh memakai timestamps: tabel produksi tidak memilikinya.',
         );
+    }
+
+    public function test_duplicate_kecamatan_code_is_a_validation_error(): void
+    {
+        $existing = Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
+        $other = Kecamatan::create(['kode' => '02', 'kecamatan' => 'Ayah']);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin, 'sanctum')->postJson('/api/kecamatan', ['kode' => '01', 'kecamatan' => 'Ganda'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['kode']);
+        $this->actingAs($admin, 'sanctum')->putJson('/api/kecamatan/'.$other->id, ['kode' => '01'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['kode']);
+        $this->actingAs($admin, 'sanctum')->putJson('/api/kecamatan/'.$existing->id, ['kode' => '01', 'kecamatan' => 'Kebumen Kota'])
+            ->assertOk();
+    }
+
+    public function test_reference_data_in_use_cannot_be_deleted_and_explains_why(): void
+    {
+        $kecamatan = Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
+        $desa = Desa::create(['kd_kec' => '01', 'kd_desa' => '001', 'desa' => 'Karangsari']);
+        $sumberDana = SumberDana::create(['nama_sumber' => 'APBD']);
+        $asset = Lpju::create(['desa_id' => $desa->id, 'sumber_dana_id' => $sumberDana->id, 'alamat' => 'Jalan', 'status' => 'baik', 'petugas_id' => User::factory()->create()->id]);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin, 'sanctum')->deleteJson('/api/kecamatan/'.$kecamatan->id)
+            ->assertStatus(422)->assertJsonPath('message', 'Kecamatan Kebumen masih memiliki 1 desa, sehingga tidak dapat dihapus.');
+        $this->actingAs($admin, 'sanctum')->deleteJson('/api/desa/'.$desa->id)
+            ->assertStatus(422)->assertJsonPath('message', 'Desa Karangsari masih memiliki 1 aset, sehingga tidak dapat dihapus.');
+        $this->actingAs($admin, 'sanctum')->deleteJson('/api/sumber-dana/'.$sumberDana->id)
+            ->assertStatus(422)->assertJsonPath('message', 'Sumber dana APBD masih dipakai 1 aset, sehingga tidak dapat dihapus.');
+
+        $asset->delete();
+
+        $this->actingAs($admin, 'sanctum')->deleteJson('/api/sumber-dana/'.$sumberDana->id)->assertOk();
+        $this->actingAs($admin, 'sanctum')->deleteJson('/api/desa/'.$desa->id)->assertOk();
+        $this->actingAs($admin, 'sanctum')->deleteJson('/api/kecamatan/'.$kecamatan->id)->assertOk();
     }
 }

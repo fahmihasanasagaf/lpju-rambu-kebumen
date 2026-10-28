@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Kecamatan;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class KecamatanController extends Controller
 {
@@ -16,7 +17,7 @@ class KecamatanController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'kode' => 'required|string|max:2',
+            'kode' => ['required', 'string', 'max:2', Rule::unique('kecamatan', 'kode')],
             'kecamatan' => 'required|string|max:255',
             'latitude' => 'nullable|string',
             'longitude' => 'nullable|string',
@@ -39,7 +40,7 @@ class KecamatanController extends Controller
         $kecamatan = Kecamatan::findOrFail($id);
 
         $data = $request->validate([
-            'kode' => 'sometimes|string|max:2',
+            'kode' => ['sometimes', 'string', 'max:2', Rule::unique('kecamatan', 'kode')->ignore($kecamatan->id)],
             'kecamatan' => 'sometimes|string|max:255',
             'latitude' => 'nullable|string',
             'longitude' => 'nullable|string',
@@ -52,7 +53,16 @@ class KecamatanController extends Controller
 
     public function destroy(string $id)
     {
-        Kecamatan::findOrFail($id)->delete();
+        $kecamatan = Kecamatan::findOrFail($id);
+        $desaCount = $kecamatan->desa()->count();
+
+        if ($desaCount > 0) {
+            return response()->json([
+                'message' => "Kecamatan {$kecamatan->kecamatan} masih memiliki {$desaCount} desa, sehingga tidak dapat dihapus.",
+            ], 422);
+        }
+
+        $kecamatan->delete();
 
         return response()->json(['message' => 'Kecamatan berhasil dihapus']);
     }

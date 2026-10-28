@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Desa;
 use App\Models\Kecamatan;
+use App\Models\Lpju;
 use App\Models\SumberDana;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -73,6 +74,24 @@ class SecurityAuthorizationTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin, 'sanctum')->deleteJson('/api/admin/users/'.$admin->id)->assertStatus(422);
         $this->actingAs($admin, 'sanctum')->putJson('/api/admin/users/'.$admin->id, ['role' => 'operator'])->assertStatus(422);
+    }
+
+    public function test_users_with_recorded_work_cannot_be_deleted_but_idle_users_can(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $worker = User::factory()->create(['role' => 'operator', 'name' => 'Budi']);
+        $idle = User::factory()->create(['role' => 'operator']);
+        Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
+        $desa = Desa::create(['kd_kec' => '01', 'kd_desa' => '001', 'desa' => 'Test']);
+        Lpju::create(['desa_id' => $desa->id, 'sumber_dana_id' => SumberDana::create(['nama_sumber' => 'APBD'])->id, 'alamat' => 'Jalan', 'status' => 'baik', 'petugas_id' => $worker->id]);
+
+        $this->actingAs($admin, 'sanctum')->deleteJson('/api/admin/users/'.$worker->id)
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'Budi masih tercatat pada 1 aset, sehingga tidak dapat dihapus agar riwayat tetap utuh. Reset kata sandinya untuk mencabut akses.');
+        $this->assertModelExists($worker);
+
+        $this->actingAs($admin, 'sanctum')->deleteJson('/api/admin/users/'.$idle->id)->assertOk();
+        $this->assertModelMissing($idle);
     }
 
     public function test_admin_password_reset_revokes_the_users_tokens_and_sessions(): void

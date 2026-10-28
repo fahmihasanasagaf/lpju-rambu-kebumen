@@ -63,7 +63,6 @@ class AduanController extends Controller
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'deskripsi' => ['required', 'string', 'max:5000'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-            'tanggal_aduan' => ['sometimes', 'date'],
         ], [
             'foto.max' => 'Ukuran foto terlalu besar: maksimal 2 MB per file (JPG, PNG, atau WEBP).',
             'foto.uploaded' => 'Foto gagal diunggah. Pastikan ukuran file maksimal 2 MB dan format JPG, PNG, atau WEBP.',
@@ -89,7 +88,8 @@ class AduanController extends Controller
                 'longitude' => $data['longitude'],
                 'foto' => $foto,
                 'status_aduan' => 'baru',
-                'tanggal_aduan' => $data['tanggal_aduan'] ?? now()->toDateString(),
+                // Tanggal selalu dari server: pelapor publik tidak boleh memundurkan umur aduan.
+                'tanggal_aduan' => now()->toDateString(),
             ]));
         } catch (\Throwable $exception) {
             if ($foto) {
@@ -153,7 +153,7 @@ class AduanController extends Controller
      */
     private function syncAssetStatus(Aduan $aduan, ?string $keterangan, int $userId): void
     {
-        $statusAset = Aduan::STATUS_ASET[$aduan->status_aduan] ?? null;
+        $statusAset = $this->assetStatusFor($aduan);
         $aset = $aduan->aset;
         if (! $statusAset || ! $aset || $aset->status === $statusAset) {
             return;
@@ -172,6 +172,30 @@ class AduanController extends Controller
             'diubah_oleh' => $userId,
             'tanggal' => now(),
         ]);
+    }
+
+    /**
+     * Satu aset bisa punya beberapa aduan aktif. Perbaikan yang sedang berjalan
+     * didahulukan, lalu aduan terkonfirmasi; aset baru kembali baik saat aduan
+     * selesai dan tidak ada lagi aduan lain yang dikonfirmasi atau diproses.
+     */
+    private function assetStatusFor(Aduan $aduan): ?string
+    {
+        if (! array_key_exists($aduan->status_aduan, Aduan::STATUS_ASET)) {
+            return null;
+        }
+
+        $activeStatuses = Aduan::query()
+            ->where('aset_type', $aduan->aset_type)
+            ->where('aset_id', $aduan->aset_id)
+            ->whereIn('status_aduan', ['dikonfirmasi', 'diproses'])
+            ->pluck('status_aduan');
+
+        return match (true) {
+            $activeStatuses->contains('diproses') => Aduan::STATUS_ASET['diproses'],
+            $activeStatuses->contains('dikonfirmasi') => Aduan::STATUS_ASET['dikonfirmasi'],
+            default => Aduan::STATUS_ASET['selesai'],
+        };
     }
 
     public function destroy(string $id)
