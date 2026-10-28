@@ -10,6 +10,7 @@ use App\Models\Rambu;
 use App\Models\SumberDana;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 class AssetActivityReportTest extends TestCase
@@ -91,6 +92,32 @@ class AssetActivityReportTest extends TestCase
             ->getJson('/api/reports/installation-repair?from=not-a-date')
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['from']);
+    }
+
+    public function test_csv_export_uses_semicolons_and_numeric_cells_for_indonesian_excel(): void
+    {
+        $view = file_get_contents(resource_path('views/reports/index.blade.php'));
+        preg_match('/<script>(.*)<\/script>/s', $view, $match);
+        $script = $match[1]."\n"
+            .'const report = assetReport();'
+            .'report.rows = ['
+            .'{ kecamatan: "Kebumen", pemasangan: { lpju: 4, rambu: 1, total: 5 }, perbaikan: { lpju: 0, rambu: 2, total: 2 } },'
+            .'{ kecamatan: "=HYPERLINK(\\"x\\");Ayah", pemasangan: { lpju: 0, rambu: 0, total: 0 }, perbaikan: { lpju: 0, rambu: 0, total: 0 } },'
+            .'];'
+            .'report.totals = { pemasangan: { lpju: 4, rambu: 1, total: 5 }, perbaikan: { lpju: 0, rambu: 2, total: 2 } };'
+            .'process.stdout.write(report.csvContent());';
+
+        $process = new Process(['node', '--input-type=module', '-e', $script]);
+        $process->run();
+        $this->assertSame(0, $process->getExitCode(), $process->getErrorOutput());
+        $csv = $process->getOutput();
+
+        $this->assertSame([
+            "\u{FEFF}Kecamatan;Pemasangan LPJU;Pemasangan Rambu;Total Pemasangan;Perbaikan LPJU;Perbaikan Rambu;Total Perbaikan",
+            'Kebumen;4;1;5;0;2;2',
+            '"\'=HYPERLINK(""x"");Ayah";0;0;0;0;0;0',
+            'Total;4;1;5;0;2;2',
+        ], explode("\r\n", $csv));
     }
 
     public function test_report_requires_operator_or_admin_and_page_is_linked_from_sidebar(): void

@@ -137,14 +137,24 @@ function assetReport() {
             this.filters = { from: '', to: '' };
             return this.load();
         },
-        downloadCsv() {
-            const escape = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+        // Excel berlokal Indonesia memakai titik koma sebagai pemisah kolom CSV.
+        // Angka ditulis tanpa tanda kutip agar terbaca sebagai angka, bukan teks.
+        csvContent() {
+            const cell = (value) => {
+                if (typeof value === 'number') return String(value);
+                let text = String(value ?? '');
+                if (/^[=+\-@]/.test(text)) text = `'${text}`;
+                return /[;"\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+            };
             const lines = [
                 ['Kecamatan', 'Pemasangan LPJU', 'Pemasangan Rambu', 'Total Pemasangan', 'Perbaikan LPJU', 'Perbaikan Rambu', 'Total Perbaikan'],
                 ...this.rows.map((row) => [row.kecamatan, row.pemasangan.lpju, row.pemasangan.rambu, row.pemasangan.total, row.perbaikan.lpju, row.perbaikan.rambu, row.perbaikan.total]),
                 ['Total', this.totals.pemasangan.lpju, this.totals.pemasangan.rambu, this.totals.pemasangan.total, this.totals.perbaikan.lpju, this.totals.perbaikan.rambu, this.totals.perbaikan.total],
-            ].map((line) => line.map(escape).join(',')).join('\r\n');
-            const blob = new Blob([`﻿${lines}`], { type: 'text/csv;charset=utf-8' });
+            ];
+            return `﻿${lines.map((line) => line.map(cell).join(';')).join('\r\n')}`;
+        },
+        downloadCsv() {
+            const blob = new Blob([this.csvContent()], { type: 'text/csv;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
