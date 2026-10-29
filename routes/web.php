@@ -1,13 +1,28 @@
 <?php
 
-use App\Http\Controllers\QrCodeController;
+use App\Http\Controllers\Web\AduanController;
+use App\Http\Controllers\Web\AssetMapController;
+use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\HistoriController;
+use App\Http\Controllers\Web\HomeController;
+use App\Http\Controllers\Web\LpjuController;
+use App\Http\Controllers\Web\QrCodeController;
+use App\Http\Controllers\Web\RambuController;
+use App\Http\Controllers\Web\ReportController;
+use App\Http\Controllers\Web\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+/*
+| Rute web hanya menampilkan halaman (controller di App\Http\Controllers\Web).
+| Data dan proses simpan ada di routes/api.php (controller di App\Http\Controllers\Api).
+*/
 
-Route::view('/login', 'auth.login')->name('login');
-Route::view('/aduan', 'complaints.create')->name('complaints.create');
-Route::view('/aduan/cek', 'complaints.track')->name('complaints.track');
+Route::get('/', HomeController::class)->name('home');
+
+Route::get('/login', AuthController::class)->name('login');
+Route::get('/aduan', [AduanController::class, 'create'])->name('complaints.create');
+Route::get('/aduan/cek', [AduanController::class, 'track'])->name('complaints.track');
 
 Route::get('/assets/lpju/{id}/qr', [QrCodeController::class, 'lpju'])->name('assets.lpju.qr');
 Route::get('/assets/rambu/{id}/qr', [QrCodeController::class, 'rambu'])->name('assets.rambu.qr');
@@ -15,23 +30,23 @@ Route::get('/assets/lpju/{id}/qr/stiker', [QrCodeController::class, 'lpjuSticker
 Route::get('/assets/rambu/{id}/qr/stiker', [QrCodeController::class, 'rambuSticker'])->name('assets.rambu.qr.sticker');
 
 Route::middleware('auth')->group(function () {
-    Route::view('/dashboard', 'dashboard.index')->name('dashboard');
-    Route::view('/complaints', 'complaints.index')->name('complaints.index');
-    Route::view('/complaints/{id}', 'complaints.show')->name('complaints.show');
-    Route::view('/assets/map', 'assets.map')->name('assets.map');
-    Route::view('/assets/lpju', 'assets.lpju.index')->name('assets.lpju.index');
-    Route::view('/assets/lpju/create', 'assets.lpju.create')->name('assets.lpju.create');
-    Route::view('/assets/lpju/{id}', 'assets.lpju.show')->name('assets.lpju.show');
-    Route::view('/assets/lpju/{id}/edit', 'assets.lpju.edit')->name('assets.lpju.edit');
-    Route::view('/assets/rambu', 'assets.rambu.index')->name('assets.rambu.index');
-    Route::view('/assets/rambu/create', 'assets.rambu.create')->name('assets.rambu.create');
-    Route::view('/assets/rambu/{id}/edit', 'assets.rambu.edit')->name('assets.rambu.edit');
-    Route::view('/assets/rambu/{id}', 'assets.rambu.show')->name('assets.rambu.show');
-    Route::view('/history', 'history.index')->name('history.index');
-    Route::view('/reports', 'reports.index')->name('reports.index');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/complaints', [AduanController::class, 'index'])->name('complaints.index');
+    Route::get('/complaints/{id}', [AduanController::class, 'show'])->name('complaints.show');
+    Route::get('/assets/map', AssetMapController::class)->name('assets.map');
+    Route::get('/assets/lpju', [LpjuController::class, 'index'])->name('assets.lpju.index');
+    Route::get('/assets/lpju/create', [LpjuController::class, 'create'])->name('assets.lpju.create');
+    Route::get('/assets/lpju/{id}', [LpjuController::class, 'show'])->name('assets.lpju.show');
+    Route::get('/assets/lpju/{id}/edit', [LpjuController::class, 'edit'])->name('assets.lpju.edit');
+    Route::get('/assets/rambu', [RambuController::class, 'index'])->name('assets.rambu.index');
+    Route::get('/assets/rambu/create', [RambuController::class, 'create'])->name('assets.rambu.create');
+    Route::get('/assets/rambu/{id}/edit', [RambuController::class, 'edit'])->name('assets.rambu.edit');
+    Route::get('/assets/rambu/{id}', [RambuController::class, 'show'])->name('assets.rambu.show');
+    Route::get('/history', HistoriController::class)->name('history.index');
+    Route::get('/reports', ReportController::class)->name('reports.index');
 
     Route::middleware('role:admin')->group(function () {
-        Route::view('/users', 'users.index')->name('users.index');
-        Route::view('/users/create', 'users.create')->name('users.create');
+        Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
+        Route::get('/users/create', [UserManagementController::class, 'create'])->name('users.create');
     });
 });

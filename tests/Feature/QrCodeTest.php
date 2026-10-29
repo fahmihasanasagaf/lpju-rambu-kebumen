@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\QrCodeController;
+use App\Http\Controllers\Web\QrCodeController;
 use App\Models\Desa;
 use App\Models\Kecamatan;
 use App\Models\Lpju;
