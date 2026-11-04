@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\DesaController;
 use App\Http\Controllers\Api\HistoriController;
 use App\Http\Controllers\Api\KecamatanController;
 use App\Http\Controllers\Api\LpjuController;
+use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\Api\PublicAssetController;
 use App\Http\Controllers\Api\RambuController;
 use App\Http\Controllers\Api\ReportController;
@@ -88,6 +89,7 @@ Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
     Route::get('/summary', SummaryController::class);
     Route::get('/overview', WorkOverviewController::class);
     Route::get('/overview/queue/{status}', [WorkOverviewController::class, 'queuePage']);
+    Route::put('/password', PasswordController::class);
     Route::get('/aduan/summary', [AduanController::class, 'summary']);
 
     Route::apiResource('sumber-dana', SumberDanaController::class)
@@ -109,6 +111,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/users/{id}', [UserManagementController::class, 'show']);
     Route::post('/users', [UserManagementController::class, 'store']);
     Route::put('/users/{id}', [UserManagementController::class, 'update']);
+    Route::post('/users/{id}/reset-password', [UserManagementController::class, 'resetPassword']);
     Route::delete('/users/{id}', [UserManagementController::class, 'destroy']);
 });
 

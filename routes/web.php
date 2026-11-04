@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AduanController;
 use App\Http\Controllers\Web\AssetMapController;
 use App\Http\Controllers\Web\AuthController;
@@ -44,6 +45,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/assets/rambu/{id}', [RambuController::class, 'show'])->name('assets.rambu.show');
     Route::get('/history', HistoriController::class)->name('history.index');
     Route::get('/reports', ReportController::class)->name('reports.index');
+    Route::get('/akun/kata-sandi', AccountController::class)->name('account.password');
 
     Route::middleware('role:admin')->group(function () {
         Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');

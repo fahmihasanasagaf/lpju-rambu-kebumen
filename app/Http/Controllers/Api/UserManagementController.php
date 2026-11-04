@@ -8,6 +8,7 @@ use App\Models\Histori;
 use App\Models\Lpju;
 use App\Models\Rambu;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -15,6 +16,16 @@ use Illuminate\Validation\Rule;
 
 class UserManagementController extends Controller
 {
+    /**
+     * Kata dasar kata sandi reset: mudah dieja saat diberikan langsung ke petugas, mis. "miayam482".
+     * Semua minimal 5 huruf agar ditambah 3 angka panjangnya memenuhi batas minimal 8 karakter.
+     */
+    private const PASSWORD_WORDS = [
+        'miayam', 'bakso', 'sotoayam', 'mendoan', 'lanting', 'getuk', 'klepon', 'dawet',
+        'serabi', 'lontong', 'ketupat', 'tempe', 'pecel', 'rawon', 'cendol', 'jenang',
+        'sateayam', 'tahugoreng', 'nasiuduk', 'oporayam',
+    ];
+
     private function output(User $user): array
     {
         return $user->only(['id', 'name', 'email', 'role', 'created_at', 'updated_at']);
@@ -73,6 +84,33 @@ class UserManagementController extends Controller
         }
 
         return response()->json($this->output($user->fresh()));
+    }
+
+    /**
+     * Admin mereset kata sandi pengguna lain menjadi kata sandi acak yang mudah dibaca.
+     * Kata sandi hanya ditampilkan sekali di respons ini; akses lama pengguna dicabut.
+     */
+    public function resetPassword(Request $request, string $id): JsonResponse
+    {
+        $user = User::findOrFail($id);
+
+        if ((int) $request->user()->id === (int) $user->id) {
+            return response()->json(['message' => 'Untuk akun sendiri, gunakan menu Ubah kata sandi.'], 422);
+        }
+
+        $password = $this->readablePassword();
+        $user->update(['password' => Hash::make($password)]);
+        $this->revokeAccess($user);
+
+        return response()->json([
+            'message' => "Kata sandi {$user->name} berhasil direset.",
+            'password' => $password,
+        ]);
+    }
+
+    private function readablePassword(): string
+    {
+        return self::PASSWORD_WORDS[random_int(0, count(self::PASSWORD_WORDS) - 1)].random_int(100, 999);
     }
 
     private function revokeAccess(User $user): void
