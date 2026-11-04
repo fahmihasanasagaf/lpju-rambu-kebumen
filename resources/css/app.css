@@ -41,7 +41,6 @@
 [data-landing-reveal] { animation: landing-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 [data-landing-reveal="nav"] { animation-name: landing-drop; animation-duration: 460ms; }
 [data-landing-reveal="content"] { animation-delay: 90ms; }
-[data-landing-reveal="summary"] { animation-delay: 170ms; }
 [data-landing-reveal="legend"] { animation-delay: 250ms; }
 @media (prefers-reduced-motion: reduce) {
     [data-landing-reveal] { animation: none; }
@@ -59,7 +58,6 @@
 .asset-marker--rusak { position: relative; z-index: 0; }
 .asset-marker--aduan { position: relative; }
 .asset-marker__badge { position: absolute; top: -3px; right: 1px; z-index: 1; min-width: 1.35rem; height: 1.35rem; padding: 0 0.3rem; border-radius: 999px; background: #dc2626; color: #fff; font-size: 0.7rem; font-weight: 700; line-height: 1.35rem; text-align: center; box-shadow: 0 0 0 3px #fff, 0 2px 5px rgb(15 23 42 / 0.35); }
-.landing-map .asset-marker.asset-marker--aduan { opacity: 1; }
 .legend-complaint-badge { display: inline-block; flex: none; width: 0.7rem; height: 0.7rem; border-radius: 999px; background: #dc2626; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgb(220 38 38 / 0.35); }
 .asset-marker--rusak::before,
 .asset-marker--rusak::after { position: absolute; z-index: -1; left: 50%; bottom: 0.15rem; width: 1.25rem; height: 1.25rem; border: 2px solid #ef4444; border-radius: 50%; content: ''; pointer-events: none; transform: translate(-50%, 50%) scale(0.7); animation: asset-marker-pulse 2s ease-out infinite; }
@@ -162,166 +160,112 @@
     .login-submit { transition: none; }
 }
 
-/* Public landing page, same visual family as the auth layout (map hero, brand, veil). */
-.landing-page { min-width: 320px; min-height: 100dvh; overflow-x: hidden; background: #0b1120; color: #0f172a; }
-.landing-nav { position: absolute; top: 1rem; left: 0; right: 0; z-index: 30; display: flex; justify-content: center; padding: 0 clamp(0.75rem, 3vw, 1.75rem); }
-.landing-nav__bar { display: flex; align-items: center; justify-content: space-between; gap: clamp(1rem, 4vw, 3rem); width: min(100%, 92rem); min-height: 3.25rem; padding: 0.4rem 0.45rem 0.4rem 0.75rem; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 999px; background: rgb(11 17 32 / 0.72); backdrop-filter: blur(12px); box-shadow: 0 0.75rem 2rem rgb(3 10 24 / 0.35); }
-.landing-nav__bar .auth-brand { gap: 0.55rem; text-shadow: none; }
-.auth-brand__mark--nav { width: 2.1rem; height: 2.1rem; border-radius: 0.6rem; font-size: 0.7rem; padding: 0.15rem; }
-.auth-brand__mark--nav img { width: 100%; height: 100%; object-fit: contain; }
-.auth-brand__mark:has(img) { width: auto; height: auto; background: transparent; padding: 0; border-radius: 0; }
-.auth-brand__mark:has(img) img { display: block; width: auto; height: 1.85rem; max-width: none; }
-.auth-brand__logos { display: inline-flex; align-items: center; gap: 0.4rem; }
+/* Landing publik: peta penuh satu layar, navbar dan panel terang mengambang di atasnya. */
+.landing-page { min-width: 320px; height: 100dvh; overflow: hidden; background: #dbe7e5; color: #0f172a; }
+.landing-shell { position: relative; height: 100dvh; overflow: hidden; }
+.landing-map { position: absolute; inset: 0; z-index: 0; background: #dbe7e5; }
+.landing-map .asset-marker { opacity: 0.9; }
+.landing-map .asset-marker:hover, .landing-map .asset-marker.asset-marker--aduan { opacity: 1; }
+.landing-nav { position: absolute; top: 1rem; left: 0; right: 0; z-index: 30; display: flex; justify-content: center; padding: 0 clamp(0.75rem, 2vw, 1.25rem); pointer-events: none; }
+.landing-nav__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.25rem; padding: 0.4rem 0.45rem 0.4rem 0.75rem; border: 1px solid rgb(226 232 240 / 0.9); border-radius: 999px; background: rgb(255 255 255 / 0.94); box-shadow: 0 0.5rem 1.5rem rgb(15 23 42 / 0.12); backdrop-filter: blur(12px); pointer-events: auto; }
+.landing-nav__bar .auth-brand { color: #0f172a; }
 .landing-nav__bar .auth-brand strong { font-size: 0.8rem; line-height: 1.1; }
-.landing-nav__bar .auth-brand small { margin-top: 0.05rem; font-size: 0.63rem; color: rgb(219 234 254 / 0.75); }
-.landing-nav__links { display: flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
-.landing-nav__links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.85rem; border-radius: 999px; color: rgb(226 232 240 / 0.88); text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
-.landing-nav__links a:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
-.landing-nav__links a:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
-.landing-nav__aduan { background: rgb(45 212 191 / 0.16); border: 1px solid rgb(45 212 191 / 0.5) !important; color: #5eead4 !important; }
-.landing-nav__aduan:hover { background: rgb(45 212 191 / 0.26) !important; color: #99f6e4 !important; }
-.landing-hero { position: relative; isolation: isolate; display: grid; flex: 1 1 auto; grid-template-columns: minmax(24rem, 36rem) minmax(0, 1fr); min-height: max(42rem, 100dvh); background: radial-gradient(80% 60% at 0% 100%, rgb(20 184 166 / 0.16), transparent 60%), #0b1120 }
-.landing-hero__map { position: absolute; inset: 0; z-index: 0; border-radius: 1.5rem; overflow: hidden; background: #dbe7e5; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08) }
-.landing-hero__content { color: #fff }
-.landing-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #5eead4 }
-.landing-title { margin-top: 0.9rem; font-size: clamp(1.9rem, 1.3rem + 2vw, 2.9rem); font-weight: 650; line-height: 1.1; letter-spacing: -0.025em; color: #f8fafc }
-.landing-lead { margin-top: 1rem; max-width: 30rem; font-size: 1rem; line-height: 1.65; color: #cbd5e1 }
-.landing-lead a { color: #5eead4; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.landing-facts { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; font-size: 0.78rem; font-weight: 600; color: rgb(226 232 240 / 0.9); }
-.landing-facts > span { display: inline-flex; align-items: center; gap: 0.4rem; }
-.landing-facts__dot { width: 0.55rem; height: 0.55rem; border-radius: 999px; }
-.landing-facts__dot--lpju { background: #2dd4bf; }
-.landing-facts__dot--rambu { background: #fbbf24; }
-.landing-legend { position: absolute; right: 1rem; top: 1rem; z-index: 12; display: flex; gap: 1rem; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 999px; background: rgb(11 17 32 / 0.78); padding: 0.55rem 0.95rem; color: white; font-size: 0.72rem; font-weight: 700; backdrop-filter: blur(8px) }
-.landing-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
-.landing-summary { margin-top: 0.5rem }
-.landing-summary__panel { padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / 0.12); color: #fff }
-.landing-summary__title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #5eead4; }
-.landing-summary__meta { margin-top: 0.2rem; font-size: 0.74rem; color: rgb(226 232 240 / 0.85); }
-.landing-summary__loading { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.7rem; font-size: 0.78rem; color: rgb(226 232 240 / 0.9); }
-.landing-summary__error { margin-top: 0.7rem; font-size: 0.78rem; color: #fecaca; }
-.landing-summary__empty { margin-top: 0.7rem; font-size: 0.8rem; color: rgb(226 232 240 / 0.85); }
-.landing-summary__note { margin-top: 0.6rem; padding-top: 0.55rem; border-top: 1px solid rgb(255 255 255 / 0.16); font-size: 0.68rem; line-height: 1.4; color: rgb(203 213 225 / 0.85); }
-.landing-stats { display: grid; gap: 0.6rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0.85rem }
-.landing-stat { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.85rem 0.9rem; border: 1px solid rgb(255 255 255 / 0.1); border-radius: 0.9rem; background: rgb(255 255 255 / 0.04) }
-.landing-stat__value { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); font-weight: 700; line-height: 1; color: #fff; font-variant-numeric: tabular-nums }
-.landing-stat__label { font-size: 0.75rem; font-weight: 600; color: #94a3b8 }
-.landing-hero__panel { position: relative; z-index: 10; display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; grid-column: 1; grid-row: 1; padding: 6.75rem clamp(1.5rem, 3vw, 3rem) 2.5rem; }
-.landing-hero__map-wrap { position: relative; grid-column: 2; grid-row: 1; margin: 5.25rem 0.85rem 0.85rem 0; min-height: 26rem; }
-/* Blok beranimasi (transform) membentuk stacking context sendiri; z-index harus di blok ini agar dropdown menutupi tombol & ringkasan di bawahnya. */
-.landing-search { position: relative; z-index: 30; }
-.landing-search__label { display: block; margin-bottom: 0.5rem; color: #e2e8f0; font-size: 0.85rem; font-weight: 600; }
+.landing-nav__bar .auth-brand small { margin-top: 0.05rem; color: #64748b; font-size: 0.63rem; opacity: 1; }
+.auth-brand__mark--nav { width: 2.1rem; height: 2.1rem; border-radius: 0.6rem; padding: 0.15rem; font-size: 0.7rem; }
+.landing-nav__links { display: flex; align-items: center; gap: 0.25rem; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.landing-nav__link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.9rem; border-radius: 999px; color: #334155; text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
+.landing-nav__link:hover { background: #f1f5f9; color: #0f172a; }
+.landing-nav__link:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+.landing-nav__aduan, .landing-nav__aduan:hover { background: #0d9488; color: #fff; }
+.landing-nav__aduan:hover { background: #0f766e; }
+
+.landing-panel { position: absolute; top: 5.5rem; left: clamp(0.75rem, 2vw, 1.25rem); z-index: 20; width: min(24.5rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 7rem); overflow-y: auto; padding: 1.4rem 1.4rem 1.25rem; border: 1px solid rgb(226 232 240 / 0.9); border-radius: 1.5rem; background: rgb(255 255 255 / 0.96); box-shadow: 0 1rem 2.5rem rgb(15 23 42 / 0.14); backdrop-filter: blur(14px); }
+.landing-panel__handle { display: none; }
+.landing-title { color: #0f172a; font-size: 1.45rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; }
+.landing-lead { margin-top: 1rem; color: #475569; font-size: 0.875rem; line-height: 1.6; }
+/* Blok beranimasi (transform) membentuk stacking context sendiri; z-index pencarian harus di atas ringkasan di bawahnya. */
+.landing-search { position: relative; z-index: 30; margin-top: 1rem; }
 .landing-search__field { position: relative; }
 .landing-search__icon { position: absolute; top: 50%; left: 1rem; width: 1.15rem; height: 1.15rem; color: #94a3b8; transform: translateY(-50%); pointer-events: none; }
-.landing-search__input { width: 100%; min-height: 3.25rem; padding: 0 1rem 0 2.75rem; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 0.9rem; background: rgb(255 255 255 / 0.06); color: #f8fafc; font-size: 0.95rem; transition: border-color 160ms ease, background-color 160ms ease; }
+.landing-search__input { width: 100%; min-height: 3rem; padding: 0 1rem 0 2.75rem; border: 1px solid #e2e8f0; border-radius: 0.9rem; background: #f8fafc; color: #0f172a; font-size: 0.9rem; transition: border-color 160ms ease, background-color 160ms ease; }
 .landing-search__input::placeholder { color: #94a3b8; }
-.landing-search__input:focus { outline: none; border-color: #5eead4; background: rgb(255 255 255 / 0.09); box-shadow: 0 0 0 3px rgb(94 234 212 / 0.25); }
-.landing-search__results { position: absolute; top: calc(100% + 0.4rem); left: 0; right: 0; z-index: 40; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.14); border-radius: 0.9rem; background: #111a2e; box-shadow: 0 1rem 2.5rem rgb(3 10 24 / 0.45); }
+.landing-search__input:focus { outline: none; border-color: #14b8a6; background: #fff; box-shadow: 0 0 0 3px rgb(20 184 166 / 0.2); }
+.landing-search__results { position: absolute; top: calc(100% + 0.4rem); left: 0; right: 0; z-index: 40; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 0.9rem; background: #fff; box-shadow: 0 1rem 2rem rgb(15 23 42 / 0.16); }
 .landing-search__result { display: grid; align-items: center; gap: 0.1rem 0.75rem; grid-template-columns: minmax(0, 1fr) auto; width: 100%; min-height: 3rem; padding: 0.6rem 0.9rem; text-align: left; cursor: pointer; }
-.landing-search__result:hover, .landing-search__result:focus-visible { background: rgb(94 234 212 / 0.1); outline: none; }
-.landing-search__code { color: #f8fafc; font-size: 0.875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.landing-search__address { grid-column: 1; overflow: hidden; color: #94a3b8; font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
-.landing-search__status { grid-column: 2; grid-row: 1 / span 2; padding: 0.15rem 0.55rem; border-radius: 999px; background: rgb(255 255 255 / 0.08); color: #e2e8f0; font-size: 0.72rem; font-weight: 700; }
-.landing-search__status--baik { background: rgb(20 184 166 / 0.18); color: #5eead4; }
-.landing-search__status--perbaikan { background: rgb(245 158 11 / 0.18); color: #fcd34d; }
-.landing-search__status--rusak { background: rgb(239 68 68 / 0.2); color: #fca5a5; }
-.landing-search__empty { padding: 0.85rem 0.9rem; color: #94a3b8; font-size: 0.85rem; }
-[data-landing-reveal="search"] { animation-delay: 130ms; }
-[data-landing-reveal="actions"] { animation-delay: 150ms; }
-@media (max-width: 1023px) {
-    .landing-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-    .landing-hero__panel { padding: 6rem clamp(1rem, 4vw, 2rem) 1.5rem; }
-    .landing-hero__map-wrap { grid-column: 1; grid-row: 2; height: 26rem; margin: 0 0.75rem 0.75rem; }
+.landing-search__result:hover, .landing-search__result:focus-visible { background: #f0fdfa; outline: none; }
+.landing-search__code { color: #0f172a; font-size: 0.875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.landing-search__address { grid-column: 1; overflow: hidden; color: #64748b; font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
+.landing-search__status { grid-column: 2; grid-row: 1 / span 2; padding: 0.15rem 0.55rem; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 0.72rem; font-weight: 700; }
+.landing-search__status--baik { background: #ccfbf1; color: #0f766e; }
+.landing-search__status--perbaikan { background: #fef3c7; color: #b45309; }
+.landing-search__status--rusak { background: #fee2e2; color: #b91c1c; }
+.landing-search__empty { padding: 0.85rem 0.9rem; color: #64748b; font-size: 0.85rem; }
+.landing-summary { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid #e2e8f0; }
+.landing-summary__head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.landing-summary__title { color: #475569; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.landing-summary__meta { color: #64748b; font-size: 0.75rem; }
+.landing-summary__loading { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; color: #64748b; font-size: 0.8rem; }
+.landing-summary__error { margin-top: 0.75rem; color: #b91c1c; font-size: 0.8rem; }
+.landing-summary__empty { margin-top: 0.75rem; color: #64748b; font-size: 0.85rem; }
+.landing-summary__note { margin-top: 0.75rem; color: #64748b; font-size: 0.72rem; line-height: 1.45; }
+.landing-stats { display: grid; gap: 0.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0.75rem; }
+.landing-stat { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.8rem 0.85rem; border-radius: 0.9rem; background: #f1f5f9; }
+.landing-stat--rusak { background: #fef2f2; }
+.landing-stat__value { color: #0f172a; font-size: 1.6rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.landing-stat--rusak .landing-stat__value { color: #b91c1c; }
+.landing-stat__label { color: #64748b; font-size: 0.72rem; font-weight: 600; }
+.landing-conditions { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 0.75rem; color: #475569; font-size: 0.78rem; }
+.landing-conditions span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.landing-conditions strong { color: #0f172a; font-variant-numeric: tabular-nums; }
+.landing-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1.25rem; }
+.landing-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.875rem; padding: 0 1.1rem; border: 1px solid #0d9488; border-radius: 0.85rem; background: #0d9488; color: #fff; font-size: 0.875rem; font-weight: 700; text-decoration: none; transition: background-color 160ms ease, border-color 160ms ease; }
+.landing-button:hover { border-color: #0f766e; background: #0f766e; }
+.landing-button:focus-visible { outline: 3px solid #5eead4; outline-offset: 2px; }
+.landing-button--ghost { border-color: #cbd5e1; background: #fff; color: #0f172a; }
+.landing-button--ghost:hover { border-color: #94a3b8; background: #f8fafc; }
+.landing-spinner { width: 1.1rem; height: 1.1rem; border: 3px solid #e2e8f0; border-top-color: #14b8a6; border-radius: 999px; animation: dashboard-spin 700ms linear infinite; }
+.landing-retry { min-height: 2.25rem; margin-top: 0.55rem; padding: 0 0.9rem; border-radius: 0.55rem; background: #0d9488; color: #fff; font-size: 0.76rem; font-weight: 700; }
+.landing-retry:hover { background: #0f766e; }
+.landing-legend { position: absolute; right: 4.25rem; bottom: 1.25rem; z-index: 15; display: flex; gap: 0.9rem; padding: 0.55rem 0.9rem; border: 1px solid rgb(226 232 240 / 0.9); border-radius: 999px; background: rgb(255 255 255 / 0.94); color: #334155; font-size: 0.72rem; font-weight: 600; box-shadow: 0 0.5rem 1.25rem rgb(15 23 42 / 0.1); backdrop-filter: blur(8px); }
+.landing-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.landing-steps { display: grid; gap: 1rem; }
+.landing-steps li { display: flex; gap: 0.9rem; }
+.landing-steps li > span { display: grid; flex: none; width: 2rem; height: 2rem; place-items: center; border-radius: 999px; background: #ccfbf1; color: #0f766e; font-size: 0.85rem; font-weight: 700; }
+.landing-steps strong { color: #0f172a; font-size: 0.95rem; }
+.landing-steps p { margin-top: 0.2rem; color: #475569; font-size: 0.85rem; line-height: 1.55; }
+@media (min-width: 768px) and (max-width: 1023px) {
+    .landing-panel { width: 21rem; }
+    .landing-legend { gap: 0.6rem; font-size: 0.65rem; }
 }
-.landing-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; padding: 3rem 1.5rem; text-align: center; color: #64748b; font-size: 0.875rem; }
-.landing-spinner { width: 1.1rem; height: 1.1rem; border: 3px solid rgb(255 255 255 / 0.35); border-top-color: #5eead4; border-radius: 999px; animation: dashboard-spin 700ms linear infinite; }
-.landing-retry { min-height: 2.25rem; margin-top: 0.55rem; padding: 0 0.9rem; border: 0; border-radius: 0.55rem; background: #5eead4; color: #0b1120; font-size: 0.76rem; font-weight: 700; }
-.landing-retry:hover { background: #99f6e4; }
-html:has(.landing-page) { scroll-behavior: smooth; }
-.landing-shell { display: flex; min-height: 100dvh; flex-direction: column; }
-.landing-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
-.landing-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.875rem; padding: 0 1.35rem; border: 1px solid #5eead4; border-radius: 999px; background: #5eead4; color: #0b1120; font-size: 0.875rem; font-weight: 700; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease; }
-.landing-button:hover { background: #99f6e4; border-color: #99f6e4; }
-.landing-button:active { transform: translateY(1px); }
-.landing-button:focus-visible { outline: 3px solid #99f6e4; outline-offset: 3px; }
-.landing-button--ghost { border-color: rgb(255 255 255 / 0.4); background: rgb(11 17 32 / 0.45); color: #f1f5f9; backdrop-filter: blur(6px); }
-.landing-button--ghost:hover { border-color: rgb(255 255 255 / 0.7); background: rgb(11 17 32 / 0.7); }
-
-/* Sections below the map hero share one container width with the floating nav. */
-.landing-section { padding: clamp(3.5rem, 7vw, 5.5rem) clamp(1rem, 3vw, 1.75rem); color: #e2e8f0; }
-.landing-container { width: min(100%, 80rem); margin-inline: auto; }
-.landing-heading { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; color: #f8fafc; }
-.landing-section__lead { margin-top: 0.75rem; max-width: 36rem; font-size: 1rem; line-height: 1.65; color: #94a3b8; }
-.landing-status { background: #0b1120; border-bottom: 1px solid rgb(148 163 184 / 0.12); }
-.landing-status__grid { display: grid; gap: 2rem; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
-.landing-status__list { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.landing-status__item { padding: 1.1rem 1.25rem; border: 1px solid rgb(148 163 184 / 0.16); border-left-width: 4px; border-radius: 1rem; background: #0f172a; }
-.landing-status__item dt { font-size: 0.875rem; font-weight: 600; color: #cbd5e1; }
-.landing-status__item dd { margin-top: 0.35rem; font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); font-weight: 700; line-height: 1; color: #f8fafc; font-variant-numeric: tabular-nums; }
-.landing-status__item--baik { border-left-color: #2dd4bf; }
-.landing-status__item--perbaikan { border-left-color: #fbbf24; }
-.landing-status__item--rusak { border-left-color: #ef4444; }
-.landing-steps { background: #0f172a; }
-.landing-steps__list { position: relative; display: grid; gap: 2rem; margin-top: 2.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); counter-reset: none; }
-.landing-steps__list::before { content: ""; position: absolute; top: 1.25rem; left: 1.25rem; right: calc(33.333% - 1.25rem); height: 2px; background: linear-gradient(90deg, #5eead4, rgb(94 234 212 / 0.15)); }
-.landing-step { position: relative; }
-.landing-step__number { position: relative; display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 2px solid #5eead4; border-radius: 999px; background: #0f172a; color: #5eead4; font-size: 1rem; font-weight: 700; }
-.landing-step__title { margin-top: 1.1rem; font-size: 1.05rem; font-weight: 650; color: #f8fafc; }
-.landing-step__body { margin-top: 0.45rem; max-width: 20rem; font-size: 0.95rem; line-height: 1.6; color: #94a3b8; }
-.landing-cta { background: #0f172a; padding-top: 0; }
-.landing-cta__panel { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem 2.5rem; flex-wrap: wrap; padding: clamp(1.75rem, 4vw, 2.75rem); border: 1px solid rgb(94 234 212 / 0.28); border-radius: 1.25rem; background: radial-gradient(120% 140% at 0% 0%, rgb(20 184 166 / 0.22), transparent 55%), #0b1120; }
-.landing-cta__panel .landing-section__lead { color: #cbd5e1; }
-@supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-        .landing-reveal { animation: landing-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
-    }
-}
-
-.landing-footer { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; flex-wrap: wrap; border-top: 1px solid rgb(148 163 184 / 0.16); background: #0b1120; padding: 1.5rem clamp(1rem, 3vw, 2.25rem); color: #94a3b8; font-size: 0.8rem; line-height: 1.5; }
-.landing-footer__identity { display: flex; align-items: center; gap: 0.6rem; }
-.landing-footer__identity > div { margin-left: 0.35rem; }
-.landing-footer__logo { width: auto; height: 2.5rem; }
-.landing-footer__links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
-.landing-footer__links a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #cbd5e1; text-decoration: none; transition: color 160ms ease; }
-.landing-footer__links a:hover { color: #5eead4; }
-.landing-footer__links a:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
-.landing-footer__brand { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; }
-.landing-footer__brand strong { color: #f1f5f9; }
-.landing-footer__meta { margin-top: 0.1rem; color: #94a3b8; }
-.landing-map .asset-marker { opacity: 0.72; filter: drop-shadow(0 2px 2px rgb(15 23 42 / 0.18)); }
-.landing-map .asset-marker:hover { opacity: 0.95; filter: drop-shadow(0 3px 3px rgb(15 23 42 / 0.24)); }
+/* Ponsel: panel menjadi lembar bawah yang bisa diciutkan; kontrol zoom pindah ke atas agar tidak tertutup. */
 @media (max-width: 767px) {
-    .landing-status__grid { grid-template-columns: minmax(0, 1fr); }
-    .landing-status__list { gap: 0.6rem; }
-    .landing-status__item { padding: 0.9rem 0.85rem; }
-    .landing-steps__list { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
-    .landing-steps__list::before { top: 1.25rem; bottom: 1.25rem; left: calc(1.25rem - 1px); right: auto; width: 2px; height: auto; background: linear-gradient(180deg, #5eead4, rgb(94 234 212 / 0.15)); }
-    .landing-step { padding-left: 3.5rem; }
-    .landing-step__number { position: absolute; top: 0; left: 0; }
-    .landing-step__title { margin-top: 0.4rem; }
-    .landing-cta__panel .landing-button { width: 100%; }
-    .landing-footer { align-items: flex-start; flex-direction: column; gap: 0.7rem; padding: 1.25rem 1rem; }
-    .landing-legend { gap: 0.6rem; padding: 0.45rem 0.75rem; font-size: 0.65rem; }
-    .landing-nav__bar { padding: 0.35rem 0.35rem 0.35rem 0.6rem; }
-    .landing-nav__links a { padding: 0 0.65rem; min-height: 2.25rem; font-size: 0.75rem; }
+    .landing-nav { top: 0.6rem; }
+    .landing-nav__bar { gap: 0.5rem; padding: 0.35rem 0.35rem 0.35rem 0.6rem; }
+    .landing-nav__link { min-height: 2.5rem; padding: 0 0.7rem; font-size: 0.75rem; }
+    .landing-nav__link--secondary { display: none; }
     .landing-nav__bar .auth-brand strong { font-size: 0.75rem; }
     .landing-nav__bar .auth-brand small { font-size: 0.58rem; }
     .auth-brand__mark--nav { width: 1.85rem; height: 1.85rem; }
     .auth-brand__mark--nav:has(img) { height: auto; }
     .auth-brand__mark--nav:has(img) img { height: 1.65rem; }
-    .landing-stat__value { font-size: clamp(1.35rem, 1.1rem + 2vw, 1.75rem); }
+    .landing-legend { top: 4.4rem; right: auto; bottom: auto; left: 0.6rem; gap: 0.55rem; padding: 0.4rem 0.7rem; font-size: 0.65rem; }
+        .landing-shell .leaflet-bottom.leaflet-right { top: 7rem; bottom: auto; }
+    .landing-panel { top: auto; right: 0; bottom: 0; left: 0; width: 100%; max-height: 62dvh; padding: 0.4rem 1rem calc(1rem + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: 1.25rem 1.25rem 0 0; }
+    .landing-panel__handle { display: flex; justify-content: center; width: 100%; height: 1.4rem; margin-bottom: 0.25rem; }
+    .landing-panel__handle::before { content: ""; width: 2.75rem; height: 0.3rem; margin-top: 0.4rem; border-radius: 999px; background: #cbd5e1; }
+        .landing-title { margin-top: 0; font-size: 1.05rem; }
+    .landing-search { margin-top: 0.75rem; }
+    .landing-panel.is-collapsed .landing-panel__body { display: none; }
+    .landing-stat { padding: 0.7rem; }
+    .landing-stat__value { font-size: 1.35rem; }
 }
-/* Two nav links + brand text need ~336px; on 360px phones keep only the logos (the hero names the service). */
+/* Dua tautan + nama merek butuh ~336px; di ponsel 360px cukup tampilkan logo. */
 @media (max-width: 399px) {
     .landing-nav__bar .auth-brand > span:last-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     .landing-spinner { animation: none; }
-    .landing-stat__value { transition: none; }
-    .landing-summary__panel { transition: none; }
-    .landing-nav__links a { transition: none; }
-    .landing-button, .landing-footer__links a { transition: none; }
-    html:has(.landing-page) { scroll-behavior: auto; }
+    .landing-nav__link, .landing-button, .landing-search__input { transition: none; }
     .asset-marker { transition: none; }
 }
 

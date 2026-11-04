@@ -11,7 +11,10 @@
 <body class="landing-page">
     @include('components.asset-marker')
 
+    {{-- Peta penuh satu layar: semua kontrol mengambang di atas peta dengan panel terang. --}}
     <div class="landing-shell" x-data="publicAssetDirectory()" x-init="init()">
+        <div id="landing-asset-map" class="landing-map" role="region" aria-label="Peta lokasi aset LPJU dan rambu Kabupaten Kebumen"></div>
+
         <header class="landing-nav">
             <div class="landing-nav__bar" data-landing-reveal="nav">
                 <a href="{{ route('home') }}" class="auth-brand" aria-label="LPJU dan Rambu Kabupaten Kebumen">
@@ -22,191 +25,117 @@
                     <span><strong>LPJU &amp; Rambu</strong><small>Kabupaten Kebumen</small></span>
                 </a>
                 <nav class="landing-nav__links" aria-label="Tautan utama">
-                    <a href="{{ route('complaints.track') }}">Cek aduan</a>
-                    <a href="{{ route('complaints.create') }}" class="landing-nav__aduan">Kirim aduan</a>
+                    <button type="button" @click="howToOpen = true" class="landing-nav__link landing-nav__link--secondary">Cara melapor</button>
+                    <a href="{{ route('complaints.track') }}" class="landing-nav__link">Cek aduan</a>
+                    <a href="{{ route('complaints.create') }}" class="landing-nav__link landing-nav__aduan">Kirim aduan</a>
                 </nav>
             </div>
         </header>
 
-        {{-- Hero terbagi: panel konten di kiri, peta aset nyata di kanan (marker = komponen bersama). --}}
-        <section id="peta" class="landing-hero" aria-label="Peta sebaran aset Kabupaten Kebumen">
-            <div class="landing-hero__map-wrap">
-                <div id="landing-asset-map" class="landing-hero__map landing-map" role="region" aria-label="Peta lokasi aset LPJU dan rambu"></div>
-                <div class="landing-legend" data-landing-reveal="legend">
-                    <span><i class="auth-legend-dot auth-legend-dot--baik" aria-hidden="true"></i>Baik</span>
-                    <span><i class="auth-legend-dot auth-legend-dot--perbaikan" aria-hidden="true"></i>Perbaikan</span>
-                    <span><i class="auth-legend-dot auth-legend-dot--rusak" aria-hidden="true"></i>Rusak</span>
-                    <span><i class="legend-complaint-badge" aria-hidden="true"></i>Aduan baru</span>
+        <aside class="landing-panel" :class="!sheetOpen && 'is-collapsed'" data-landing-reveal="content" aria-labelledby="landing-title">
+            <button type="button" class="landing-panel__handle" @click="sheetOpen = !sheetOpen" :aria-expanded="sheetOpen.toString()" aria-controls="landing-panel-body">
+                <span class="sr-only" x-text="sheetOpen ? 'Sembunyikan panel' : 'Tampilkan panel'"></span>
+            </button>
+            <h1 id="landing-title" class="landing-title">Lihat kondisi LPJU dan rambu, laporkan kalau ada masalah</h1>
+
+            {{-- Pencarian: cari kode aset atau nama jalan, peta langsung menuju asetnya. --}}
+            <div class="landing-search" @click.outside="query = ''">
+                <label for="landing-search-input" class="sr-only">Cari aset di peta</label>
+                <div class="landing-search__field">
+                    <svg class="landing-search__icon" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m21 21-5.2-5.2M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" /></svg>
+                    <input id="landing-search-input" type="search" x-model="query" @focus="sheetOpen = true" @keydown.enter.prevent="searchResults.length && focusResult(searchResults[0])" @keydown.escape="query = ''" class="landing-search__input" placeholder="Cari kode aset atau nama jalan" autocomplete="off" aria-controls="landing-search-results" :aria-expanded="query.trim().length >= 2">
                 </div>
+                <ul id="landing-search-results" x-cloak x-show="query.trim().length >= 2" class="landing-search__results" role="listbox" aria-label="Hasil pencarian aset">
+                    <template x-for="result in searchResults" :key="result.key">
+                        <li role="option">
+                            <button type="button" class="landing-search__result" @click="focusResult(result)">
+                                <span class="landing-search__code" x-text="result.kode"></span>
+                                <span class="landing-search__address" x-text="result.alamat || 'Alamat belum tercatat'"></span>
+                                <span class="landing-search__status" :class="`landing-search__status--${result.status}`" x-text="statusText(result.status)"></span>
+                            </button>
+                        </li>
+                    </template>
+                    <li x-show="!searchResults.length" class="landing-search__empty">Aset tidak ditemukan.</li>
+                </ul>
             </div>
 
-            <div class="landing-hero__panel">
-                <div class="landing-hero__content" data-landing-reveal="content">
-                    <p class="landing-kicker">Layanan publik Kabupaten Kebumen</p>
-                    <h1 class="landing-title">Lihat kondisi LPJU dan rambu, laporkan kalau ada masalah</h1>
-                    <p class="landing-lead">
-                        Lokasi dan status Lampu Penerangan Jalan Umum (LPJU) serta rambu Kebumen dalam satu peta.
-                        Ada yang padam atau rusak? Laporkan langsung dari sini.
-                    </p>
-                </div>
+            <div id="landing-panel-body" class="landing-panel__body">
+                <p class="landing-lead">
+                    Lokasi dan status Lampu Penerangan Jalan Umum (LPJU) serta rambu Kebumen dalam satu peta.
+                    Ada yang padam atau rusak? Laporkan langsung dari sini, tanpa membuat akun.
+                </p>
 
-                {{-- Pencarian ala FixMyStreet: cari kode aset atau nama jalan, peta langsung menuju asetnya. --}}
-                <div class="landing-search" data-landing-reveal="search" @click.outside="query = ''">
-                    <label for="landing-search-input" class="landing-search__label">Cari aset di peta</label>
-                    <div class="landing-search__field">
-                        <svg class="landing-search__icon" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m21 21-5.2-5.2M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" /></svg>
-                        <input id="landing-search-input" type="search" x-model="query" @keydown.enter.prevent="searchResults.length && focusResult(searchResults[0])" @keydown.escape="query = ''" class="landing-search__input" placeholder="Kode aset atau nama jalan, mis. LPJU-0001" autocomplete="off" aria-controls="landing-search-results" :aria-expanded="query.trim().length >= 2">
-                    </div>
-                    <ul id="landing-search-results" x-cloak x-show="query.trim().length >= 2" class="landing-search__results" role="listbox" aria-label="Hasil pencarian aset">
-                        <template x-for="result in searchResults" :key="result.key">
-                            <li role="option">
-                                <button type="button" class="landing-search__result" @click="focusResult(result)">
-                                    <span class="landing-search__code" x-text="result.kode"></span>
-                                    <span class="landing-search__address" x-text="result.alamat || 'Alamat belum tercatat'"></span>
-                                    <span class="landing-search__status" :class="`landing-search__status--${result.status}`" x-text="statusText(result.status)"></span>
-                                </button>
-                            </li>
-                        </template>
-                        <li x-show="!searchResults.length" class="landing-search__empty">Aset tidak ditemukan.</li>
-                    </ul>
-                </div>
-
-                <div class="landing-actions" data-landing-reveal="actions">
-                    <a href="{{ route('complaints.create') }}" class="landing-button">Kirim aduan</a>
-                    <a href="#cara-melapor" class="landing-button landing-button--ghost">Cara melapor</a>
-                </div>
-
-                <div class="landing-summary" data-landing-reveal="summary" aria-labelledby="ringkasan-aset">
-                    <div class="landing-summary__panel">
+                <section class="landing-summary" aria-labelledby="ringkasan-aset">
+                    <div class="landing-summary__head">
                         <p id="ringkasan-aset" class="landing-summary__title">Ringkasan aset</p>
                         <p class="landing-summary__meta" x-text="summaryLabel" aria-live="polite">Memuat...</p>
-
-                        <div x-show="loading" class="landing-summary__loading" x-cloak>
-                            <span class="landing-spinner" aria-hidden="true"></span>
-                            <span>Memuat...</span>
-                        </div>
-
-                        <div x-cloak x-show="!loading && error" role="alert" class="landing-summary__error">
-                            <p x-text="error"></p>
-                            <button type="button" @click="retry()" class="landing-retry">Coba lagi</button>
-                        </div>
-
-                        <div x-cloak x-show="!loading && !error && total === 0" class="landing-summary__empty">
-                            Belum ada aset yang terdaftar.
-                        </div>
-
-                        <div x-cloak x-show="!loading && !error && total > 0" class="landing-stats">
-                            <div class="landing-stat">
-                                <span class="landing-stat__value" x-text="display.lpju">0</span>
-                                <span class="landing-stat__label">LPJU</span>
-                            </div>
-                            <div class="landing-stat">
-                                <span class="landing-stat__value" x-text="display.rambu">0</span>
-                                <span class="landing-stat__label">Rambu</span>
-                            </div>
-                            <div class="landing-stat">
-                                <span class="landing-stat__value" x-text="display.rusak">0</span>
-                                <span class="landing-stat__label">Rusak</span>
-                            </div>
-                        </div>
-
-                        <p x-cloak x-show="!loading && !error && truncated" class="landing-summary__note">
-                            Peta menampilkan <span x-text="loadedRows">0</span> aset yang memiliki titik lokasi dari <span x-text="total">0</span> aset terdaftar.
-                        </p>
                     </div>
+
+                    <div x-show="loading" class="landing-summary__loading" x-cloak>
+                        <span class="landing-spinner" aria-hidden="true"></span>
+                        <span>Memuat...</span>
+                    </div>
+
+                    <div x-cloak x-show="!loading && error" role="alert" class="landing-summary__error">
+                        <p x-text="error"></p>
+                        <button type="button" @click="retry()" class="landing-retry">Coba lagi</button>
+                    </div>
+
+                    <p x-cloak x-show="!loading && !error && total === 0" class="landing-summary__empty">Belum ada aset yang terdaftar.</p>
+
+                    <div x-cloak x-show="!loading && !error && total > 0" class="landing-stats">
+                        <div class="landing-stat">
+                            <span class="landing-stat__value" x-text="display.lpju">0</span>
+                            <span class="landing-stat__label">LPJU</span>
+                        </div>
+                        <div class="landing-stat">
+                            <span class="landing-stat__value" x-text="display.rambu">0</span>
+                            <span class="landing-stat__label">Rambu</span>
+                        </div>
+                        <div class="landing-stat landing-stat--rusak">
+                            <span class="landing-stat__value" x-text="display.rusak">0</span>
+                            <span class="landing-stat__label">Rusak</span>
+                        </div>
+                    </div>
+
+                    <div x-cloak x-show="!loading && !error && total > 0" class="landing-conditions" aria-label="Kondisi aset">
+                        <span><i class="auth-legend-dot auth-legend-dot--baik" aria-hidden="true"></i>Baik <strong x-text="statusCounts.baik">0</strong></span>
+                        <span><i class="auth-legend-dot auth-legend-dot--perbaikan" aria-hidden="true"></i>Perbaikan <strong x-text="statusCounts.perbaikan">0</strong></span>
+                        <span><i class="auth-legend-dot auth-legend-dot--rusak" aria-hidden="true"></i>Rusak <strong x-text="statusCounts.rusak">0</strong></span>
+                    </div>
+
+                    <p x-cloak x-show="!loading && !error && truncated" class="landing-summary__note" x-text="statusLabel"></p>
+                </section>
+
+                <div class="landing-actions">
+                    <a href="{{ route('complaints.create') }}" class="landing-button">Kirim aduan</a>
+                    <button type="button" @click="howToOpen = true" class="landing-button landing-button--ghost">Cara melapor</button>
                 </div>
             </div>
-        </section>
+        </aside>
 
-        {{-- Kondisi aset dihitung dari baris marker yang sudah dimuat untuk peta. --}}
-        <section class="landing-section landing-status" aria-labelledby="kondisi-aset">
-            <div class="landing-container landing-status__grid landing-reveal">
-                <div>
-                    <h2 id="kondisi-aset" class="landing-heading">Kondisi aset di lapangan</h2>
-                    <p class="landing-section__lead" x-text="statusLabel" aria-live="polite">Memuat...</p>
-                </div>
-                <dl class="landing-status__list">
-                    <div class="landing-status__item landing-status__item--baik">
-                        <dt>Baik</dt>
-                        <dd x-text="loading ? '-' : statusCounts.baik">-</dd>
-                    </div>
-                    <div class="landing-status__item landing-status__item--perbaikan">
-                        <dt>Perbaikan</dt>
-                        <dd x-text="loading ? '-' : statusCounts.perbaikan">-</dd>
-                    </div>
-                    <div class="landing-status__item landing-status__item--rusak">
-                        <dt>Rusak</dt>
-                        <dd x-text="loading ? '-' : statusCounts.rusak">-</dd>
-                    </div>
-                </dl>
-            </div>
-        </section>
+        <div class="landing-legend" data-landing-reveal="legend" aria-label="Keterangan warna marker">
+            <span><i class="auth-legend-dot auth-legend-dot--baik" aria-hidden="true"></i>Baik</span>
+            <span><i class="auth-legend-dot auth-legend-dot--perbaikan" aria-hidden="true"></i>Perbaikan</span>
+            <span><i class="auth-legend-dot auth-legend-dot--rusak" aria-hidden="true"></i>Rusak</span>
+            <span><i class="legend-complaint-badge" aria-hidden="true"></i>Aduan baru</span>
+        </div>
 
-        <section id="cara-melapor" class="landing-section landing-steps" aria-labelledby="cara-melapor-judul">
-            <div class="landing-container landing-reveal">
-                <h2 id="cara-melapor-judul" class="landing-heading">Melapor cukup tiga langkah</h2>
-                <p class="landing-section__lead">Tanpa membuat akun. Aduan langsung masuk ke petugas Dinas Perhubungan.</p>
-                <ol class="landing-steps__list">
-                    <li class="landing-step">
-                        <span class="landing-step__number" aria-hidden="true">1</span>
-                        <h3 class="landing-step__title">Temukan asetnya</h3>
-                        <p class="landing-step__body">Pindai kode QR yang tertempel di tiang lampu atau rambu, atau pilih asetnya dari peta.</p>
-                    </li>
-                    <li class="landing-step">
-                        <span class="landing-step__number" aria-hidden="true">2</span>
-                        <h3 class="landing-step__title">Isi formulir aduan</h3>
-                        <p class="landing-step__body">Pilih jenis masalah, tulis keterangan singkat, dan lampirkan foto bila ada.</p>
-                    </li>
-                    <li class="landing-step">
-                        <span class="landing-step__number" aria-hidden="true">3</span>
-                        <h3 class="landing-step__title">Petugas menindaklanjuti</h3>
-                        <p class="landing-step__body">Petugas mengonfirmasi aduan, memperbaiki asetnya, lalu menandainya selesai. Warna marker di peta ikut berubah.</p>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-        <section class="landing-section landing-cta" aria-labelledby="ajakan-aduan">
-            <div class="landing-container landing-cta__panel landing-reveal">
-                <div>
-                    <h2 id="ajakan-aduan" class="landing-heading">Melihat lampu padam atau rambu rusak?</h2>
-                    <p class="landing-section__lead">Foto dan lokasi yang jelas memudahkan petugas memeriksa aduan Anda.</p>
-                </div>
+        <x-modal show="howToOpen" close="howToOpen = false" title="Melapor cukup tiga langkah" description="Tanpa membuat akun. Aduan langsung masuk ke petugas Dinas Perhubungan." class="max-w-lg">
+            <ol class="landing-steps">
+                <li><span aria-hidden="true">1</span><div><strong>Temukan asetnya</strong><p>Pindai kode QR yang tertempel di tiang lampu atau rambu, atau pilih asetnya dari peta.</p></div></li>
+                <li><span aria-hidden="true">2</span><div><strong>Isi formulir aduan</strong><p>Pilih jenis masalah, tulis keterangan singkat, dan lampirkan foto bila ada.</p></div></li>
+                <li><span aria-hidden="true">3</span><div><strong>Petugas menindaklanjuti</strong><p>Petugas mengonfirmasi aduan, memperbaiki asetnya, lalu menandainya selesai. Warna marker di peta ikut berubah.</p></div></li>
+            </ol>
+            <x-slot:footer>
+                <a href="{{ route('complaints.track') }}" class="landing-button landing-button--ghost">Cek status aduan</a>
                 <a href="{{ route('complaints.create') }}" class="landing-button">Kirim aduan</a>
-            </div>
-        </section>
+            </x-slot:footer>
+        </x-modal>
 
-        <footer class="landing-footer">
-            <div class="landing-footer__identity">
-                <img src="{{ asset('images/logo-kabupaten-kebumen.png') }}" alt="Logo Kabupaten Kebumen" class="landing-footer__logo" loading="lazy">
-                <img src="{{ asset('images/logo-dishub.png') }}" alt="Logo Dinas Perhubungan" class="landing-footer__logo" loading="lazy">
-                <div>
-                    <p class="landing-footer__brand"><strong>LPJU &amp; Rambu Kabupaten Kebumen</strong></p>
-                    <p class="landing-footer__meta">Sistem pemantauan aset Dinas Perhubungan <span aria-hidden="true">&bull;</span> {{ now()->year }}</p>
-                </div>
-            </div>
-            <nav class="landing-footer__links" aria-label="Tautan footer">
-                <a href="#peta">Peta aset</a>
-                <a href="#cara-melapor">Cara melapor</a>
-                <a href="{{ route('complaints.create') }}">Kirim aduan</a>
-                <a href="{{ route('complaints.track') }}">Cek status aduan</a>
-            </nav>
-        </footer>
     </div>
 
 <script>
-// Refresh selalu mulai dari atas: browser tidak mengembalikan posisi scroll lama,
-// dan tautan di dalam halaman menggulir tanpa menambahkan #anchor ke URL.
-if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
-document.addEventListener('click', (event) => {
-    const link = event.target.closest('a[href^="#"]');
-    const target = link && document.getElementById(link.getAttribute('href').slice(1));
-    if (!target) return;
-    event.preventDefault();
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-});
-
 function publicAssetDirectory() {
     // Marker dan cluster Leaflet disimpan di luar state Alpine agar tidak dibungkus proxy reaktif.
     const landingMarkers = new Map();
@@ -214,6 +143,9 @@ function publicAssetDirectory() {
 
     return {
         query: '',
+        howToOpen: false,
+        // Di ponsel panel menjadi lembar bawah yang mulai diciutkan (judul + pencarian) agar peta terlihat penuh.
+        sheetOpen: !(window.matchMedia && window.matchMedia('(max-width: 767px)').matches),
         loading: true,
         error: '',
         meta: { lpju: 0, rambu: 0 },
@@ -250,11 +182,10 @@ function publicAssetDirectory() {
             const marker = landingMarkers.get(result.key);
             this.query = '';
             if (!marker || !this.map || !assetLayer) return;
+            // Di ponsel panel diciutkan dulu agar aset yang dituju tidak tertutup panel.
+            if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) this.sheetOpen = false;
             // Marker bisa masih tergabung di cluster: perbesar sampai terlihat, baru buka popup.
             assetLayer.zoomToShowLayer(marker, () => marker.openPopup());
-            if (window.matchMedia && window.matchMedia('(max-width: 1023px)').matches) {
-                document.getElementById('landing-asset-map')?.scrollIntoView({ behavior: this.reducedMotion ? 'auto' : 'smooth', block: 'center' });
-            }
         },
         get statusCounts() {
             const counts = { baik: 0, perbaikan: 0, rusak: 0 };
@@ -376,7 +307,6 @@ function publicAssetDirectory() {
                     zoom: 11,
                     minZoom: 9,
                     maxZoom: 18,
-                    scrollWheelZoom: false,
                     zoomControl: false,
                 });
                 window.Leaflet.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -420,7 +350,13 @@ function publicAssetDirectory() {
 
             if (fit) {
                 if (points.length) {
-                    this.map.fitBounds(window.Leaflet.latLngBounds(points), { padding: [28, 28], maxZoom: 14 });
+                    // Sisakan ruang untuk panel: di kiri pada layar lebar, di bawah pada ponsel.
+                    const wide = window.matchMedia && window.matchMedia('(min-width: 768px)').matches;
+                    this.map.fitBounds(window.Leaflet.latLngBounds(points), {
+                        paddingTopLeft: wide ? [440, 96] : [24, 88],
+                        paddingBottomRight: wide ? [32, 32] : [24, 300],
+                        maxZoom: 14,
+                    });
                 } else {
                     this.map.setView(this.center, 11);
                 }

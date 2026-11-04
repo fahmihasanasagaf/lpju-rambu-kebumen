@@ -58,7 +58,7 @@ class LandingPageTest extends TestCase
         $this->assertMatchesRegularExpression('/\.auth-brand__mark--nav \{[^}]*width: 2\.1rem/s', $css);
 
         // Single-line links with 44px touch targets.
-        $this->assertMatchesRegularExpression('/\.landing-nav__links a \{[^}]*min-height: 2\.75rem/s', $css);
+        $this->assertMatchesRegularExpression('/\.landing-nav__link \{[^}]*min-height: 2\.75rem/s', $css);
         $this->assertMatchesRegularExpression('/\.landing-nav__links \{[^}]*white-space: nowrap/s', $css);
 
         // The primary intent (aduan) is one button-styled link; login stays a text link.
@@ -94,27 +94,34 @@ class LandingPageTest extends TestCase
         $this->assertStringNotContainsString('role="tablist"', $content);
     }
 
-    public function test_home_floats_the_summary_above_the_map_inside_the_hero(): void
+    public function test_home_is_a_full_screen_map_with_a_light_floating_panel(): void
     {
         $content = $this->get('/')->assertOk()->getContent();
 
-        $heroStart = strpos($content, 'class="landing-hero"');
-        $heroEnd = strpos($content, 'class="landing-footer"');
-        $this->assertNotFalse($heroStart, 'Hero section missing.');
-        $this->assertNotFalse($heroEnd, 'Footer missing.');
-        $hero = substr($content, $heroStart, $heroEnd - $heroStart);
+        $mapAt = strpos($content, 'id="landing-asset-map"');
+        $panelAt = strpos($content, 'class="landing-panel"');
+        $this->assertNotFalse($mapAt, 'Map missing.');
+        $this->assertNotFalse($panelAt, 'Floating panel missing.');
+        $this->assertGreaterThan($mapAt, $panelAt, 'The panel overlays the map (rendered after it).');
+        $this->assertGreaterThan($panelAt, strpos($content, 'class="landing-summary"'), 'Summary lives in the panel.');
+        $this->assertStringContainsString('class="landing-legend"', $content);
 
-        $mapAt = strpos($hero, 'id="landing-asset-map"');
-        $summaryAt = strpos($hero, 'class="landing-summary"');
-        $this->assertNotFalse($mapAt, 'Map must be inside the hero.');
-        $this->assertNotFalse($summaryAt, 'Summary must float over the map.');
-        $this->assertGreaterThan($mapAt, $summaryAt, 'Summary overlays the map (rendered after it).');
-        $this->assertStringContainsString('class="landing-legend"', $hero, 'Status legend stays on the hero.');
+        // Steps to report open in a dialog instead of sections below the map.
+        $this->assertStringContainsString('Melapor cukup tiga langkah', $content);
+        $this->assertStringNotContainsString('class="landing-section', $content);
+        $this->assertStringNotContainsString('class="landing-hero"', $content);
 
-        // Summary no longer sits as a separate section below the hero.
-        $outside = substr($content, $heroEnd);
-        $this->assertStringNotContainsString('class="landing-summary"', $outside);
-        $this->assertStringNotContainsString('id="ringkasan-aset"', $outside);
+        $css = file_get_contents(resource_path('css/app.css'));
+        $this->assertMatchesRegularExpression('/\.landing-page \{[^}]*height: 100dvh; overflow: hidden/s', $css);
+        $this->assertMatchesRegularExpression('/\.landing-map \{[^}]*position: absolute; inset: 0/s', $css);
+        // Light surfaces only: no dark navy page or panels.
+        preg_match_all('/\.landing-(?:page|shell|panel|nav__bar|legend) \{[^}]*\}/', $css, $rules);
+        $this->assertNotEmpty($rules[0]);
+        foreach ($rules[0] as $rule) {
+            $this->assertStringNotContainsString('#0b1120', $rule);
+            $this->assertStringNotContainsString('rgb(11 17 32', $rule);
+        }
+        $this->assertMatchesRegularExpression('/\.landing-panel \{[^}]*background: rgb\(255 255 255/s', $css);
     }
 
     public function test_home_map_uses_the_shared_marker_component_with_escaped_popups(): void
