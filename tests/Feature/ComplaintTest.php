@@ -11,6 +11,7 @@ use App\Models\SumberDana;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -18,9 +19,14 @@ class ComplaintTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** Jawaban palsu layanan reCAPTCHA untuk test di kelas ini. */
+    private bool $captchaPasses = true;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        Http::fake(['google.com/recaptcha/api/siteverify' => fn () => Http::response(['success' => $this->captchaPasses])]);
 
         $kecamatan = Kecamatan::first() ?: Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
         Desa::first() ?: Desa::create(['kd_kec' => $kecamatan->kode, 'kd_desa' => '001', 'desa' => 'Kebumen']);
@@ -33,7 +39,7 @@ class ComplaintTest extends TestCase
         $asset = $this->asset();
 
         $response = $this->post('/api/aduan', [
-            'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati',
+            'captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati',
             'nama_pelapor' => 'Warga Kebumen', 'kontak_pelapor' => '081234',
             'alamat_kejadian' => 'Jalan Kebumen', 'latitude' => '-7.678600', 'longitude' => '109.656500',
             'deskripsi' => 'Lampu tidak menyala', 'foto' => UploadedFile::fake()->image('aduan.jpg'),
@@ -49,7 +55,7 @@ class ComplaintTest extends TestCase
         $asset = $this->asset();
 
         $response = $this->postJson('/api/aduan', [
-            'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya',
+            'captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya',
             'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Keluhan',
         ]);
 
@@ -63,7 +69,7 @@ class ComplaintTest extends TestCase
     {
         $asset = $this->asset();
         $created = $this->postJson('/api/aduan', [
-            'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya',
+            'captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya',
             'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6,
             'longitude' => 109.6, 'deskripsi' => 'Keluhan',
         ])->json('id');
@@ -77,7 +83,7 @@ class ComplaintTest extends TestCase
     {
         $asset = $this->asset();
         $id = $this->postJson('/api/aduan', [
-            'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya',
+            'captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya',
             'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6,
             'longitude' => 109.6, 'deskripsi' => 'Keluhan', 'status_aduan' => 'selesai',
         ])->assertCreated()->json('id');
@@ -92,13 +98,13 @@ class ComplaintTest extends TestCase
     {
         $asset = $this->asset();
         $this->postJson('/api/aduan', [
-            'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya',
+            'captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya',
             'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => 91,
             'longitude' => 109, 'deskripsi' => 'Keluhan', 'foto' => UploadedFile::fake()->create('script.php', 10, 'application/x-php'),
         ])->assertUnprocessable()->assertJsonValidationErrors(['latitude', 'foto']);
 
         $this->postJson('/api/aduan', [
-            'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'apa saja',
+            'captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'apa saja',
             'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Keluhan',
         ])->assertUnprocessable()->assertJsonValidationErrors(['kategori_aduan']);
     }
@@ -108,7 +114,7 @@ class ComplaintTest extends TestCase
         $asset = $this->asset();
 
         $this->postJson('/api/aduan', [
-            'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya',
+            'captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya',
             'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6,
             'longitude' => 109.6, 'deskripsi' => 'Keluhan',
             'foto' => UploadedFile::fake()->create('besar.jpg', 3000, 'image/jpeg'),
@@ -148,7 +154,7 @@ class ComplaintTest extends TestCase
 
         // Jumlah tiap status sengaja berbeda: salah menghitung satu status saja
         // sudah mengubah total, jumlah selesai, maupun persentasenya.
-        $create = fn () => $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Keluhan'])
+        $create = fn () => $this->postJson('/api/aduan', ['captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Keluhan'])
             ->assertCreated()
             ->json('id');
 
@@ -179,7 +185,7 @@ class ComplaintTest extends TestCase
     public function test_status_changes_create_deduplicated_complaint_history(): void
     {
         $asset = $this->asset();
-        $id = $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Keluhan'])->json('id');
+        $id = $this->postJson('/api/aduan', ['captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Keluhan'])->json('id');
         $operator = User::factory()->create(['role' => 'operator']);
         $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/$id", ['status_aduan' => 'diproses', 'keterangan' => 'Ditindak'])->assertOk();
         $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/$id", ['status_aduan' => 'diproses'])->assertOk();
@@ -195,7 +201,7 @@ class ComplaintTest extends TestCase
     {
         $asset = $this->asset();
         $operator = User::factory()->create(['role' => 'operator']);
-        $id = $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam'])->json('id');
+        $id = $this->postJson('/api/aduan', ['captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam'])->json('id');
         $this->assertSame('baik', $asset->fresh()->status, 'A new complaint alone does not change the asset.');
 
         $expected = ['dikonfirmasi' => 'rusak', 'diproses' => 'perbaikan', 'selesai' => 'baik'];
@@ -216,12 +222,12 @@ class ComplaintTest extends TestCase
     {
         $asset = $this->asset();
         $operator = User::factory()->create(['role' => 'operator']);
-        $rejected = $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Iseng'])->json('id');
+        $rejected = $this->postJson('/api/aduan', ['captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Iseng'])->json('id');
 
         $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$rejected}", ['status_aduan' => 'ditolak'])->assertOk();
         $this->assertSame('baik', $asset->fresh()->status);
 
-        $confirmed = $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Rusak'])->json('id');
+        $confirmed = $this->postJson('/api/aduan', ['captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Rusak'])->json('id');
         $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$confirmed}", ['status_aduan' => 'dikonfirmasi'])->assertOk();
 
         // A manual override after confirmation survives re-saving the same complaint stage.
@@ -238,7 +244,7 @@ class ComplaintTest extends TestCase
         $asset = $this->asset();
 
         $this->postJson('/api/aduan', [
-            'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga',
+            'captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga',
             'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam', 'tanggal_aduan' => '2020-01-01',
         ])->assertCreated();
 
@@ -249,7 +255,7 @@ class ComplaintTest extends TestCase
     {
         $asset = $this->asset();
         $operator = User::factory()->create(['role' => 'operator']);
-        $complaint = fn (): int => $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam'])->json('id');
+        $complaint = fn (): int => $this->postJson('/api/aduan', ['captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam'])->json('id');
         $setStage = fn (int $id, string $stage) => $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => $stage])->assertOk();
         [$first, $second] = [$complaint(), $complaint()];
 
@@ -270,7 +276,7 @@ class ComplaintTest extends TestCase
     {
         $asset = $this->asset();
         $operator = User::factory()->create(['role' => 'operator']);
-        $complaint = fn (): int => $this->postJson('/api/aduan', ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam'])->json('id');
+        $complaint = fn (): int => $this->postJson('/api/aduan', ['captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam'])->json('id');
         $setStage = fn (int $id, string $stage) => $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => $stage]);
         [$finished, $rejected] = [$complaint(), $complaint()];
 
@@ -308,6 +314,23 @@ class ComplaintTest extends TestCase
             ->assertOk()
             ->assertJsonPath('total', 1)
             ->assertJsonPath('data.0.id', $complaints[1]->id);
+    }
+
+    public function test_public_complaints_need_a_passing_captcha(): void
+    {
+        $asset = $this->asset();
+        $payload = ['jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam'];
+
+        $this->postJson('/api/aduan', $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['captcha_token' => 'Centang verifikasi captcha terlebih dahulu.']);
+
+        $this->captchaPasses = false;
+        $this->postJson('/api/aduan', $payload + ['captcha_token' => 'palsu'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['captcha_token' => 'Verifikasi captcha gagal, silakan coba lagi.']);
+
+        $this->assertSame(0, Aduan::count());
     }
 
     private function asset(): Lpju

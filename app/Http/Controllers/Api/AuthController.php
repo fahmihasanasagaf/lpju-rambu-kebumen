@@ -4,12 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Http\Client\ConnectionException;
+use App\Rules\Recaptcha;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -17,7 +15,10 @@ class AuthController extends Controller
 {
     public function login(Request $request)
     {
-        $this->verifyCaptcha($request);
+        // Captcha diperiksa lebih dulu dan terpisah, agar tebakan kata sandi tanpa captcha tidak pernah dicek.
+        $request->validate([
+            'captcha_token' => ['required', 'string', new Recaptcha($request->ip())],
+        ]);
 
         $credentials = $request->validate([
             'email' => 'required|string|email',
@@ -66,44 +67,5 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return response()->json(['message' => 'Berhasil logout']);
-    }
-
-    private function verifyCaptcha(Request $request): void
-    {
-        $request->validate([
-            'captcha_token' => 'required|string',
-        ]);
-
-        try {
-            $response = Http::asForm()->timeout(5)->post('https://www.google.com/recaptcha/api/siteverify', [
-                'secret' => config('services.recaptcha.secret_key'),
-                'response' => $request->input('captcha_token'),
-                'remoteip' => $request->ip(),
-            ]);
-        } catch (ConnectionException $exception) {
-            Log::warning('reCAPTCHA verification unreachable', ['error' => $exception->getMessage()]);
-
-            throw ValidationException::withMessages([
-                'captcha_token' => ['Layanan verifikasi captcha sedang tidak dapat dihubungi, silakan coba lagi.'],
-            ]);
-        }
-
-        $result = $response->json();
-
-        Log::info('reCAPTCHA verification result', [
-            'success' => $result['success'] ?? false,
-            'hostname' => $result['hostname'] ?? null,
-            'error_codes' => $result['error-codes'] ?? [],
-        ]);
-
-        if (! ($result['success'] ?? false)) {
-            Log::warning('reCAPTCHA verification failed', [
-                'error_codes' => $result['error-codes'] ?? [],
-                'hostname' => $result['hostname'] ?? null,
-            ]);
-            throw ValidationException::withMessages([
-                'captcha_token' => ['Verifikasi captcha gagal, silakan coba lagi.'],
-            ]);
-        }
     }
 }

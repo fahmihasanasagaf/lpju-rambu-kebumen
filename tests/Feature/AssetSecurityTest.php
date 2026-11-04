@@ -37,6 +37,7 @@ class AssetSecurityTest extends TestCase
 
     public function test_aduan_rate_limit(): void
     {
+        Http::fake(['google.com/recaptcha/api/siteverify' => Http::response(['success' => true])]);
         $a = $this->lpju();
         $p = ['jenis_aset' => 'lpju', 'aset_id' => $a->id, 'nama_pelapor' => 'Warga', 'deskripsi' => 'Rusak'];
         for ($i = 0; $i < 10; $i++) {

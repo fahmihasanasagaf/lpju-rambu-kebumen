@@ -6,6 +6,9 @@
     <title>Kirim Aduan - LPJU &amp; Rambu Kabupaten Kebumen</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if (config('services.recaptcha.site_key'))
+        <script src="https://www.google.com/recaptcha/api.js?hl=id" async defer></script>
+    @endif
 </head>
 <body class="complaint-page">
     @include('components.location-marker')
@@ -152,6 +155,16 @@
                         </div>
                     </div>
                 </fieldset>
+
+                {{-- Captcha mencegah aduan palsu yang dikirim massal oleh bot. --}}
+                <div class="complaint-captcha">
+                    @if (config('services.recaptcha.site_key'))
+                        <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                    @else
+                        <p class="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">reCAPTCHA belum dikonfigurasi.</p>
+                    @endif
+                    <p x-cloak x-show="fieldErrors.captcha_token" class="field-error" x-text="fieldErrors.captcha_token"></p>
+                </div>
 
                 <button type="submit" :disabled="saving" class="complaint-button complaint-button--block">
                     <span x-text="saving ? 'Mengirim aduan...' : 'Kirim aduan'">Kirim aduan</span>
@@ -366,6 +379,14 @@ function complaintCreate() {
             Object.entries(this.form).forEach(([key, value]) => {
                 if (value !== null && value !== '') payload.append(key, value);
             });
+            const captchaToken = window.grecaptcha ? String(window.grecaptcha.getResponse()) : '';
+            if (!captchaToken) {
+                this.fieldErrors = { captcha_token: 'Centang verifikasi captcha terlebih dahulu.' };
+                this.error = 'Lengkapi verifikasi captcha sebelum mengirim aduan.';
+                this.saving = false;
+                return;
+            }
+            payload.append('captcha_token', captchaToken);
             try {
                 const response = await window.axios.post(`${complaintApiBase}/aduan`, payload);
                 this.successCode = `ADUAN-${String(response.data.id).padStart(6, '0')}`;
@@ -375,7 +396,11 @@ function complaintCreate() {
                 this.fieldErrors = e.response?.data?.errors
                     ? Object.fromEntries(Object.entries(e.response.data.errors).map(([key, messages]) => [key, messages[0]]))
                     : {};
-                this.error = e.response?.data?.message || 'Aduan gagal dikirim.';
+                this.error = e.response?.status === 429
+                    ? 'Terlalu banyak aduan dari jaringan Anda. Tunggu sebentar lalu coba lagi.'
+                    : e.response?.data?.message || 'Aduan gagal dikirim.';
+                // Token captcha hanya berlaku sekali: setelah gagal, warga perlu mencentang ulang.
+                if (window.grecaptcha) window.grecaptcha.reset();
             } finally {
                 this.saving = false;
             }

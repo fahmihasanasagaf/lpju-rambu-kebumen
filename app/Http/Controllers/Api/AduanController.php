@@ -9,6 +9,7 @@ use App\Models\AduanHistory;
 use App\Models\Histori;
 use App\Models\Lpju;
 use App\Models\Rambu;
+use App\Rules\Recaptcha;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -70,7 +71,10 @@ class AduanController extends Controller
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'deskripsi' => ['required', 'string', 'max:5000'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            // Form publik tanpa login: captcha mencegah kiriman massal oleh bot.
+            'captcha_token' => ['required', 'string', new Recaptcha($request->ip())],
         ], [
+            'captcha_token.required' => 'Centang verifikasi captcha terlebih dahulu.',
             'foto.max' => 'Ukuran foto terlalu besar: maksimal 2 MB per file (JPG, PNG, atau WEBP).',
             'foto.uploaded' => 'Foto gagal diunggah. Pastikan ukuran file maksimal 2 MB dan format JPG, PNG, atau WEBP.',
         ]);

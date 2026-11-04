@@ -363,6 +363,7 @@
 .complaint-button--ghost { border-color: #cbd5e1; background: #fff; color: #0f172a; }
 .complaint-button--ghost:hover { background: #f1f5f9; }
 .complaint-button--block { width: 100%; min-height: 3.25rem; }
+.complaint-captcha { display: grid; gap: 0.35rem; justify-items: start; overflow-x: auto; }
 .complaint-success { max-width: 36rem; padding: clamp(1.5rem, 4vw, 2.25rem); border: 1px solid #99f6e4; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.05); }
 .complaint-success__title { font-size: 1.35rem; font-weight: 650; }
 .complaint-success__body { margin-top: 0.4rem; color: #475569; }

@@ -26,8 +26,10 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by(strtolower((string) $request->input('email')).'|'.$request->ip()),
         ]);
 
+        // Warga di jaringan seluler bisa berbagi satu IP, jadi batasnya longgar; captcha adalah penyaring utama.
         RateLimiter::for('aduan', fn (Request $request) => [
             Limit::perMinute(10)->by($request->ip()),
+            Limit::perHour(60)->by($request->ip()),
         ]);
 
         RateLimiter::for('cek-aduan', fn (Request $request) => [
