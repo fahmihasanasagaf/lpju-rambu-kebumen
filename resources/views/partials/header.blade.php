@@ -15,7 +15,7 @@
         <button type="button" @click="menu = !menu" class="flex h-11 w-11 items-center justify-center rounded-full bg-navy-900 text-sm font-semibold text-white" aria-label="Buka menu pengguna" :aria-expanded="menu.toString()">
             <span x-text="($store.auth.user?.name || 'P').slice(0, 1).toUpperCase()">P</span>
         </button>
-        <div x-show="menu" @click.outside="menu = false" x-transition class="absolute right-4 top-16 w-48 rounded-xl border border-border bg-white p-2 shadow-lg" x-cloak>
+        <div x-show="menu" @click.outside="menu = false" @keydown.escape="menu = false" x-transition class="absolute right-4 top-16 w-48 rounded-xl border border-border bg-white p-2 shadow-lg" x-cloak>
             <a href="{{ route('account.password') }}" class="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm text-slate-700 hover:bg-slate-50">Ubah kata sandi</a>
             <button type="button" @click="$store.auth.logout()" class="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm text-slate-700 hover:bg-slate-50">Keluar dari panel</button>
         </div>

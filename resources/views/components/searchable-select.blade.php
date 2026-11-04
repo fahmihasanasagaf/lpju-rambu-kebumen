@@ -74,7 +74,7 @@
     </script>
 @endonce
 
-<div {{ $attributes->merge(['class' => 'relative z-20']) }} x-data="searchableSelect(() => {{ $options }}, @js($id))" x-modelable="value" x-model="{{ $model }}" @click.outside="close()">
+<div {{ $attributes->merge(['class' => 'relative z-20']) }} x-data="searchableSelect(() => {{ $options }}, @js($id))" x-modelable="value" x-model="{{ $model }}" @click.outside="close()" @keydown.escape="close()">
     <label for="{{ $id }}" class="field-label">{{ $label }} @if ($required)<span class="text-red-500">*</span>@endif</label>
     <div class="relative">
         <input id="{{ $id }}" type="text" x-model="query" @focus="show()" @input="open = true; active = matches.length ? 0 : -1" @keydown="keydown($event)" role="combobox" :aria-expanded="open.toString()" aria-haspopup="listbox" aria-autocomplete="list" aria-controls="{{ $id }}-options" :aria-activedescendant="activeId" class="field-input pr-20" placeholder="{{ $placeholder }}" autocomplete="off" @if ($required) aria-required="true" @endif>

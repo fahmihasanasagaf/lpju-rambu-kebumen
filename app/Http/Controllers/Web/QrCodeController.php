@@ -97,7 +97,7 @@ class QrCodeController extends Controller
             'Content-Type' => 'image/svg+xml',
             'Cache-Control' => 'public, no-cache',
             'Content-Disposition' => 'inline; filename="stiker-'.preg_replace('/[^A-Za-z0-9-]/', '', $code).'.svg"',
-        ])->setEtag(md5($svg));
+        ])->setEtag(hash('sha256', $svg));
         $response->isNotModified(request());
 
         return $response;

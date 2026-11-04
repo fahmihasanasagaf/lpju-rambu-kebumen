@@ -39,7 +39,7 @@
             <h1 id="landing-title" class="landing-title">Lihat kondisi LPJU dan rambu, laporkan kalau ada masalah</h1>
 
             {{-- Pencarian: cari kode aset atau nama jalan, peta langsung menuju asetnya. --}}
-            <div class="landing-search" @click.outside="query = ''">
+            <div class="landing-search" @click.outside="query = ''" @keydown.escape="query = ''">
                 <label for="landing-search-input" class="sr-only">Cari aset di peta</label>
                 <div class="landing-search__field">
                     <svg class="landing-search__icon" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m21 21-5.2-5.2M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" /></svg>
