@@ -39,4 +39,21 @@ class IndonesianMessagesTest extends TestCase
             ->assertNotFound()
             ->assertJsonPath('message', fn (string $message): bool => str_starts_with($message, 'Nomor aduan tidak ditemukan'));
     }
+
+    public function test_browser_error_pages_are_in_indonesian_and_carry_the_app_name(): void
+    {
+        $this->get('/halaman-yang-tidak-ada')
+            ->assertNotFound()
+            ->assertSee('Halaman tidak ditemukan')
+            ->assertSee('Kembali ke beranda')
+            ->assertSee(config('app.name'))
+            ->assertDontSee('Not Found');
+
+        $operator = User::factory()->create(['role' => 'operator']);
+        $this->actingAs($operator, 'web')->get('/users')
+            ->assertForbidden()
+            ->assertSee('Anda tidak memiliki akses');
+
+        $this->get('/login')->assertSee('<title>Masuk - LPJU &amp; Rambu Kebumen</title>', false);
+    }
 }
