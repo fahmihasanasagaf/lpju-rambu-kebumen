@@ -6,12 +6,16 @@ use Tests\TestCase;
 
 class AuthPagesTest extends TestCase
 {
-    public function test_login_page_is_renderable(): void
+    public function test_login_page_is_a_plain_form_without_a_map(): void
     {
         $this->get('/login')
             ->assertOk()
             ->assertSee('Masuk ke panel kerja')
-            ->assertSee('login-asset-map');
+            ->assertSee('class="login-form"', false)
+            ->assertSee('id="password"', false)
+            ->assertDontSee('login-asset-map')
+            ->assertDontSee('assetClusterLayer')
+            ->assertDontSee('/api/assets/map');
     }
 
     public function test_login_page_points_forgotten_passwords_to_the_admin(): void

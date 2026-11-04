@@ -279,7 +279,7 @@ class LandingPageTest extends TestCase
 
     public function test_leaflet_maps_and_clusters_stay_outside_alpine_reactivity(): void
     {
-        $views = ['welcome.blade.php', 'complaints/create.blade.php', 'partials/asset-map-panel.blade.php', 'auth/partials/asset-map.blade.php'];
+        $views = ['welcome.blade.php', 'complaints/create.blade.php', 'partials/asset-map-panel.blade.php'];
 
         foreach ($views as $view) {
             $content = file_get_contents(resource_path("views/{$view}"));
