@@ -46,6 +46,13 @@ class KecamatanController extends Controller
             'longitude' => 'nullable|string',
         ]);
 
+        // Desa menunjuk kecamatan lewat kode, jadi kode tidak boleh berubah selama masih ada desa.
+        if (isset($data['kode']) && $data['kode'] !== $kecamatan->kode && $kecamatan->desa()->exists()) {
+            return response()->json([
+                'message' => "Kode kecamatan {$kecamatan->kecamatan} tidak dapat diubah karena masih dipakai desa.",
+            ], 422);
+        }
+
         $kecamatan->update($data);
 
         return response()->json($kecamatan);

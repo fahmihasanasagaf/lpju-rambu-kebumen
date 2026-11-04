@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\HistoriController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\LpjuController;
+use App\Http\Controllers\Web\MasterDataController;
 use App\Http\Controllers\Web\QrCodeController;
 use App\Http\Controllers\Web\RambuController;
 use App\Http\Controllers\Web\ReportController;
@@ -50,5 +51,6 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserManagementController::class, 'create'])->name('users.create');
+        Route::get('/master-data', MasterDataController::class)->name('master-data.index');
     });
 });
