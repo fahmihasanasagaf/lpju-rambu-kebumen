@@ -9,7 +9,12 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
+/**
+ * Laporan pemasangan dan perbaikan aset. Tanpa filter wilayah, baris laporan per kecamatan;
+ * bila kecamatan dipilih, baris laporan per desa di kecamatan tersebut (bisa dipersempit ke satu desa).
+ */
 class ReportController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
@@ -17,24 +22,55 @@ class ReportController extends Controller
         $filters = $request->validate([
             'from' => ['nullable', 'date_format:Y-m-d', 'required_with:to', 'before_or_equal:to'],
             'to' => ['nullable', 'date_format:Y-m-d', 'required_with:from', 'after_or_equal:from'],
+            'kecamatan' => ['nullable', 'string', 'required_with:desa', Rule::exists('kecamatan', 'kode')],
+            'desa' => [
+                'nullable', 'integer',
+                Rule::exists('desa', 'id')->where('kd_kec', (string) $request->input('kecamatan')),
+            ],
+        ], [
+            'desa.exists' => 'Desa tidak berada di kecamatan yang dipilih.',
         ]);
 
         $from = $filters['from'] ?? null;
         $to = $filters['to'] ?? null;
-        $installations = $this->installationCounts($from, $to);
-        $repairs = $this->repairCounts($from, $to);
+        $kecamatan = $filters['kecamatan'] ?? null;
+        $desa = isset($filters['desa']) ? (int) $filters['desa'] : null;
 
-        $rows = DB::table('kecamatan')
-            ->select('kode', 'kecamatan')
-            ->orderBy('kecamatan')
-            ->get()
-            ->map(function (object $district) use ($installations, $repairs): array {
-                $installation = $installations[$district->kode] ?? ['lpju' => 0, 'rambu' => 0];
-                $repair = $repairs[$district->kode] ?? ['lpju' => 0, 'rambu' => 0];
+        // Kunci pengelompokan: kode kecamatan, atau id desa saat kecamatan dipilih.
+        $groupColumn = $kecamatan === null ? 'desa.kd_kec' : 'desa.id';
+        $scope = function (Builder $query) use ($kecamatan, $desa): void {
+            if ($kecamatan !== null) {
+                $query->where('desa.kd_kec', $kecamatan);
+            }
+            if ($desa !== null) {
+                $query->where('desa.id', $desa);
+            }
+        };
+
+        $installations = $this->installationCounts($groupColumn, $scope, $from, $to);
+        $repairs = $this->repairCounts($groupColumn, $scope, $from, $to);
+
+        $areas = $kecamatan === null
+            ? DB::table('kecamatan')
+                ->select('kode', 'kecamatan as nama', 'kecamatan')
+                ->orderBy('kecamatan')
+                ->get()
+            : DB::table('desa')
+                ->join('kecamatan', 'kecamatan.kode', '=', 'desa.kd_kec')
+                ->select('desa.id as kode', 'desa.desa as nama', 'kecamatan.kecamatan')
+                ->tap($scope)
+                ->orderBy('desa.desa')
+                ->get();
+
+        $rows = $areas
+            ->map(function (object $area) use ($installations, $repairs): array {
+                $installation = $installations[$area->kode] ?? ['lpju' => 0, 'rambu' => 0];
+                $repair = $repairs[$area->kode] ?? ['lpju' => 0, 'rambu' => 0];
 
                 return [
-                    'kode' => $district->kode,
-                    'kecamatan' => $district->kecamatan ?: 'Nama kecamatan tidak tersedia',
+                    'kode' => (string) $area->kode,
+                    'nama' => $area->nama ?: 'Nama wilayah tidak tersedia',
+                    'kecamatan' => $area->kecamatan ?: 'Nama kecamatan tidak tersedia',
                     'pemasangan' => [
                         'lpju' => $installation['lpju'],
                         'rambu' => $installation['rambu'],
@@ -50,9 +86,12 @@ class ReportController extends Controller
             ->values();
 
         return response()->json([
+            'level' => $kecamatan === null ? 'kecamatan' : 'desa',
             'filters' => [
-                'from' => $filters['from'] ?? null,
-                'to' => $filters['to'] ?? null,
+                'from' => $from,
+                'to' => $to,
+                'kecamatan' => $kecamatan,
+                'desa' => $desa,
             ],
             'totals' => [
                 'pemasangan' => [
@@ -71,18 +110,20 @@ class ReportController extends Controller
     }
 
     /**
+     * @param  callable(Builder): void  $scope
      * @return array<string, array{lpju: int, rambu: int}>
      */
-    private function installationCounts(?string $from, ?string $to): array
+    private function installationCounts(string $groupColumn, callable $scope, ?string $from, ?string $to): array
     {
         $counts = [];
         foreach ([['lpju', 'lpju'], ['rambu', 'rambu']] as [$table, $type]) {
             $query = DB::table($table)
                 ->join('desa', 'desa.id', '=', "{$table}.desa_id")
-                ->select('desa.kd_kec as kode')
+                ->select("{$groupColumn} as kode")
                 ->selectRaw('COUNT(*) as total')
                 ->whereNotNull("{$table}.tanggal_pasang")
-                ->groupBy('desa.kd_kec');
+                ->tap($scope)
+                ->groupBy($groupColumn);
             $this->applyDateRange($query, "{$table}.tanggal_pasang", $from, $to);
 
             foreach ($query->get() as $row) {
@@ -95,9 +136,10 @@ class ReportController extends Controller
     }
 
     /**
+     * @param  callable(Builder): void  $scope
      * @return array<string, array{lpju: int, rambu: int}>
      */
-    private function repairCounts(?string $from, ?string $to): array
+    private function repairCounts(string $groupColumn, callable $scope, ?string $from, ?string $to): array
     {
         $counts = [];
         foreach ([['lpju', 'lpju', Lpju::class], ['rambu', 'rambu', Rambu::class]] as [$table, $type, $model]) {
@@ -107,10 +149,11 @@ class ReportController extends Controller
                         ->where('histori.aset_type', '=', $model);
                 })
                 ->join('desa', 'desa.id', '=', "{$table}.desa_id")
-                ->select('desa.kd_kec as kode')
+                ->select("{$groupColumn} as kode")
                 ->selectRaw('COUNT(*) as total')
                 ->where('histori.status_baru', 'perbaikan')
-                ->groupBy('desa.kd_kec');
+                ->tap($scope)
+                ->groupBy($groupColumn);
             $this->applyDateRange($query, 'histori.tanggal', $from, $to);
 
             foreach ($query->get() as $row) {
