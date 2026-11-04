@@ -83,12 +83,12 @@ class MarkerStatusAndDesaFocusTest extends TestCase
             $this->assertStringContainsString($filterLabel, $filters);
         }
 
-        $auth = file_get_contents(resource_path('views/layouts/auth.blade.php'));
-        $this->assertStringContainsString('auth-legend-dot--baik', $auth);
-        $this->assertStringContainsString('auth-legend-dot--perbaikan', $auth);
-        $this->assertStringContainsString('auth-legend-dot--rusak', $auth);
-        $this->assertStringNotContainsString('auth-legend-dot--lpju', $auth);
-        $this->assertStringNotContainsString('auth-legend-dot--rambu', $auth);
+        $landing = file_get_contents(resource_path('views/welcome.blade.php'));
+        $this->assertStringContainsString('auth-legend-dot--baik', $landing);
+        $this->assertStringContainsString('auth-legend-dot--perbaikan', $landing);
+        $this->assertStringContainsString('auth-legend-dot--rusak', $landing);
+        $this->assertStringNotContainsString('auth-legend-dot--lpju', $landing);
+        $this->assertStringNotContainsString('auth-legend-dot--rambu', $landing);
 
         $css = file_get_contents(resource_path('css/app.css'));
         $this->assertStringContainsString('.auth-legend-dot--rusak', $css);
@@ -107,7 +107,6 @@ class MarkerStatusAndDesaFocusTest extends TestCase
             $this->assertSame('', $markers['valid']['form']['longitude'], $type);
             $this->assertNull($markers['valid']['marker']);
             $this->assertSame('12', $markers['valid']['form']['desa_id']);
-            $this->assertFalse($markers['valid']['openDesa']);
 
             // Missing or invalid desa coordinates leave the map alone.
             $this->assertCount(0, $markers['missingCoords']['setView'], $type);
@@ -123,24 +122,24 @@ class MarkerStatusAndDesaFocusTest extends TestCase
     }
 
     /**
-     * Runs selectDesa/focusOnDesa from a form view against a stubbed Leaflet map.
+     * Picks a desa the way the searchable select does (writes form.desa_id, which the form
+     * watches) and runs focusOnDesa from the form view against a stubbed Leaflet map.
      *
      * @return array<string, array<string, mixed>>
      */
     private function desaFocusResults(string $type): array
     {
         $view = file_get_contents(resource_path("views/assets/{$type}/_form.blade.php"));
-        // Only read inside the Alpine script block: the markup also calls
-        // `@click="selectDesa(desa)"`, which must not be mistaken for the method.
+        $this->assertStringContainsString("\$watch('form.desa_id', (id) => this.focusOnDesa(", $view, "{$type}: choosing a desa must focus the map.");
         $scriptStart = strpos($view, 'function '.$type.'Form(');
         $this->assertNotFalse($scriptStart, "Form factory not found in {$type} view.");
         $methods = substr($view, $scriptStart);
-        $focus = $this->extractObjectMethod($methods, 'focusOnDesa');
-        $select = $this->extractObjectMethod($methods, 'selectDesa');
+        // The method definition, not the call inside init()'s $watch.
+        $focus = $this->extractObjectMethod(substr($methods, (int) strpos($methods, 'focusOnDesa(desa) {')), 'focusOnDesa');
         $this->assertNotEmpty($focus, "focusOnDesa helper not found in {$type} form.");
-        $this->assertNotEmpty($select, "selectDesa helper not found in {$type} form.");
 
-        $script = 'const component = {'.$focus.','.$select.'};'."\n"
+        $script = 'const component = {'.$focus.'};'
+            .'component.selectDesa=function(d){this.form.desa_id=String(d.id);this.focusOnDesa(d);};'."\n"
             .'const desa={id:12,desa:"Karangsari",latitude:"-7.521",longitude:"109.453"};'
             .'function state(overrides){'
             .'const setView=[];'
@@ -151,7 +150,7 @@ class MarkerStatusAndDesaFocusTest extends TestCase
             .'return Object.assign(base, overrides||{});}'
             .'const out={};'
             .'{const s=state();component.selectDesa.call(s,desa);'
-            .'out.valid={setView:s.setView,form:s.form,marker:s.locationMarker,openDesa:s.openDesa};}'
+            .'out.valid={setView:s.setView,form:s.form,marker:s.locationMarker};}'
             .'{const s=state();component.selectDesa.call(s,{id:3,desa:"Tanpa",latitude:null,longitude:null});'
             .'out.missingCoords={setView:s.setView};}'
             .'{const s=state();component.selectDesa.call(s,{id:4,desa:"Jauh",latitude:"120",longitude:"10"});'

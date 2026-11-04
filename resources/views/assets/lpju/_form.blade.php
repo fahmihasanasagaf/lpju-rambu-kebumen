@@ -8,42 +8,8 @@
         <section class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
             <h3 class="font-semibold text-navy-900">Informasi aset</h3>
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
-                <div class="relative z-20" @click.outside="closeDesa()">
-                    <label for="desa-search" class="field-label">Desa <span class="text-red-500">*</span></label>
-                    <input type="hidden" name="desa_id" x-model="form.desa_id">
-                    <div class="relative">
-                        <input id="desa-search" type="text" x-model="desaSearch" @focus="openDesa = true; activeDesaIndex = filteredDesa.length ? 0 : -1" @keydown="desaKeydown($event)" role="combobox" :aria-expanded="openDesa.toString()" aria-controls="desa-options" aria-autocomplete="list" :aria-activedescendant="activeDesaId" class="field-input pr-20" placeholder="Cari desa..." autocomplete="off">
-                        <button type="button" x-show="form.desa_id" @click="clearDesa()" class="desa-clear" aria-label="Hapus pilihan desa">Hapus</button>
-                        <button type="button" @click="toggleDesa()" class="desa-toggle" aria-label="Buka pilihan desa" :aria-expanded="openDesa.toString()">⌄</button>
-                    </div>
-                    <div x-cloak x-show="openDesa" id="desa-options" role="listbox" class="desa-options">
-                        <template x-for="(desa, index) in filteredDesa" :key="desa.id">
-                            <button type="button" :id="`desa-option-${desa.id}`" role="option" :aria-selected="String(desa.id) === String(form.desa_id)" @mouseenter="activeDesaIndex = index" @click="selectDesa(desa)" :class="activeDesaIndex === index ? 'desa-option--active' : ''" class="desa-option">
-                                <span x-text="desaLabel(desa)"></span>
-                            </button>
-                        </template>
-                        <p x-show="filteredDesa.length === 0" class="desa-empty">Desa tidak ditemukan</p>
-                    </div>
-                    <p x-show="fieldErrors.desa_id" class="field-error" x-text="fieldErrors.desa_id"></p>
-                </div>
-                <div class="relative z-20" @click.outside="closeSumber()">
-                    <label for="sumber_dana_search" class="field-label">Sumber dana <span class="text-red-500">*</span></label>
-                    <input type="hidden" name="sumber_dana_id" x-model="form.sumber_dana_id">
-                    <div class="relative">
-                        <input id="sumber_dana_search" type="text" x-model="sumberSearch" @focus="openSumber = true; activeSumberIndex = filteredSumber.length ? 0 : -1" @keydown="sumberKeydown($event)" role="combobox" :aria-expanded="openSumber.toString()" aria-controls="sumber_dana_options" aria-haspopup="listbox" aria-autocomplete="list" :aria-activedescendant="activeSumberId" class="field-input pr-20" placeholder="Cari sumber dana..." autocomplete="off" required>
-                        <button type="button" x-show="form.sumber_dana_id" @click="clearSumber()" class="desa-clear" aria-label="Hapus pilihan sumber dana">Hapus</button>
-                        <button type="button" @click="toggleSumber()" class="desa-toggle" aria-label="Buka pilihan sumber dana" :aria-expanded="openSumber.toString()">⌄</button>
-                    </div>
-                    <div x-cloak x-show="openSumber" id="sumber_dana_options" role="listbox" class="desa-options">
-                        <template x-for="(source, index) in filteredSumber" :key="source.id">
-                            <button type="button" :id="`sumber-option-${source.id}`" role="option" :aria-selected="String(source.id) === String(form.sumber_dana_id)" @mouseenter="activeSumberIndex = index" @click="selectSumber(source)" :class="activeSumberIndex === index ? 'desa-option--active' : ''" class="desa-option">
-                                <span x-text="source.nama_sumber"></span>
-                            </button>
-                        </template>
-                        <p x-show="filteredSumber.length === 0" class="desa-empty">Sumber dana tidak ditemukan</p>
-                    </div>
-                    <p x-show="fieldErrors.sumber_dana_id" class="field-error" x-text="fieldErrors.sumber_dana_id"></p>
-                </div>
+                <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
+                <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Cari sumber dana..." required error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
                 <div class="sm:col-span-2"><label for="alamat" class="field-label">Alamat <span class="text-red-500">*</span></label><input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Jl. ..." required><p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p></div>
             </div>
         </section>
@@ -69,33 +35,19 @@
 </div>
 <script>
 function lpjuForm(editing, id) {
-    return { editing, id, saving: false, error: '', success: '', currentPhoto: '', locationError: '', map: null, locationMarker: null, desaSearch: '', openDesa: false, activeDesaIndex: -1, sumberSearch: '', openSumber: false, activeSumberIndex: -1, lookups: { desa: [], sumberDana: [] }, lookupError: '', fieldErrors: {}, form: { desa_id: '', sumber_dana_id: '', alamat: '', latitude: '', longitude: '', tahun_anggaran: '', tanggal_diterima: '', tanggal_pasang: '', status: 'baik', foto: null, keterangan_histori: '' },
-        async init() { try { const requests = [window.axios.get('/api/desa'), window.axios.get('/api/sumber-dana').catch(() => null)]; if (this.editing) requests.push(window.axios.get(`/api/lpju/${this.id}`)); const results = await Promise.all(requests); this.lookups.desa = this.normalizeList(results[0]); if (results[1]) { this.lookups.sumberDana = this.normalizeList(results[1]); } else { this.lookupError = 'Daftar sumber dana gagal dimuat sehingga pilihan sumber dana kosong. Muat ulang halaman untuk mencoba lagi.'; } if (this.editing) this.fill(this.normalizeItem(results[2])); this.initLocationMap(); } catch (e) { this.error = this.message(e); } },
+    return { editing, id, saving: false, error: '', success: '', currentPhoto: '', locationError: '', map: null, locationMarker: null, lookups: { desa: [], sumberDana: [] }, lookupError: '', fieldErrors: {}, form: { desa_id: '', sumber_dana_id: '', alamat: '', latitude: '', longitude: '', tahun_anggaran: '', tanggal_diterima: '', tanggal_pasang: '', status: 'baik', foto: null, keterangan_histori: '' },
+        async init() { this.$watch('form.desa_id', (id) => this.focusOnDesa(this.lookups.desa.find((desa) => String(desa.id) === String(id)))); try { const requests = [window.axios.get('/api/desa'), window.axios.get('/api/sumber-dana').catch(() => null)]; if (this.editing) requests.push(window.axios.get(`/api/lpju/${this.id}`)); const results = await Promise.all(requests); this.lookups.desa = this.normalizeList(results[0]); if (results[1]) { this.lookups.sumberDana = this.normalizeList(results[1]); } else { this.lookupError = 'Daftar sumber dana gagal dimuat sehingga pilihan sumber dana kosong. Muat ulang halaman untuk mencoba lagi.'; } if (this.editing) this.fill(this.normalizeItem(results[2])); this.initLocationMap(); } catch (e) { this.error = this.message(e); } },
         normalizeList(response) { const value = response?.data ?? response; return Array.isArray(value) ? value : (Array.isArray(value?.data) ? value.data : []); },
         normalizeItem(response) { const value = response?.data ?? response; return value?.data && !Array.isArray(value.data) ? value.data : value; },
         initLocationMap() { if (this.map || !window.Leaflet) return; const center = [-7.6786, 109.6565]; this.map = window.Leaflet.map('lpju-location-map', { center, zoom: 11, scrollWheelZoom: false, minZoom: 9, maxZoom: 18 }); window.Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(this.map); this.map.on('click', (event) => this.setLocation(event.latlng.lat, event.latlng.lng)); const lat = Number.parseFloat(this.form.latitude), lng = Number.parseFloat(this.form.longitude); if (Number.isFinite(lat) && Number.isFinite(lng)) { this.setLocation(lat, lng, false); this.map.setView([lat, lng], 14); } setTimeout(() => this.map.invalidateSize(), 100); },
         setLocation(lat, lng, recenter = true) { if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return; this.form.latitude = lat.toFixed(6); this.form.longitude = lng.toFixed(6); this.locationError = ''; if (this.locationMarker) this.locationMarker.setLatLng([lat, lng]); else { this.locationMarker = window.Leaflet.marker([lat, lng], { icon: window.locationMarkerIcon(), title: 'Lokasi terpilih' }).addTo(this.map); this.locationMarker.bindTooltip('Lokasi terpilih', { direction: 'top', offset: [0, -42] }); } if (recenter) this.map.setView([lat, lng], Math.max(this.map.getZoom(), 13)); },
         clearLocation() { this.form.latitude = ''; this.form.longitude = ''; if (this.locationMarker) { this.locationMarker.remove(); this.locationMarker = null; } },
-        get selectedDesa() { return this.lookups.desa.find((desa) => String(desa.id) === String(this.form.desa_id)); },
-        get filteredDesa() { const query = this.desaSearch.trim().toLowerCase(); return this.lookups.desa.filter((desa) => this.desaLabel(desa).toLowerCase().includes(query)); },
-        get activeDesaId() { const desa = this.filteredDesa[this.activeDesaIndex]; return desa ? `desa-option-${desa.id}` : ''; },
+        get desaOptions() { return this.lookups.desa.map((desa) => ({ value: desa.id, label: this.desaLabel(desa) })); },
+        get sumberOptions() { return this.lookups.sumberDana.map((source) => ({ value: source.id, label: source.nama_sumber })); },
         desaLabel(desa) { return `${desa.desa} — ${desa.kecamatan?.kecamatan || desa.kec_dtks || '-'}`; },
-        toggleDesa() { this.openDesa = !this.openDesa; if (this.openDesa) this.activeDesaIndex = this.selectedDesa ? this.filteredDesa.findIndex((desa) => String(desa.id) === String(this.form.desa_id)) : 0; },
-        closeDesa() { this.openDesa = false; if (this.selectedDesa) this.desaSearch = this.desaLabel(this.selectedDesa); },
         focusOnDesa(desa) { if (!this.map) return; if (this.locationMarker) return; const currentLat = Number.parseFloat(this.form.latitude), currentLng = Number.parseFloat(this.form.longitude); if (Number.isFinite(currentLat) && Number.isFinite(currentLng)) return; const lat = Number.parseFloat(desa?.latitude), lng = Number.parseFloat(desa?.longitude); if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) return; this.map.setView([lat, lng], 13); },
-        selectDesa(desa) { this.form.desa_id = String(desa.id); this.desaSearch = this.desaLabel(desa); this.openDesa = false; this.activeDesaIndex = -1; this.focusOnDesa(desa); },
-        clearDesa() { this.form.desa_id = ''; this.desaSearch = ''; this.openDesa = false; this.activeDesaIndex = -1; },
-        desaKeydown(event) { if (!this.openDesa && ['ArrowDown', 'Enter'].includes(event.key)) { this.toggleDesa(); event.preventDefault(); return; } if (event.key === 'Escape') { this.closeDesa(); return; } if (event.key === 'ArrowDown') { this.activeDesaIndex = Math.min(this.activeDesaIndex + 1, this.filteredDesa.length - 1); event.preventDefault(); } if (event.key === 'ArrowUp') { this.activeDesaIndex = Math.max(this.activeDesaIndex - 1, 0); event.preventDefault(); } if (event.key === 'Enter' && this.filteredDesa[this.activeDesaIndex]) { this.selectDesa(this.filteredDesa[this.activeDesaIndex]); event.preventDefault(); } },
-        get selectedSumber() { return this.lookups.sumberDana.find((source) => String(source.id) === String(this.form.sumber_dana_id)) || null; },
-        get filteredSumber() { const query = this.sumberSearch.trim().toLowerCase(); return this.lookups.sumberDana.filter((source) => String(source.nama_sumber || '').toLowerCase().includes(query)); },
-        get activeSumberId() { const source = this.filteredSumber[this.activeSumberIndex]; return source ? `sumber-option-${source.id}` : ''; },
-        toggleSumber() { this.openSumber = !this.openSumber; if (this.openSumber) this.activeSumberIndex = this.selectedSumber ? this.filteredSumber.findIndex((source) => String(source.id) === String(this.form.sumber_dana_id)) : (this.filteredSumber.length ? 0 : -1); },
-        closeSumber() { this.openSumber = false; this.sumberSearch = this.selectedSumber ? this.selectedSumber.nama_sumber : ''; },
-        selectSumber(source) { this.form.sumber_dana_id = String(source.id); this.closeSumber(); this.activeSumberIndex = -1; },
-        clearSumber() { this.form.sumber_dana_id = ''; this.sumberSearch = ''; this.openSumber = false; this.activeSumberIndex = -1; },
-        sumberKeydown(event) { if (!this.openSumber && ['ArrowDown', 'Enter'].includes(event.key)) { this.toggleSumber(); event.preventDefault(); return; } if (event.key === 'Escape') { this.closeSumber(); return; } if (event.key === 'ArrowDown') { this.activeSumberIndex = Math.min(this.activeSumberIndex + 1, this.filteredSumber.length - 1); event.preventDefault(); } if (event.key === 'ArrowUp') { this.activeSumberIndex = Math.max(this.activeSumberIndex - 1, 0); event.preventDefault(); } if (event.key === 'Enter' && this.filteredSumber[this.activeSumberIndex]) { this.selectSumber(this.filteredSumber[this.activeSumberIndex]); event.preventDefault(); } },
         useMyLocation() { if (!navigator.geolocation) { this.locationError = 'Browser tidak mendukung lokasi.'; return; } navigator.geolocation.getCurrentPosition((position) => this.setLocation(position.coords.latitude, position.coords.longitude, true), () => { this.locationError = 'Izin lokasi ditolak atau lokasi tidak tersedia.'; }); },
-        fill(item) { this.form = { ...this.form, ...item, desa_id: String(item.desa_id || ''), sumber_dana_id: String(item.sumber_dana_id || ''), foto: null }; this.currentPhoto = item.foto || ''; this.desaSearch = this.selectedDesa ? this.desaLabel(this.selectedDesa) : ''; this.sumberSearch = this.selectedSumber ? this.selectedSumber.nama_sumber : ''; },
+        fill(item) { this.form = { ...this.form, ...item, desa_id: String(item.desa_id || ''), sumber_dana_id: String(item.sumber_dana_id || ''), foto: null }; this.currentPhoto = item.foto || ''; },
         async submit() { this.saving = true; this.error = ''; this.fieldErrors = {}; if (!this.form.desa_id) { this.fieldErrors.desa_id = 'Desa wajib dipilih.'; this.error = 'Lengkapi field wajib sebelum menyimpan.'; this.saving = false; return; } if (!String(this.form.alamat || '').trim()) { this.fieldErrors.alamat = 'Alamat wajib diisi.'; this.error = 'Lengkapi field wajib sebelum menyimpan.'; this.saving = false; return; } const lat = Number.parseFloat(this.form.latitude), lng = Number.parseFloat(this.form.longitude); if (!Number.isFinite(lat) || lat < -90 || lat > 90) { this.fieldErrors.latitude = 'Latitude wajib berupa angka antara -90 dan 90.'; this.saving = false; return; } if (!Number.isFinite(lng) || lng < -180 || lng > 180) { this.fieldErrors.longitude = 'Longitude wajib berupa angka antara -180 dan 180.'; this.saving = false; return; } const payload = new FormData(); Object.entries(this.form).forEach(([key, value]) => { if (value !== null && value !== '') payload.append(key, value); }); if (this.editing) payload.append('_method', 'PUT'); try { const url = this.editing ? `/api/lpju/${this.id}` : '/api/lpju'; await window.axios.post(url, payload); window.location.href = `/assets/lpju?success=${this.editing ? 'updated' : 'created'}`; } catch (e) { this.fieldErrors = e.response?.data?.errors ? Object.fromEntries(Object.entries(e.response.data.errors).map(([key, value]) => [key, value[0]])) : {}; this.error = this.message(e); } finally { this.saving = false; } },
         message(e) { return e.response?.data?.message || e.message || 'Terjadi kesalahan. Silakan coba lagi.'; }
     };

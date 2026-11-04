@@ -720,3 +720,26 @@ html:has(.landing-page) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
     .dash-ticket { transition: none; }
 }
+
+/* Komponen <x-pagination>: tombol sebelumnya/berikutnya dengan nomor halaman (ringkas di layar kecil). */
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--color-border); }
+.pagination__step { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; padding: 0 0.85rem; border: 1px solid var(--color-border); border-radius: 0.6rem; background: #fff; color: #334155; font-size: 0.8rem; font-weight: 600; }
+.pagination__step:hover:not(:disabled) { background: #f8fafc; }
+.pagination__step:disabled, .pagination__page:disabled { cursor: not-allowed; opacity: 0.45; }
+.pagination__pages { display: none; align-items: center; gap: 0.25rem; }
+.pagination__page { min-width: 2.25rem; min-height: 2.25rem; padding: 0 0.5rem; border-radius: 0.55rem; color: #475569; font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pagination__page:hover:not(.is-current) { background: #f1f5f9; }
+.pagination__page.is-current { background: #0f172a; color: #fff; cursor: default; opacity: 1; }
+.pagination__gap { padding: 0 0.25rem; color: #94a3b8; }
+.pagination__summary { color: #64748b; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+@media (min-width: 640px) { .pagination__pages { display: flex; } .pagination__summary--mobile { display: none; } }
+.pagination--compact { padding: 0.5rem 0 0; border-top: 0; justify-content: flex-end; gap: 0.5rem; }
+.pagination--compact .pagination__step { min-height: 2rem; padding: 0 0.6rem; }
+@media (max-width: 639px) { .pagination__step-label { display: none; } }
+
+/* Komponen <x-password-input>: tombol tampilkan di dalam kolom kata sandi. */
+.password-field { position: relative; }
+.password-field .password-field__input { padding-right: 6.5rem; }
+.password-field__toggle { position: absolute; top: 50%; right: 0.4rem; min-height: 2.25rem; padding: 0 0.7rem; border-radius: 0.55rem; color: #0f766e; font-size: 0.75rem; font-weight: 700; transform: translateY(-50%); }
+.password-field__toggle:hover { background: #f0fdfa; }
+.password-field__toggle:focus-visible { outline: 2px solid #14b8a6; outline-offset: 1px; }
