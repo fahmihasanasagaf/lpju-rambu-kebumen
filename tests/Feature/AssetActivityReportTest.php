@@ -20,7 +20,7 @@ class AssetActivityReportTest extends TestCase
     public function test_report_groups_installations_and_repairs_by_district_and_asset_type(): void
     {
         [$kebumen, $bumiayu, $desaKebumen, $desaBumiayu, $operator] = $this->references();
-        $lpju = $this->lpju($desaKebumen, $operator, ['tanggal_pasang' => '2026-05-10']);
+        $this->lpju($desaKebumen, $operator, ['tanggal_pasang' => '2026-05-10']);
         $this->rambu($desaKebumen, $operator, ['tanggal_pasang' => '2026-05-11']);
         $this->lpju($desaBumiayu, $operator, ['tanggal_pasang' => '2026-05-12']);
         $repairLpju = $this->lpju($desaKebumen, $operator);

@@ -10,9 +10,9 @@ class LeafletPopupSecurityTest extends TestCase
     public function test_asset_map_popup_escapes_api_content_and_rejects_untrusted_photo_urls(): void
     {
         $view = file_get_contents(resource_path('views/partials/asset-map-panel.blade.php'));
-        preg_match('/popupHtml\(asset[^)]*\) \{.*?\n            \},/s', $view, $popupMatch);
-        preg_match('/escapeHtml\(value\) \{.*?\n            \},/s', $view, $escapeMatch);
-        preg_match('/photoUrl\(value\) \{.*?\n            \},/s', $view, $photoMatch);
+        preg_match('/popupHtml\(asset[^)]*\) \{.*?\n {12}\},/s', $view, $popupMatch);
+        preg_match('/escapeHtml\(value\) \{.*?\n {12}\},/s', $view, $escapeMatch);
+        preg_match('/photoUrl\(value\) \{.*?\n {12}\},/s', $view, $photoMatch);
 
         $script = 'const component = {'."\n"
             .$escapeMatch[0]."\n"
@@ -126,7 +126,7 @@ class LeafletPopupSecurityTest extends TestCase
     public function test_marker_icon_omits_svg_glow_when_asset_id_is_not_digits_only(): void
     {
         $view = file_get_contents(resource_path('views/components/asset-marker.blade.php'));
-        preg_match('/window\.assetMarkerIcon = function \(asset\) \{.*?\n    \};/s', $view, $iconMatch);
+        preg_match('/window\.assetMarkerIcon = function \(asset\) \{.*?\n {4}\};/s', $view, $iconMatch);
         $this->assertNotEmpty($iconMatch, 'assetMarkerIcon builder not found in view.');
 
         $script = 'globalThis.window={Leaflet:{divIcon(options){return options}}};'."\n"

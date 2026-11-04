@@ -22,7 +22,7 @@
     <section class="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
         <div class="flex flex-col justify-between gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center">
             <div>
-                <h3 class="font-semibold text-navy-900" x-text="`Daftar ${tabs[tab].title.toLowerCase()}`"></h3>
+                <h3 class="font-semibold text-navy-900" x-text="`Daftar ${tabs[tab].title.toLowerCase()}`">Daftar data</h3>
                 <p class="mt-1 text-xs text-slate-500" x-text="tabs[tab].hint"></p>
             </div>
             <input x-model="search" type="search" class="field-input sm:max-w-xs" :placeholder="`Cari ${tabs[tab].singular}...`" aria-label="Cari master data">

@@ -144,7 +144,7 @@
 .login-submit:focus-visible { outline: 3px solid rgb(20 184 166 / 0.5); outline-offset: 2px; }
 .login-submit:disabled { cursor: not-allowed; opacity: 0.65; }
 .auth-capslock { margin-top: 0.35rem; color: #b45309; font-size: 0.8rem; font-weight: 600; }
-.auth-input--invalid { border-color: #dc2626 !important; }
+.login-form .field-input.auth-input--invalid { border-color: #dc2626; }
 .auth-forgot { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid #e2e8f0; color: #334155; font-size: 0.875rem; line-height: 1.5; }
 .login-legal { margin-top: 0.75rem; color: #64748b; font-size: 0.75rem; line-height: 1.5; }
 .login-copyright { color: #64748b; font-size: 0.8rem; }
@@ -176,8 +176,8 @@
 .landing-nav__link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.9rem; border-radius: 999px; color: #334155; text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
 .landing-nav__link:hover { background: #f1f5f9; color: #0f172a; }
 .landing-nav__link:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
-.landing-nav__aduan, .landing-nav__aduan:hover { background: #0d9488; color: #fff; }
-.landing-nav__aduan:hover { background: #0f766e; }
+.landing-nav__aduan, .landing-nav__aduan:hover { background: #0f766e; color: #fff; }
+.landing-nav__aduan:hover { background: #115e59; }
 
 .landing-panel { position: absolute; top: 5.5rem; left: clamp(0.75rem, 2vw, 1.25rem); z-index: 20; width: min(24.5rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 7rem); overflow-y: auto; padding: 1.4rem 1.4rem 1.25rem; border: 1px solid rgb(226 232 240 / 0.9); border-radius: 1.5rem; background: rgb(255 255 255 / 0.96); box-shadow: 0 1rem 2.5rem rgb(15 23 42 / 0.14); backdrop-filter: blur(14px); }
 .landing-panel__handle { display: none; }
@@ -218,14 +218,14 @@
 .landing-conditions span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .landing-conditions strong { color: #0f172a; font-variant-numeric: tabular-nums; }
 .landing-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1.25rem; }
-.landing-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.875rem; padding: 0 1.1rem; border: 1px solid #0d9488; border-radius: 0.85rem; background: #0d9488; color: #fff; font-size: 0.875rem; font-weight: 700; text-decoration: none; transition: background-color 160ms ease, border-color 160ms ease; }
-.landing-button:hover { border-color: #0f766e; background: #0f766e; }
+.landing-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.875rem; padding: 0 1.1rem; border: 1px solid #0f766e; border-radius: 0.85rem; background: #0f766e; color: #fff; font-size: 0.875rem; font-weight: 700; text-decoration: none; transition: background-color 160ms ease, border-color 160ms ease; }
+.landing-button:hover { border-color: #115e59; background: #115e59; }
 .landing-button:focus-visible { outline: 3px solid #5eead4; outline-offset: 2px; }
 .landing-button--ghost { border-color: #cbd5e1; background: #fff; color: #0f172a; }
 .landing-button--ghost:hover { border-color: #94a3b8; background: #f8fafc; }
 .landing-spinner { width: 1.1rem; height: 1.1rem; border: 3px solid #e2e8f0; border-top-color: #14b8a6; border-radius: 999px; animation: dashboard-spin 700ms linear infinite; }
-.landing-retry { min-height: 2.25rem; margin-top: 0.55rem; padding: 0 0.9rem; border-radius: 0.55rem; background: #0d9488; color: #fff; font-size: 0.76rem; font-weight: 700; }
-.landing-retry:hover { background: #0f766e; }
+.landing-retry { min-height: 2.25rem; margin-top: 0.55rem; padding: 0 0.9rem; border-radius: 0.55rem; background: #0f766e; color: #fff; font-size: 0.76rem; font-weight: 700; }
+.landing-retry:hover { background: #115e59; }
 .landing-legend { position: absolute; right: 4.25rem; bottom: 1.25rem; z-index: 15; display: flex; gap: 0.9rem; padding: 0.55rem 0.9rem; border: 1px solid rgb(226 232 240 / 0.9); border-radius: 999px; background: rgb(255 255 255 / 0.94); color: #334155; font-size: 0.72rem; font-weight: 600; box-shadow: 0 0.5rem 1.25rem rgb(15 23 42 / 0.1); backdrop-filter: blur(8px); }
 .landing-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .landing-steps { display: grid; gap: 1rem; }
@@ -364,17 +364,15 @@
 .complaint-button--ghost:hover { background: #f1f5f9; }
 .complaint-button--block { width: 100%; min-height: 3.25rem; }
 .complaint-captcha { display: grid; gap: 0.35rem; justify-items: start; overflow-x: auto; }
-.complaint-success { max-width: 36rem; padding: clamp(1.5rem, 4vw, 2.25rem); border: 1px solid #99f6e4; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.05); }
+.complaint-success { max-width: 36rem; padding: clamp(1.5rem, 4vw, 2.25rem); border: 1px solid #99f6e4; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.05); animation: success-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 .complaint-success__title { font-size: 1.35rem; font-weight: 650; }
 .complaint-success__body { margin-top: 0.4rem; color: #475569; }
-.complaint-success__code { display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; border-radius: 0.75rem; background: #f0fdfa; color: #115e59; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.complaint-success__code { display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; border-radius: 0.75rem; background: #f0fdfa; color: #115e59; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; animation: success-code 460ms 620ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .complaint-success__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
 /* Success moment: card rises, the circle pops, the tick draws itself, then the complaint number lands. */
-.complaint-success { animation: success-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 .complaint-success__check { display: block; width: 3.25rem; height: 3.25rem; margin-bottom: 1rem; }
 .complaint-success__check circle { fill: #ccfbf1; transform-origin: center; animation: success-circle 380ms 120ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .complaint-success__check path { fill: none; stroke: #0f766e; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 34; stroke-dashoffset: 34; animation: success-tick 360ms 380ms ease-out forwards; }
-.complaint-success__code { animation: success-code 460ms 620ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 @keyframes success-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes success-circle { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
 @keyframes success-tick { to { stroke-dashoffset: 0; } }
@@ -400,7 +398,8 @@
 .track-search { padding: 1.25rem; border: 1px solid #e2e8f0; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.05); }
 .track-search__row { display: flex; gap: 0.75rem; margin-top: 0.4rem; }
 .track-search__input { flex: 1; min-height: 3rem; font-size: 1rem; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
-.track-result { margin-top: 1.25rem; padding: clamp(1.25rem, 4vw, 1.75rem); border: 1px solid #e2e8f0; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.05); }
+/* Stages appear one after another and the line fills down to the current stage; an open complaint's dot keeps a soft ping. */
+.track-result { margin-top: 1.25rem; padding: clamp(1.25rem, 4vw, 1.75rem); border: 1px solid #e2e8f0; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.05); animation: success-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 .track-result__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
 .track-result__eyebrow { font-size: 0.75rem; font-weight: 600; color: #64748b; }
 .track-result__code { margin-top: 0.15rem; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
@@ -415,21 +414,17 @@
 .track-facts__wide { grid-column: 1 / -1; }
 .track-facts__muted { display: block; margin-top: 0.1rem; font-weight: 400; color: #475569; }
 .track-steps { display: grid; margin-top: 1.25rem; }
-.track-step { position: relative; display: flex; gap: 0.85rem; padding-bottom: 1.1rem; }
+.track-step { position: relative; display: flex; gap: 0.85rem; padding-bottom: 1.1rem; animation: track-step-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--step, 0) * 160ms + 150ms); }
 .track-step:last-child { padding-bottom: 0; }
 .track-step:not(:last-child)::before, .track-step:not(:last-child)::after { content: ""; position: absolute; top: 1.25rem; bottom: 0.15rem; left: 0.55rem; width: 2px; background: #e2e8f0; }
 .track-step:not(:last-child)::after { background: #14b8a6; transform: scaleY(0); transform-origin: top; }
-.track-step--done:not(:last-child)::after, .track-step--skipped:not(:last-child)::after { transform: scaleY(1); }
+.track-step--done:not(:last-child)::after, .track-step--skipped:not(:last-child)::after { transform: scaleY(1); animation: track-line-fill 260ms ease-out both; animation-delay: calc(var(--step, 0) * 160ms + 330ms); }
 .track-step__dot { position: relative; flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.1rem; border: 2px solid #cbd5e1; border-radius: 999px; background: #fff; }
 .track-step--done .track-step__dot { border-color: #0d9488; background: #0d9488; }
 .track-step--skipped .track-step__dot { border-color: #14b8a6; border-style: dashed; }
 .track-step--current .track-step__dot { border-color: #0f172a; background: #0f172a; box-shadow: 0 0 0 4px rgb(20 184 166 / 0.25); }
 .track-step--current.track-step--ditolak .track-step__dot { border-color: #dc2626; background: #dc2626; box-shadow: 0 0 0 4px rgb(220 38 38 / 0.18); }
 .track-step__title { font-size: 0.9rem; font-weight: 650; color: #0f172a; }
-/* Stages appear one after another and the line fills down to the current stage; an open complaint's dot keeps a soft ping. */
-.track-result { animation: success-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-.track-step { animation: track-step-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--step, 0) * 160ms + 150ms); }
-.track-step--done:not(:last-child)::after, .track-step--skipped:not(:last-child)::after { animation: track-line-fill 260ms ease-out both; animation-delay: calc(var(--step, 0) * 160ms + 330ms); }
 .track-step--live .track-step__dot::after { content: ""; position: absolute; inset: -6px; border: 2px solid rgb(20 184 166 / 0.55); border-radius: 999px; animation: track-ping 1.8s ease-out infinite; animation-delay: calc(var(--step, 0) * 160ms + 500ms); opacity: 0; }
 @keyframes track-step-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
 @keyframes track-line-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -564,7 +559,7 @@
 .complaint-stepper__step { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.65rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; color: #64748b; font-size: 0.8rem; font-weight: 600; }
 .complaint-stepper__dot { display: grid; flex: 0 0 auto; width: 1.4rem; height: 1.4rem; place-items: center; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 0.7rem; }
 .complaint-stepper__step.is-done { color: #0f172a; }
-.complaint-stepper__step.is-done .complaint-stepper__dot { background: #0d9488; color: #fff; }
+.complaint-stepper__step.is-done .complaint-stepper__dot { background: #0f766e; color: #fff; }
 .complaint-stepper__step.is-current { border-color: #0f172a; color: #0f172a; box-shadow: 0 0 0 1px #0f172a; }
 .complaint-stepper__step.is-current .complaint-stepper__dot { background: #0f172a; color: #fff; }
 .complaint-stepper__step.is-skipped { opacity: 0.45; text-decoration: line-through; }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Aduan;
+use App\Models\Lpju;
 use App\Models\Rambu;
 use Illuminate\Http\JsonResponse;
 
@@ -35,13 +36,25 @@ class ComplaintStatusController extends Controller
             'status' => $aduan->status_aduan,
             'kategori' => $aduan->kategori_aduan,
             'tanggal_aduan' => $aduan->tanggal_aduan,
-            'aset' => $aduan->aset ? [
-                'jenis' => $jenis,
-                'kode' => $aduan->aset->qr_code ?: strtoupper($jenis).'-'.str_pad((string) $aduan->aset->id, 4, '0', STR_PAD_LEFT),
-                'alamat' => $aduan->aset->alamat,
-                'kecamatan' => $aduan->aset->desa?->kecamatan?->kecamatan,
-            ] : null,
+            'aset' => $aduan->aset ? $this->assetSummary($aduan->aset, $jenis) : null,
             'tahapan' => $tahapan,
         ]);
+    }
+
+    /**
+     * Ringkasan aset untuk warga: tanpa petugas, sumber dana, atau koordinat.
+     *
+     * @return array{jenis: string, kode: string, alamat: ?string, kecamatan: ?string}
+     */
+    private function assetSummary(Lpju|Rambu $aset, string $jenis): array
+    {
+        $kode = $aset->qr_code ?: strtoupper($jenis).'-'.str_pad((string) $aset->id, 4, '0', STR_PAD_LEFT);
+
+        return [
+            'jenis' => $jenis,
+            'kode' => $kode,
+            'alamat' => $aset->alamat,
+            'kecamatan' => $aset->desa?->kecamatan?->kecamatan,
+        ];
     }
 }

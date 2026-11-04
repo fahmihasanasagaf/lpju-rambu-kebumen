@@ -31,8 +31,8 @@
             <div class="login-panel__inner">
                 <a href="{{ route('home') }}" class="auth-brand" aria-label="Beranda LPJU dan Rambu Kabupaten Kebumen">
                     <span class="auth-brand__logos">
-                        <span class="auth-brand__mark"><img src="{{ asset('images/logo-kabupaten-kebumen.png') }}" alt="Logo Kabupaten Kebumen" onerror="this.remove(); this.parentElement.textContent='KB';"></span>
-                        <span class="auth-brand__mark"><img src="{{ asset('images/logo-dishub.png') }}" alt="Logo Dinas Perhubungan" onerror="this.parentElement.remove();"></span>
+                        <span class="auth-brand__mark"><img src="{{ asset('images/logo-kabupaten-kebumen.png') }}" alt="Logo Kabupaten Kebumen"></span>
+                        <span class="auth-brand__mark"><img src="{{ asset('images/logo-dishub.png') }}" alt="Logo Dinas Perhubungan"></span>
                     </span>
                     <span><small>Pemerintah Kabupaten Kebumen</small><strong>Dinas Perhubungan</strong></span>
                 </a>

@@ -13,14 +13,14 @@
 
     {{-- Peta penuh satu layar: semua kontrol mengambang di atas peta dengan panel terang. --}}
     <div class="landing-shell" x-data="publicAssetDirectory()" x-init="init()">
-        <div id="landing-asset-map" class="landing-map" role="region" aria-label="Peta lokasi aset LPJU dan rambu Kabupaten Kebumen"></div>
+        <section id="landing-asset-map" class="landing-map" aria-label="Peta lokasi aset LPJU dan rambu Kabupaten Kebumen"></section>
 
         <header class="landing-nav">
             <div class="landing-nav__bar" data-landing-reveal="nav">
                 <a href="{{ route('home') }}" class="auth-brand" aria-label="LPJU dan Rambu Kabupaten Kebumen">
                     <span class="auth-brand__logos">
-                        <span class="auth-brand__mark auth-brand__mark--nav"><img src="{{ asset('images/logo-kabupaten-kebumen.png') }}" alt="Logo Kabupaten Kebumen" onerror="this.remove(); this.parentElement.textContent='KB';"></span>
-                        <span class="auth-brand__mark auth-brand__mark--nav"><img src="{{ asset('images/logo-dishub.png') }}" alt="Logo Dinas Perhubungan" onerror="this.parentElement.remove();"></span>
+                        <span class="auth-brand__mark auth-brand__mark--nav"><img src="{{ asset('images/logo-kabupaten-kebumen.png') }}" alt="Logo Kabupaten Kebumen"></span>
+                        <span class="auth-brand__mark auth-brand__mark--nav"><img src="{{ asset('images/logo-dishub.png') }}" alt="Logo Dinas Perhubungan"></span>
                     </span>
                     <span><strong>LPJU &amp; Rambu</strong><small>Kabupaten Kebumen</small></span>
                 </a>
@@ -45,9 +45,9 @@
                     <svg class="landing-search__icon" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m21 21-5.2-5.2M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" /></svg>
                     <input id="landing-search-input" type="search" x-model="query" @focus="sheetOpen = true" @keydown.enter.prevent="searchResults.length && focusResult(searchResults[0])" @keydown.escape="query = ''" class="landing-search__input" placeholder="Cari kode aset atau nama jalan" autocomplete="off" aria-controls="landing-search-results" :aria-expanded="query.trim().length >= 2">
                 </div>
-                <ul id="landing-search-results" x-cloak x-show="query.trim().length >= 2" class="landing-search__results" role="listbox" aria-label="Hasil pencarian aset">
+                <ul id="landing-search-results" x-cloak x-show="query.trim().length >= 2" class="landing-search__results" aria-label="Hasil pencarian aset">
                     <template x-for="result in searchResults" :key="result.key">
-                        <li role="option">
+                        <li>
                             <button type="button" class="landing-search__result" @click="focusResult(result)">
                                 <span class="landing-search__code" x-text="result.kode"></span>
                                 <span class="landing-search__address" x-text="result.alamat || 'Alamat belum tercatat'"></span>

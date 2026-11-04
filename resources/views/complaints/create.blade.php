@@ -31,7 +31,7 @@
             <p class="complaint-lead">Pilih lampu atau rambu yang bermasalah di peta, lalu ceritakan kondisinya. Tidak perlu membuat akun.</p>
         </div>
 
-        <section x-cloak x-show="success" role="status" class="complaint-success" aria-labelledby="aduan-terkirim">
+        <section x-cloak x-show="success" aria-live="polite" class="complaint-success" aria-labelledby="aduan-terkirim">
             <svg class="complaint-success__check" viewBox="0 0 52 52" aria-hidden="true">
                 <circle cx="26" cy="26" r="25"/>
                 <path d="M15 27.5l7.5 7.5L37.5 19"/>

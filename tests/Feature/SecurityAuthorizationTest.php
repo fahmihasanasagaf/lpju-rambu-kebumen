@@ -10,7 +10,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class SecurityAuthorizationTest extends TestCase
@@ -132,12 +131,5 @@ class SecurityAuthorizationTest extends TestCase
         $this->actingAs($admin, 'sanctum')
             ->putJson('/api/admin/users/'.$operator->id, ['password' => 'sandi-baru-123', 'password_confirmation' => 'beda'])
             ->assertJsonValidationErrors(['password']);
-    }
-
-    private function mockCaptcha(): void
-    {
-        Http::fake([
-            'google.com/recaptcha/api/siteverify' => Http::response(['success' => true]),
-        ]);
     }
 }

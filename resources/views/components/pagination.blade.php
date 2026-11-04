@@ -33,7 +33,7 @@
 @endonce
 
 <nav x-show="{{ $last }} > 1" x-cloak {{ $attributes->class(['pagination', 'pagination--compact' => $compact]) }} aria-label="Navigasi halaman">
-    <button type="button" class="pagination__step" :disabled="{{ $page }} <= 1 || {{ $loading }}" @click="{{ $call("{$page} - 1") }}" aria-label="Halaman sebelumnya">
+    <button type="button" class="pagination__step" :disabled="{{ $page }} <= 1 || {{ $loading }}" @click="{{ $call("{$page} - 1") }}" aria-label="Sebelumnya">
         <span aria-hidden="true">‹</span>@unless ($compact)<span class="pagination__step-label">Sebelumnya</span>@endunless
     </button>
     @if ($compact)
@@ -49,7 +49,7 @@
             </template>
         </span>
     @endif
-    <button type="button" class="pagination__step" :disabled="{{ $page }} >= {{ $last }} || {{ $loading }}" @click="{{ $call("{$page} + 1") }}" aria-label="Halaman berikutnya">
+    <button type="button" class="pagination__step" :disabled="{{ $page }} >= {{ $last }} || {{ $loading }}" @click="{{ $call("{$page} + 1") }}" aria-label="Berikutnya">
         @unless ($compact)<span class="pagination__step-label">Berikutnya</span>@endunless<span aria-hidden="true">›</span>
     </button>
 </nav>

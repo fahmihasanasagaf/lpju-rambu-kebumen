@@ -119,7 +119,7 @@ class SearchableComboboxTest extends TestCase
     private function runComponentScript(string $body): array
     {
         $component = file_get_contents(resource_path('views/components/searchable-select.blade.php'));
-        preg_match('/function searchableSelect\(source, id\) \{.*?\n        \}/s', $component, $match);
+        preg_match('/function searchableSelect\(source, id\) \{.*?\n {8}\}/s', $component, $match);
         $this->assertNotEmpty($match, 'searchableSelect() not found in the component.');
 
         $script = $match[0]."\n"

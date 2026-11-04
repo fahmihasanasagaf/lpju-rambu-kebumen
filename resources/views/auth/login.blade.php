@@ -17,7 +17,7 @@
             </div>
             <div>
                 <x-password-input id="password" label="Kata sandi" model="password" autocomplete="current-password" error="fieldErrors.password" x-on:input="delete fieldErrors.password" x-on:keydown="detectCapsLock($event)" x-on:keyup="detectCapsLock($event)" x-on:blur="capsLock = false" />
-                <p x-cloak x-show="capsLock" class="auth-capslock" role="status">Caps Lock sedang aktif.</p>
+                <p x-cloak x-show="capsLock" class="auth-capslock" aria-live="polite">Caps Lock sedang aktif.</p>
             </div>
         </div>
         <input type="hidden" name="captcha_token" x-model="captchaToken">

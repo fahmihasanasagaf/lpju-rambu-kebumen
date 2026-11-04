@@ -10,8 +10,8 @@ class MarkerStatusAndDesaFocusTest extends TestCase
     public function test_marker_icon_colors_follow_status_for_both_asset_types(): void
     {
         $view = file_get_contents(resource_path('views/components/asset-marker.blade.php'));
-        preg_match('/window\.assetSignKind = function \(value\) \{.*?\n    \};/s', $view, $signMatch);
-        preg_match('/window\.assetMarkerIcon = function \(asset\) \{.*?\n    \};/s', $view, $iconMatch);
+        preg_match('/window\.assetSignKind = function \(value\) \{.*?\n {4}\};/s', $view, $signMatch);
+        preg_match('/window\.assetMarkerIcon = function \(asset\) \{.*?\n {4}\};/s', $view, $iconMatch);
         $this->assertNotEmpty($signMatch, 'assetSignKind builder not found in view.');
         $this->assertNotEmpty($iconMatch, 'assetMarkerIcon builder not found in view.');
 
@@ -59,7 +59,6 @@ class MarkerStatusAndDesaFocusTest extends TestCase
 
     public function test_map_legends_describe_status_colors_and_shape_based_types(): void
     {
-        $map = file_get_contents(resource_path('views/assets/map.blade.php'));
         $mapPanel = file_get_contents(resource_path('views/partials/asset-map-panel.blade.php'));
         $this->assertStringContainsString('@include(\'partials.asset-map-filters\')', $mapPanel);
         $this->assertStringContainsString('Status baik', $mapPanel);

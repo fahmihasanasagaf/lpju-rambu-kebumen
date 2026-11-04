@@ -38,7 +38,7 @@
             <header class="track-result__head">
                 <div>
                     <p class="track-result__eyebrow">Nomor aduan</p>
-                    <h2 id="hasil-aduan" class="track-result__code" x-text="result?.kode"></h2>
+                    <h2 id="hasil-aduan" class="track-result__code" x-text="result?.kode">Hasil aduan</h2>
                 </div>
                 <span class="track-badge" :class="`track-badge--${result?.status}`" x-text="statusLabel(result?.status)"></span>
             </header>
