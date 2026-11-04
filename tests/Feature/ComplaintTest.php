@@ -287,6 +287,29 @@ class ComplaintTest extends TestCase
         $this->assertSame('baik', $asset->fresh()->status);
     }
 
+    public function test_staff_list_pages_through_complaints_and_finds_them_by_their_code(): void
+    {
+        $asset = $this->asset();
+        $complaints = collect(range(1, 3))->map(fn (int $day): Aduan => Aduan::create([
+            'aset_type' => Lpju::class, 'aset_id' => $asset->id, 'nama_pelapor' => 'Warga', 'kategori_aduan' => 'lampu_mati',
+            'deskripsi' => 'Padam', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6,
+            'status_aduan' => 'baru', 'tanggal_aduan' => "2026-10-0{$day}",
+        ]));
+        $operator = User::factory()->create(['role' => 'operator']);
+
+        $this->actingAs($operator, 'sanctum')->getJson('/api/aduan?per_page=2&page=2')
+            ->assertOk()
+            ->assertJsonPath('total', 3)
+            ->assertJsonPath('last_page', 2)
+            ->assertJsonCount(1, 'data');
+
+        $code = 'ADUAN-'.str_pad((string) $complaints[1]->id, 6, '0', STR_PAD_LEFT);
+        $this->actingAs($operator, 'sanctum')->getJson('/api/aduan?search='.$code)
+            ->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('data.0.id', $complaints[1]->id);
+    }
+
     private function asset(): Lpju
     {
         return Lpju::create([

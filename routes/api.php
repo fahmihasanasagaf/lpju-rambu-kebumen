@@ -87,6 +87,7 @@ Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
     Route::get('/reports/installation-repair', ReportController::class);
     Route::get('/summary', SummaryController::class);
     Route::get('/overview', WorkOverviewController::class);
+    Route::get('/overview/queue/{status}', [WorkOverviewController::class, 'queuePage']);
     Route::get('/aduan/summary', [AduanController::class, 'summary']);
 
     Route::apiResource('sumber-dana', SumberDanaController::class)

@@ -684,7 +684,6 @@ html:has(.landing-page) { scroll-behavior: smooth; }
 .dash-ticket__asset { font-size: 0.8rem; font-weight: 600; }
 .dash-ticket__address { overflow: hidden; color: #64748b; font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
 .dash-lane__empty { padding: 1rem 0.5rem; border: 1px dashed #cbd5e1; border-radius: 0.75rem; color: #64748b; font-size: 0.8rem; text-align: center; }
-.dash-lane__more { color: #475569; font-size: 0.78rem; font-weight: 600; }
 .dash-lane__skeleton { height: 4.5rem; }
 .dash-grid__attention { grid-column: span 7; }
 .dash-grid__activity { grid-column: span 5; }

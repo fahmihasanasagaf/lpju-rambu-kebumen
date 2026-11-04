@@ -74,12 +74,32 @@ function workOverviewState() {
             { key: 'dikonfirmasi', title: 'Siap diperbaiki', hint: 'Aset sudah ditandai rusak.' },
             { key: 'diproses', title: 'Sedang diperbaiki', hint: 'Tandai selesai setelah aset kembali baik.' },
         ],
+        // Antrean per tahap dibuka per halaman (3 aduan, terbaru di atas), dimulai dari halaman pertama di /api/overview.
+        queuePageSize: 3,
+        lanePages: { baru: 1, dikonfirmasi: 1, diproses: 1 },
+        laneLoading: { baru: false, dikonfirmasi: false, diproses: false },
+        laneLast(key) { return Math.max(1, Math.ceil((this.work.aduan[key] || 0) / this.queuePageSize)); },
+        async loadLane(key, page) {
+            if (page < 1 || page > this.laneLast(key)) return;
+            this.laneLoading[key] = true;
+            try {
+                const response = await window.axios.get(`${dashboardApiBase}/overview/queue/${key}`, { params: { page } });
+                this.work.queue[key] = Array.isArray(response.data?.data) ? response.data.data : [];
+                this.work.aduan[key] = Number(response.data?.total ?? this.work.aduan[key]);
+                this.lanePages[key] = Number(response.data?.current_page ?? page);
+            } catch (error) {
+                this.workError = 'Antrean aduan gagal dimuat.';
+            } finally {
+                this.laneLoading[key] = false;
+            }
+        },
         async loadWork() {
             this.loadingWork = true;
             this.workError = '';
             try {
                 const response = await window.axios.get(`${dashboardApiBase}/overview`);
                 this.work = { ...emptyWork(), ...response.data };
+                this.lanePages = { baru: 1, dikonfirmasi: 1, diproses: 1 };
             } catch (error) {
                 this.workError = 'Ringkasan kerja gagal dimuat.';
             } finally {

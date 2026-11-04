@@ -53,9 +53,9 @@ class WorkOverviewTest extends TestCase
         $response->assertJsonPath('aduan.baru', 2)
             ->assertJsonPath('aduan.ditolak', 1)
             ->assertJsonPath('assets', ['baik' => 1, 'perbaikan' => 1, 'rusak' => 1, 'total' => 3])
-            ->assertJsonPath('queue.baru.0.id', $oldest->id)
-            ->assertJsonPath('queue.baru.0.umur_hari', 8)
-            ->assertJsonPath('queue.baru.1.id', $newest->id)
+            ->assertJsonPath('queue.baru.0.id', $newest->id)
+            ->assertJsonPath('queue.baru.1.id', $oldest->id)
+            ->assertJsonPath('queue.baru.1.umur_hari', 8)
             ->assertJsonCount(1, 'queue.dikonfirmasi')
             ->assertJsonCount(0, 'queue.diproses')
             ->assertJsonPath('perlu_perhatian.0.kode', 'RAMBU-'.str_pad((string) $brokenRambu->id, 4, '0', STR_PAD_LEFT))
@@ -69,6 +69,26 @@ class WorkOverviewTest extends TestCase
         $this->assertSame(['aset', 'aduan'], array_column($activity, 'jenis'), 'Only my own changes, newest first.');
         $this->assertSame('perbaikan', $activity[0]['ke']);
         $this->assertSame('selesai', $activity[1]['ke']);
+    }
+
+    public function test_queue_lanes_page_through_complaints_three_at_a_time_newest_first(): void
+    {
+        $operator = User::factory()->create(['role' => 'operator']);
+        [$lpju] = $this->assets($operator);
+        $complaints = collect(range(1, 6))->map(fn (int $day): Aduan => $this->complaint($lpju, 'baru', "2026-10-0{$day}"));
+
+        $this->getJson('/api/overview/queue/baru')->assertUnauthorized();
+
+        $this->actingAs($operator, 'sanctum')->getJson('/api/overview/queue/baru?page=2')
+            ->assertOk()
+            ->assertJsonPath('current_page', 2)
+            ->assertJsonPath('last_page', 2)
+            ->assertJsonPath('total', 6)
+            ->assertJsonCount(3, 'data')
+            ->assertJsonPath('data.0.id', $complaints[2]->id)
+            ->assertJsonPath('data.0.aset_kode', 'LPJU-'.str_pad((string) $lpju->id, 4, '0', STR_PAD_LEFT));
+
+        $this->actingAs($operator, 'sanctum')->getJson('/api/overview/queue/selesai')->assertNotFound();
     }
 
     public function test_both_dashboards_show_the_work_queue_with_role_specific_layouts(): void

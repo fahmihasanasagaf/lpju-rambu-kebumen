@@ -40,15 +40,21 @@ class AduanController extends Controller
             $query->whereDate('tanggal_aduan', '<=', $request->date('to'));
         }
         if ($request->filled('search')) {
-            $term = '%'.(string) $request->input('search').'%';
-            $query->where(function ($builder) use ($term) {
+            $search = trim((string) $request->input('search'));
+            $term = '%'.$search.'%';
+            // Kode aduan tampil sebagai ADUAN-000012, sedangkan yang tersimpan hanya id 12.
+            $codeId = preg_match('/^aduan-0*(\d+)$/i', $search, $match) ? (int) $match[1] : null;
+            $query->where(function ($builder) use ($term, $codeId) {
                 $builder->where('id', 'like', $term)
                     ->orWhere('alamat_kejadian', 'like', $term)
-                    ->orWhere('deskripsi', 'like', $term);
+                    ->orWhere('deskripsi', 'like', $term)
+                    ->when($codeId, fn ($builder) => $builder->orWhere('id', $codeId));
             });
         }
 
-        return response()->json($query->paginate(15));
+        $perPage = min(max($request->integer('per_page', 15), 1), 100);
+
+        return response()->json($query->paginate($perPage));
     }
 
     public function store(Request $request)

@@ -8,6 +8,7 @@ use App\Models\AduanHistory;
 use App\Models\Histori;
 use App\Models\Lpju;
 use App\Models\Rambu;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -19,7 +20,9 @@ use Illuminate\Support\Facades\DB;
  */
 class WorkOverviewController extends Controller
 {
-    private const QUEUE_SIZE = 4;
+    private const QUEUE_SIZE = 3;
+
+    private const QUEUE_STATUSES = ['baru', 'dikonfirmasi', 'diproses'];
 
     public function __invoke(Request $request): JsonResponse
     {
@@ -74,33 +77,66 @@ class WorkOverviewController extends Controller
     }
 
     /**
-     * Aduan terlama lebih dulu: yang paling lama menunggu paling mendesak.
+     * Satu halaman antrean untuk satu tahap, dipakai pagination antrean di dashboard.
+     */
+    public function queuePage(string $status): JsonResponse
+    {
+        abort_unless(in_array($status, self::QUEUE_STATUSES, true), 404);
+
+        $page = $this->queueQuery($status)->paginate(self::QUEUE_SIZE);
+
+        return response()->json([
+            'data' => $page->getCollection()->map(fn (Aduan $aduan): array => $this->queueItem($aduan))->all(),
+            'current_page' => $page->currentPage(),
+            'last_page' => $page->lastPage(),
+            'total' => $page->total(),
+        ]);
+    }
+
+    /**
+     * Halaman pertama antrean, ikut dalam ringkasan dashboard.
      *
      * @return list<array{id: int, kategori: ?string, alamat: ?string, jenis: string, aset_kode: string, tanggal_aduan: ?string, umur_hari: int}>
      */
     private function queue(string $status): array
     {
+        return $this->queueQuery($status)
+            ->limit(self::QUEUE_SIZE)
+            ->get()
+            ->map(fn (Aduan $aduan): array => $this->queueItem($aduan))
+            ->all();
+    }
+
+    /**
+     * Aduan terbaru lebih dulu; umur aduan tetap tampil di tiap kartu.
+     *
+     * @return Builder<Aduan>
+     */
+    private function queueQuery(string $status): Builder
+    {
         return Aduan::query()
             ->with('aset')
             ->where('status_aduan', $status)
-            ->oldest('tanggal_aduan')
-            ->oldest('id')
-            ->limit(self::QUEUE_SIZE)
-            ->get()
-            ->map(function (Aduan $aduan): array {
-                $jenis = $aduan->aset_type === Rambu::class ? 'rambu' : 'lpju';
+            ->latest('tanggal_aduan')
+            ->latest('id');
+    }
 
-                return [
-                    'id' => $aduan->id,
-                    'kategori' => $aduan->kategori_aduan,
-                    'alamat' => $aduan->alamat_kejadian ?: $aduan->aset?->alamat,
-                    'jenis' => $jenis,
-                    'aset_kode' => $this->assetCode($aduan->aset?->qr_code, $jenis, $aduan->aset_id),
-                    'tanggal_aduan' => $aduan->tanggal_aduan,
-                    'umur_hari' => $this->daysSince($aduan->tanggal_aduan ?? $aduan->created_at),
-                ];
-            })
-            ->all();
+    /**
+     * @return array{id: int, kategori: ?string, alamat: ?string, jenis: string, aset_kode: string, tanggal_aduan: ?string, umur_hari: int}
+     */
+    private function queueItem(Aduan $aduan): array
+    {
+        $jenis = $aduan->aset_type === Rambu::class ? 'rambu' : 'lpju';
+
+        return [
+            'id' => $aduan->id,
+            'kategori' => $aduan->kategori_aduan,
+            'alamat' => $aduan->alamat_kejadian ?: $aduan->aset?->alamat,
+            'jenis' => $jenis,
+            'aset_kode' => $this->assetCode($aduan->aset?->qr_code, $jenis, $aduan->aset_id),
+            'tanggal_aduan' => $aduan->tanggal_aduan,
+            'umur_hari' => $this->daysSince($aduan->tanggal_aduan ?? $aduan->created_at),
+        ];
     }
 
     /**
