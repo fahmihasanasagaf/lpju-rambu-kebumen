@@ -2,6 +2,79 @@
 @section('title', 'Detail LPJU')
 @section('page-title', 'Detail LPJU')
 @section('content')
-<div x-data="lpjuShow({{ $id }})" x-init="init()" x-cloak><div class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="text-sm text-slate-600">Informasi lengkap aset</p><h2 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">Detail <span x-text="item ? code(item) : 'LPJU'">LPJU</span></h2></div><div class="flex gap-2"><a href="{{ route('assets.lpju.index') }}" class="action-button">Kembali</a><a href="{{ route('assets.lpju.edit', $id) }}" class="action-button-primary">Edit</a></div></div><div x-show="error" role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" x-text="error"></div><div x-show="loading" class="rounded-2xl border border-border bg-white p-8 text-sm text-slate-500">Memuat detail...</div><div x-show="item && !loading" class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]"><section class="rounded-2xl border border-border bg-white p-6 shadow-sm"><div class="mb-5 rounded-xl border border-teal-100 bg-teal-50 p-4"><p class="detail-label">Kode aset</p><p class="mt-1 text-lg font-semibold text-navy-900" x-text="item?.qr_code || code(item)"></p><div class="mt-3 flex flex-wrap gap-2"><button type="button" @click="printQr()" class="action-button">Cetak stiker</button><button type="button" @click="downloadQr()" :disabled="downloadingQr" class="action-button-primary" x-text="downloadingQr ? 'Menyiapkan...' : 'Unduh PNG'">Unduh PNG</button><button type="button" @click="downloadSvg()" class="action-button">Unduh SVG</button></div><p class="mt-2 text-xs text-slate-600">Stiker 8 x 8 cm. PNG untuk dikirim lewat WhatsApp, SVG untuk percetakan.</p><div></div><div class="mt-3 flex justify-center"><img :src="stickerUrl()" :alt="`Stiker lapor aset ${item?.qr_code || code(item)}`" class="h-64 w-64 rounded-xl shadow-sm" loading="lazy" x-on:error="qrError = 'QR gagal dimuat. Coba muat ulang halaman.'"><p x-show="qrError" class="mt-2 text-center text-xs text-red-600" x-text="qrError"></p></div></div><div class="grid gap-5 sm:grid-cols-2"><div><p class="detail-label">Alamat</p><p class="detail-value" x-text="item?.alamat || '-'"></p></div><div><p class="detail-label">Status</p><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="statusClass(item?.status)" x-text="item?.status || '-' "></span></div><div><p class="detail-label">Desa / Kecamatan</p><p class="detail-value" x-text="`${item?.desa?.desa || '-'} / ${item?.desa?.kecamatan?.kecamatan || item?.desa?.kec_dtks || '-'}`"></p></div><div><p class="detail-label">Sumber dana</p><p class="detail-value" x-text="item?.sumber_dana?.nama_sumber || '-' "></p></div><div><p class="detail-label">Koordinat</p><p class="detail-value" x-text="`${item?.latitude || '-'}, ${item?.longitude || '-'}`"></p></div><div><p class="detail-label">Tahun anggaran</p><p class="detail-value" x-text="item?.tahun_anggaran || '-' "></p></div><div><p class="detail-label">Tanggal diterima</p><p class="detail-value" x-text="item?.tanggal_diterima || '-' "></p></div><div><p class="detail-label">Tanggal pasang</p><p class="detail-value" x-text="item?.tanggal_pasang || '-' "></p></div></div></section><aside class="rounded-2xl border border-border bg-white p-5 shadow-sm"><p class="detail-label">Foto aset</p><template x-if="item?.foto"><a :href="photoUrl(item.foto)" target="_blank" rel="noreferrer"><img :src="photoUrl(item.foto)" alt="Foto LPJU" class="mt-3 aspect-[4/3] w-full rounded-xl object-cover"></a></template><p x-show="!item?.foto" class="mt-3 rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">Belum ada foto.</p><div class="mt-5"><p class="detail-label">Petugas</p><p class="detail-value" x-text="item?.petugas?.name || '-' "></p></div></aside></div><section x-show="item && !loading" class="mt-5 rounded-2xl border border-border bg-white p-6 shadow-sm"><h3 class="font-semibold text-navy-900">Histori perubahan</h3><div class="mt-4 space-y-3"><template x-for="history in (item?.histori || [])" :key="history.id"><div class="border-l-2 border-teal-400 pl-4 text-sm"><p class="font-medium text-slate-700" x-text="`${history.status_lama} → ${history.status_baru}`"></p><p class="text-xs text-slate-500" x-text="history.keterangan || history.tanggal || '-' "></p></div></template><p x-show="!item?.histori?.length" class="text-sm text-slate-500">Belum ada histori perubahan.</p></div></section></div>
-<script>function lpjuShow(id){return{item:null,qrError:'',downloadingQr:false,loading:true,error:'',async init(){try{this.item=(await window.axios.get(`/api/lpju/${id}`)).data;}catch(e){this.error=e.response?.data?.message||'Gagal memuat detail LPJU.';}finally{this.loading=false;}},printQr(){const w=window.open(this.stickerUrl(),'_blank');w?.addEventListener('load',()=>w.print())},stickerUrl(){return `/assets/lpju/${this.item?.id}/qr/stiker?v={{ filemtime(resource_path('views/qr/sticker.blade.php')) }}`},stickerName(ext){return `stiker-${this.item?.qr_code||this.code(this.item)}.${ext}`},downloadSvg(){const a=document.createElement('a');a.href=this.stickerUrl();a.download=this.stickerName('svg');a.click()},async downloadQr(){this.downloadingQr=true;let svgUrl=null;try{const text=await (await fetch(this.stickerUrl())).text();svgUrl=URL.createObjectURL(new Blob([text.replace('width="80mm" height="80mm"','width="1890" height="1890"')],{type:'image/svg+xml'}));const img=new Image();img.src=svgUrl;await img.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=1890;canvas.getContext('2d').drawImage(img,0,0,1890,1890);const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('png')),'image/png'));const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=this.stickerName('png');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){this.downloadSvg()}finally{if(svgUrl)URL.revokeObjectURL(svgUrl);this.downloadingQr=false}},code(x){return`LPJU-${String(x.id).padStart(4,'0')}`},statusClass(s){return s==='baik'?'bg-teal-100 text-teal-800':s==='rusak'?'bg-red-100 text-red-800':'bg-yellow-100 text-yellow-800'},photoUrl(p){return p?.startsWith('http')?p:`/storage/${p}`}}}</script>
+<div x-data="lpjuShow({{ $id }})" x-init="init()" x-cloak>
+    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+            <p class="text-sm text-slate-600">Informasi lengkap aset</p>
+            <h2 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl">Detail <span x-text="item ? code(item) : 'LPJU'">LPJU</span></h2>
+        </div>
+        <div class="flex gap-2">
+            <a href="{{ route('assets.lpju.index') }}" class="action-button">Kembali</a>
+            <a href="{{ route('assets.lpju.edit', $id) }}" class="action-button-primary">Edit</a>
+        </div>
+    </div>
+
+    <x-alert message="error" />
+    <div x-show="loading" class="rounded-2xl border border-border bg-white p-8 text-sm text-slate-500">Memuat detail...</div>
+
+    <div x-show="item && !loading" class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section class="rounded-2xl border border-border bg-white p-6 shadow-sm">
+            <x-asset-sticker />
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div><p class="detail-label">Alamat</p><p class="detail-value" x-text="item?.alamat || '-'"></p></div>
+                <div><p class="detail-label">Status</p><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="statusClass(item?.status)" x-text="item?.status || '-'"></span></div>
+                <div><p class="detail-label">Desa / Kecamatan</p><p class="detail-value" x-text="`${item?.desa?.desa || '-'} / ${item?.desa?.kecamatan?.kecamatan || item?.desa?.kec_dtks || '-'}`"></p></div>
+                <div><p class="detail-label">Sumber dana</p><p class="detail-value" x-text="item?.sumber_dana?.nama_sumber || '-'"></p></div>
+                <div><p class="detail-label">Koordinat</p><p class="detail-value" x-text="`${item?.latitude || '-'}, ${item?.longitude || '-'}`"></p></div>
+                <div><p class="detail-label">Tahun anggaran</p><p class="detail-value" x-text="item?.tahun_anggaran || '-'"></p></div>
+                <div><p class="detail-label">Tanggal diterima</p><p class="detail-value" x-text="item?.tanggal_diterima || '-'"></p></div>
+                <div><p class="detail-label">Tanggal pasang</p><p class="detail-value" x-text="item?.tanggal_pasang || '-'"></p></div>
+            </div>
+        </section>
+        <aside class="rounded-2xl border border-border bg-white p-5 shadow-sm">
+            <p class="detail-label">Foto aset</p>
+            <template x-if="item?.foto">
+                <a :href="photoUrl(item.foto)" target="_blank" rel="noreferrer"><img :src="photoUrl(item.foto)" alt="Foto LPJU" class="mt-3 aspect-[4/3] w-full rounded-xl object-cover"></a>
+            </template>
+            <p x-show="!item?.foto" class="mt-3 rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">Belum ada foto.</p>
+            <div class="mt-5">
+                <p class="detail-label">Petugas</p>
+                <p class="detail-value" x-text="item?.petugas?.name || '-'"></p>
+            </div>
+        </aside>
+    </div>
+
+    <section x-show="item && !loading" class="mt-5 rounded-2xl border border-border bg-white p-6 shadow-sm">
+        <h3 class="font-semibold text-navy-900">Histori perubahan</h3>
+        <div class="mt-4 space-y-3">
+            <template x-for="history in (item?.histori || [])" :key="history.id">
+                <div class="border-l-2 border-teal-400 pl-4 text-sm">
+                    <p class="font-medium text-slate-700" x-text="`${history.status_lama} → ${history.status_baru}`"></p>
+                    <p class="text-xs text-slate-500" x-text="history.keterangan || history.tanggal || '-'"></p>
+                </div>
+            </template>
+            <p x-show="!item?.histori?.length" class="text-sm text-slate-500">Belum ada histori perubahan.</p>
+        </div>
+    </section>
+</div>
+<script>
+function lpjuShow(id) {
+    return {
+        ...assetStickerActions('lpju'),
+        item: null, loading: true, error: '',
+        async init() {
+            try {
+                this.item = (await window.axios.get(`/api/lpju/${id}`)).data;
+            } catch (e) {
+                this.error = e.response?.data?.message || 'Gagal memuat detail LPJU.';
+            } finally {
+                this.loading = false;
+            }
+        },
+        code(x) { return `LPJU-${String(x.id).padStart(4, '0')}`; },
+        statusClass(status) { return status === 'baik' ? 'bg-teal-100 text-teal-800' : status === 'rusak' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'; },
+        photoUrl(path) { return path?.startsWith('http') ? path : `/storage/${path}`; },
+    };
+}
+</script>
 @endsection

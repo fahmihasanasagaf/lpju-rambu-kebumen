@@ -103,7 +103,7 @@ class LeafletPopupSecurityTest extends TestCase
     public function test_complaint_detail_popup_escapes_api_content(): void
     {
         $view = file_get_contents(resource_path('views/complaints/show.blade.php'));
-        preg_match('/const escapeHtml=.*$/m', $view, $escapeMatch);
+        preg_match('/const escapeHtml = .*$/m', $view, $escapeMatch);
         preg_match('/this\.marker\.bindPopup\(`.*?`\)/', $view, $popupMatch);
 
         $script = $escapeMatch[0]."\n"
@@ -182,7 +182,7 @@ class LeafletPopupSecurityTest extends TestCase
     }
 
     /**
-     * Extracts one `name(...) { ... }` method from a minified single-line script,
+     * Extracts one `name(...) { ... }` method from an inline view script,
      * counting braces outside backtick templates so bodies such as
      * `return \`/storage/${path}\`` are not cut short.
      */
