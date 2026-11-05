@@ -113,31 +113,30 @@
 .auth-legend-dot--perbaikan { background: #f59e0b; }
 .auth-legend-dot--rusak { background: #ef4444; }
 
-/* Login khusus petugas: foto Tugu Lawet di kiri (layar lebar), formulir di kanan. */
-.login-page { min-width: 320px; min-height: 100dvh; background: #fff; color: #0f172a; }
-.login-shell { display: grid; min-height: 100dvh; grid-template-columns: minmax(0, 1fr); }
-.login-photo { position: relative; display: none; overflow: hidden; background: #0f172a; }
-.login-photo__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
-/* Gradasi hanya di bagian bawah agar teks di atas foto tetap terbaca. */
-.login-photo::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(to top, rgb(15 23 42 / 0.85), rgb(15 23 42 / 0)); pointer-events: none; }
-.login-photo__caption { position: absolute; right: 3rem; bottom: 4.5rem; left: 3rem; z-index: 1; max-width: 32rem; color: #fff; }
-.login-photo__title { font-size: clamp(1.75rem, 1.2rem + 1.2vw, 2.4rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
-.login-photo__subtitle { margin-top: 0.6rem; color: #e2e8f0; font-size: 1rem; }
-.login-photo__credit { position: absolute; right: 3rem; bottom: 1.5rem; left: 3rem; z-index: 1; color: rgb(226 232 240 / 0.75); font-size: 0.72rem; }
-.login-photo__credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-.login-panel { display: flex; justify-content: center; padding: clamp(1.5rem, 5vw, 3rem) 1.25rem; }
-.login-panel__inner { display: flex; width: 100%; max-width: 25rem; min-height: 100%; flex-direction: column; gap: 2.5rem; }
-.login-panel .auth-brand { gap: 0.75rem; color: #0f172a; }
-.login-panel .auth-brand__mark:has(img) img { height: 2.5rem; }
-.login-panel .auth-brand small { margin: 0; color: #475569; font-size: 0.75rem; opacity: 1; }
-.login-panel .auth-brand strong { margin-top: 0.05rem; font-size: 1rem; font-weight: 650; }
-.login-form { margin-block: auto; }
-.login-form__title { color: #0f172a; font-size: clamp(1.75rem, 1.4rem + 1vw, 2.1rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
-.login-form__lead { margin: 0.6rem 0 2rem; max-width: 34ch; color: #475569; font-size: 1rem; line-height: 1.55; }
+/* Login khusus petugas: satu kanvas jalan malam, formulir di kartu putih yang mengambang di atasnya. */
+.login-page { min-width: 320px; min-height: 100dvh; background: radial-gradient(120% 80% at 50% 100%, #12243a 0%, #0b1120 62%) #0b1120; color: #fff; }
+.login-shell { position: relative; min-height: 100dvh; overflow: hidden; isolation: isolate; }
+/* Titik kisi samar di langit: kesan peta tanpa memakai data asli. */
+.login-shell::before { content: ""; position: absolute; inset: 0; z-index: -2; background-image: radial-gradient(rgb(148 163 184 / 0.16) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(to bottom, #000 0%, transparent 60%); }
+.login-scene { position: absolute; right: 0; bottom: 0; left: 0; z-index: -1; width: 100%; height: min(46vh, 26rem); }
+.login-shell__inner { display: grid; min-height: 100dvh; max-width: 80rem; margin-inline: auto; padding: 1.5rem 1rem; align-content: start; gap: 1.5rem; grid-template-areas: "brand" "card" "copy"; }
+.login-shell .auth-brand { grid-area: brand; gap: 0.75rem; }
+.login-shell .auth-brand__mark:has(img) img { height: 2.5rem; }
+.login-shell .auth-brand small { margin: 0; color: #cbd5e1; font-size: 0.75rem; opacity: 1; }
+.login-shell .auth-brand strong { margin-top: 0.05rem; font-size: 1rem; font-weight: 650; }
+.login-intro { display: none; grid-area: intro; }
+.login-intro__eyebrow { color: #5eead4; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; }
+.login-intro__title { margin-top: 1rem; max-width: 30rem; font-size: clamp(2rem, 1.2rem + 1.6vw, 2.9rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+.login-intro__list { display: grid; gap: 0.65rem; margin-top: 1.75rem; color: #cbd5e1; font-size: 0.95rem; line-height: 1.5; }
+.login-intro__list li { display: flex; align-items: baseline; gap: 0.75rem; }
+.login-intro__list li::before { content: ""; flex: none; width: 1rem; height: 2px; border-radius: 2px; background: #14b8a6; transform: translateY(-0.3em); }
+.login-card { grid-area: card; width: 100%; max-width: 27rem; justify-self: center; border: 1px solid rgb(255 255 255 / 0.6); border-radius: 1.25rem; padding: clamp(1.5rem, 4vw, 2.5rem); background: #fff; color: #0f172a; box-shadow: 0 30px 60px -20px rgb(2 6 23 / 0.7), 0 0 0 1px rgb(15 23 42 / 0.04); }
+.login-form__title { color: #0f172a; font-size: clamp(1.6rem, 1.3rem + 0.8vw, 1.9rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.login-form__lead { margin: 0.5rem 0 1.75rem; color: #475569; font-size: 0.95rem; line-height: 1.55; }
 .login-form .field-label { color: #0f172a; font-size: 0.875rem; font-weight: 600; }
 .login-form .field-input { height: 3rem; border-color: #94a3b8; font-size: 1rem; }
 .login-form .field-input:focus { outline: 3px solid rgb(20 184 166 / 0.35); outline-offset: 0; border-color: #0f766e; }
-.login-captcha { margin-top: 1.25rem; }
+.login-captcha { margin-top: 1.25rem; overflow-x: auto; }
 .login-submit { display: flex; width: 100%; min-height: 3rem; margin-top: 1.25rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.5rem; background: #0f172a; color: #fff; font-size: 0.95rem; font-weight: 600; transition: background-color 150ms ease, transform 150ms ease; }
 .login-submit:hover { background: #1e293b; }
 .login-submit:active { transform: translateY(1px); }
@@ -145,19 +144,85 @@
 .login-submit:disabled { cursor: not-allowed; opacity: 0.65; }
 .auth-capslock { margin-top: 0.35rem; color: #b45309; font-size: 0.8rem; font-weight: 600; }
 .login-form .field-input.auth-input--invalid { border-color: #dc2626; }
-.auth-forgot { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid #e2e8f0; color: #334155; font-size: 0.875rem; line-height: 1.5; }
+.auth-forgot { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #e2e8f0; color: #334155; font-size: 0.875rem; line-height: 1.5; }
 .login-legal { margin-top: 0.75rem; color: #64748b; font-size: 0.75rem; line-height: 1.5; }
-.login-copyright { color: #64748b; font-size: 0.8rem; }
+.login-copyright { grid-area: copy; align-self: end; color: #94a3b8; font-size: 0.8rem; text-align: center; }
+.scene-hill { fill: #0f1a2c; }
+.scene-hill--far { fill: #0d1626; }
+.scene-road { fill: #080d18; }
+.scene-curb { stroke: #1e293b; stroke-width: 1; }
+.scene-lane { stroke: #334155; stroke-width: 3; stroke-dasharray: 26 22; animation: scene-lane 2.8s linear infinite; }
+.scene-pole { fill: none; stroke: #334155; stroke-width: 4; stroke-linecap: round; }
+.scene-head { fill: #475569; }
+.scene-bulb { fill: #1e293b; animation: scene-bulb 1s calc(var(--i) * 200ms + 500ms) both; }
+/* Lampu menyala berurutan dengan kedip singkat seperti lampu jalan sungguhan, lalu "bernapas" pelan. */
+.scene-lamp__light { opacity: 0; animation: scene-lamp-on 1s calc(var(--i) * 200ms + 500ms) both, scene-lamp-breathe 5s calc(var(--i) * 200ms + 1.5s) ease-in-out infinite alternate; }
+/* Rambu berada di bawah lampu keempat: ikut terang saat lampu itu menyala. */
+.scene-sign { opacity: 0.35; animation: scene-sign-lit 700ms 1.4s ease-out both; }
+.scene-sign__plate { fill: #facc15; }
+.scene-sign__inner { fill: none; stroke: #0b1120; stroke-width: 2.5; stroke-linejoin: round; }
+.scene-sign__mark { fill: #0b1120; }
+/* Lampu berkelip (status perlu perbaikan) dan lampu mati (status rusak) dengan penanda status seperti di peta aset. */
+.scene-lamp--kedip .scene-lamp__light { animation: scene-lamp-on 1s calc(var(--i) * 200ms + 500ms) both, scene-lamp-flicker 3.6s 2s infinite; }
+.scene-lamp--kedip .scene-bulb { animation: scene-bulb 1s calc(var(--i) * 200ms + 500ms) both, scene-bulb-flicker 3.6s 2s infinite; }
+.scene-lamp--rusak .scene-lamp__light { animation: scene-lamp-dead 6s 2.2s infinite; }
+.scene-lamp--rusak .scene-bulb { animation: none; }
+.scene-status { opacity: 0; animation: scene-status-in 500ms 2.6s ease-out both; }
+.scene-status--perbaikan { fill: #f59e0b; stroke: #f59e0b; }
+.scene-status--rusak { fill: #ef4444; stroke: #ef4444; }
+.scene-status__ring { fill: none; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: scene-status-pulse 1.8s 3s ease-out infinite; }
+.scene-status__dot { stroke: #0b1120; stroke-width: 1.5; }
+/* Petugas berjalan menyusuri jalan sambil menyorot lampu dengan senter. */
+.scene-officer { animation: scene-officer-walk 48s 1s linear infinite both; }
+.scene-officer__body { animation: scene-officer-bob 0.5s ease-in-out infinite alternate; }
+.scene-officer__leg { fill: #1e3a5f; transform-box: fill-box; transform-origin: 50% 0; animation: scene-officer-step 0.5s ease-in-out infinite alternate; }
+.scene-officer__leg--back { fill: #172e4c; animation-direction: alternate-reverse; }
+.scene-officer__vest { fill: #f97316; }
+.scene-officer__stripe { stroke: #e2e8f0; stroke-width: 2; }
+.scene-officer__arm { stroke: #1e3a5f; stroke-width: 3.5; stroke-linecap: round; }
+.scene-officer__torch { fill: #94a3b8; }
+.scene-officer__head { fill: #c69c76; }
+.scene-officer__cap { fill: #1e3a5f; }
+.scene-officer__beam { transform-box: fill-box; transform-origin: 0 100%; animation: scene-officer-scan 3.2s ease-in-out infinite alternate; }
+@keyframes scene-lamp-flicker { 0%, 100% { opacity: 1; } 6% { opacity: 0.25; } 8% { opacity: 0.95; } 11% { opacity: 0.1; } 14%, 54% { opacity: 1; } 56% { opacity: 0.35; } 58% { opacity: 1; } }
+@keyframes scene-bulb-flicker { 0%, 100% { fill: #fef3c7; } 6% { fill: #475569; } 8% { fill: #fef3c7; } 11% { fill: #1e293b; } 14%, 54% { fill: #fef3c7; } 56% { fill: #475569; } 58% { fill: #fef3c7; } }
+@keyframes scene-lamp-dead { 0%, 70%, 100% { opacity: 0; } 71% { opacity: 0.3; } 72% { opacity: 0; } 74% { opacity: 0.18; } 75% { opacity: 0; } }
+@keyframes scene-status-in { to { opacity: 1; } }
+@keyframes scene-status-pulse { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+@keyframes scene-officer-walk { from { transform: translateX(-60px); } to { transform: translateX(1660px); } }
+@keyframes scene-officer-bob { to { transform: translateY(-1px); } }
+@keyframes scene-officer-step { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+@keyframes scene-officer-scan { from { transform: rotate(-10deg); } to { transform: rotate(8deg); } }
+@keyframes scene-lamp-on { 0% { opacity: 0; } 18% { opacity: 0.7; } 26% { opacity: 0.1; } 40% { opacity: 0.85; } 48% { opacity: 0.35; } 65%, 100% { opacity: 1; } }
+@keyframes scene-lamp-breathe { to { opacity: 0.78; } }
+@keyframes scene-bulb { 0%, 25% { fill: #1e293b; } 40%, 100% { fill: #fef3c7; } }
+@keyframes scene-sign-lit { to { opacity: 1; } }
+@keyframes scene-lane { to { stroke-dashoffset: -48; } }
+/* Elemen form muncul bertahap dari bawah; urutan diatur lewat --d. */
+.login-reveal { animation: login-rise 600ms calc(var(--d, 0) * 70ms + 120ms) cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes login-rise { from { opacity: 0; transform: translateY(12px); } }
+/* Pesan galat bergeser singkat setiap kali muncul agar langsung terlihat. */
+.login-alert { animation: login-nudge 360ms ease-out; }
+@keyframes login-nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-2px); } }
 @media (min-width: 1024px) {
-    .login-shell { grid-template-columns: minmax(0, 1.15fr) minmax(30rem, 1fr); }
-    .login-photo { display: block; }
+    .login-shell__inner { padding: 2.5rem 3rem 1rem; align-content: stretch; column-gap: 4rem; grid-template-columns: minmax(0, 1fr) 27rem; grid-template-rows: auto 1fr auto; grid-template-areas: "brand card" "intro card" "copy card"; }
+    .login-intro { display: block; align-self: start; padding-top: clamp(2rem, 8vh, 5rem); }
+    .login-card { align-self: center; }
+    .login-copyright { text-align: left; }
 }
 @media (max-width: 479px) {
-    .login-panel .auth-brand small { display: none; }
-    .login-panel .auth-brand__mark:has(img) img { height: 2.1rem; }
+    .login-shell .auth-brand small { display: none; }
+    .login-shell .auth-brand__mark:has(img) img { height: 2.1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
     .login-submit { transition: none; }
+    .login-reveal, .login-alert, .scene-lane, .scene-bulb, .scene-lamp__light, .scene-sign, .scene-status, .scene-status__ring, .scene-officer *, .scene-lamp .scene-lamp__light, .scene-lamp .scene-bulb { animation: none; }
+    .scene-lamp__light, .scene-sign, .scene-status { opacity: 1; }
+    .scene-bulb { fill: #fef3c7; }
+    .scene-lamp--rusak .scene-lamp__light { opacity: 0; }
+    .scene-lamp--rusak .scene-bulb { fill: #1e293b; }
+    .scene-status__ring { display: none; }
+    .scene-officer { animation: none; transform: translateX(330px); }
 }
 
 /* Landing publik: peta penuh satu layar, navbar dan panel terang mengambang di atasnya. */

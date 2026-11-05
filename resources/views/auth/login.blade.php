@@ -4,11 +4,11 @@
 
 @section('content')
 <div x-data="loginForm()">
-    <h1 id="login-title" class="login-form__title">Masuk ke panel kerja</h1>
-    <p class="login-form__lead">Untuk admin dan operator pengelola LPJU dan rambu lalu lintas.</p>
+    <h1 id="login-title" class="login-form__title login-reveal">Masuk ke panel kerja</h1>
+    <p class="login-form__lead login-reveal" style="--d: 1">Untuk admin dan operator pengelola LPJU dan rambu lalu lintas.</p>
 
-    <div x-cloak x-show="error" role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700" x-text="error"></div>
-    <form @submit.prevent="submit" novalidate>
+    <div x-cloak x-show="error" role="alert" class="login-alert mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700" x-text="error"></div>
+    <form @submit.prevent="submit" class="login-reveal" style="--d: 2" novalidate>
         <div class="grid gap-4">
             <div>
                 <label for="email" class="field-label">Email kerja</label>
@@ -29,8 +29,8 @@
         <p x-cloak x-show="fieldErrors.captcha_token" class="field-error" x-text="fieldErrors.captcha_token"></p>
         <button type="submit" :disabled="loading" :aria-busy="loading" class="login-submit"><span x-cloak x-show="loading" class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true"></span><span x-text="loading ? 'Memverifikasi akses...' : 'Masuk ke dashboard'">Masuk ke dashboard</span></button>
     </form>
-    <p class="auth-forgot">Lupa kata sandi? Hubungi admin Dinas Perhubungan untuk meresetnya.</p>
-    <p class="login-legal">Dilindungi reCAPTCHA. Google <a class="underline" href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Privacy Policy</a> dan <a class="underline" href="https://policies.google.com/terms" target="_blank" rel="noreferrer">Terms</a> berlaku.</p>
+    <p class="auth-forgot login-reveal" style="--d: 3">Lupa kata sandi? Hubungi admin Dinas Perhubungan untuk meresetnya.</p>
+    <p class="login-legal login-reveal" style="--d: 3">Dilindungi reCAPTCHA. Google <a class="underline" href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Privacy Policy</a> dan <a class="underline" href="https://policies.google.com/terms" target="_blank" rel="noreferrer">Terms</a> berlaku.</p>
 </div>
 @endsection
 
