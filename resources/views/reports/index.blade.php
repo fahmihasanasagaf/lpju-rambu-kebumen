@@ -4,7 +4,7 @@
 @section('content')
 <div x-data="assetReport()" x-init="init()" x-cloak>
     <x-page-header eyebrow="Aktivitas pemasangan dan perbaikan aset" title="Laporan per wilayah">
-        <button type="button" @click="downloadCsv()" :disabled="loading || !rows.length" class="action-button disabled:cursor-not-allowed disabled:opacity-50">Unduh CSV</button>
+        <button type="button" @click="downloadXlsx()" :disabled="loading || !rows.length" class="action-button disabled:cursor-not-allowed disabled:opacity-50">Unduh Excel</button>
     </x-page-header>
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
@@ -109,7 +109,7 @@ function assetReport() {
         kecamatanList: [],
         desaList: [],
         filters: { kecamatan: '', desa: '', from: '', to: '' },
-        // Filter yang benar-benar dipakai untuk data yang sedang tampil (judul tabel dan CSV mengikuti ini).
+        // Filter yang benar-benar dipakai untuk data yang sedang tampil (judul tabel dan file Excel mengikuti ini).
         applied: { kecamatan: '', desa: '', from: '', to: '' },
         totals: {
             pemasangan: { lpju: 0, rambu: 0, total: 0 },
@@ -181,37 +181,41 @@ function assetReport() {
             this.filters = { kecamatan: '', desa: '', from: '', to: '' };
             return this.load();
         },
-        // Excel berlokal Indonesia memakai titik koma sebagai pemisah kolom CSV.
-        // Angka ditulis tanpa tanda kutip agar terbaca sebagai angka, bukan teks.
-        // Baris judul di atas tabel menjelaskan isi laporan saat file dibuka di Excel.
-        csvContent(downloadedAt = new Date()) {
-            const cell = (value) => {
-                if (typeof value === 'number') return String(value);
-                let text = String(value ?? '');
-                if (/^[=+\-@]/.test(text)) text = `'${text}`;
-                return /[;"\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-            };
+        // Isi file Excel: judul laporan di atas, lalu tabel dengan header dua baris seperti di halaman.
+        // Lebar kolom wilayah mengikuti nama terpanjang agar tidak terpotong saat dibuka.
+        sheet(downloadedAt = new Date()) {
             const downloaded = downloadedAt.toLocaleString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-            const lines = [
-                ['LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU DAN RAMBU'],
-                ['Dinas Perhubungan Kabupaten Kebumen'],
-                ['Wilayah', this.regionLabel],
-                ['Periode', this.periodLabel],
-                ['Diunduh', downloaded],
-                [],
-                [this.areaLabel, 'Pemasangan LPJU', 'Pemasangan Rambu', 'Total Pemasangan', 'Perbaikan LPJU', 'Perbaikan Rambu', 'Total Perbaikan'],
-                ...this.rows.map((row) => [row.nama, row.pemasangan.lpju, row.pemasangan.rambu, row.pemasangan.total, row.perbaikan.lpju, row.perbaikan.rambu, row.perbaikan.total]),
-                ['Total', this.totals.pemasangan.lpju, this.totals.pemasangan.rambu, this.totals.pemasangan.total, this.totals.perbaikan.lpju, this.totals.perbaikan.rambu, this.totals.perbaikan.total],
-            ];
-            return `﻿${lines.map((line) => line.map(cell).join(';')).join('\r\n')}`;
+            const label = (value) => ({ value, style: 'bold' });
+            const header = (value) => ({ value, style: 'header' });
+            const counts = (item, style) => [item.pemasangan.lpju, item.pemasangan.rambu, item.pemasangan.total, item.perbaikan.lpju, item.perbaikan.rambu, item.perbaikan.total]
+                .map((value) => ({ value, style }));
+            const names = [this.areaLabel, 'Total', ...this.rows.map((row) => String(row.nama ?? ''))];
+
+            return {
+                sheetName: 'Laporan',
+                widths: [Math.min(Math.max(...names.map((name) => name.length)) + 4, 45), 11, 11, 11, 11, 11, 11],
+                merges: ['A7:A8', 'B7:D7', 'E7:G7'],
+                rows: [
+                    [{ value: 'LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU DAN RAMBU', style: 'title' }],
+                    ['Dinas Perhubungan Kabupaten Kebumen'],
+                    [label('Wilayah'), this.regionLabel],
+                    [label('Periode'), this.periodLabel],
+                    [label('Diunduh'), downloaded],
+                    [],
+                    [{ value: this.areaLabel, style: 'headerLeft' }, header('Pemasangan'), header(''), header(''), header('Perbaikan'), header(''), header('')],
+                    [{ value: '', style: 'headerLeft' }, ...['LPJU', 'Rambu', 'Total', 'LPJU', 'Rambu', 'Total'].map(header)],
+                    ...this.rows.map((row) => [{ value: row.nama, style: 'text' }, ...counts(row, 'number')]),
+                    [{ value: 'Total', style: 'totalLabel' }, ...counts(this.totals, 'totalNumber')],
+                ],
+            };
         },
         get fileName() {
             const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
             const region = this.applied.kecamatan ? `-${slug(this.regionLabel.replace(/^Kecamatan /, ''))}` : '';
-            return `laporan-pemasangan-perbaikan${region}.csv`;
+            return `laporan-pemasangan-perbaikan${region}.xlsx`;
         },
-        downloadCsv() {
-            const blob = new Blob([this.csvContent()], { type: 'text/csv;charset=utf-8' });
+        downloadXlsx() {
+            const blob = new Blob([window.buildXlsx(this.sheet())], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;

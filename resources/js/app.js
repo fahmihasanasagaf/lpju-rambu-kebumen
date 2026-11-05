@@ -4,8 +4,10 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import Alpine from 'alpinejs';
+import { buildXlsx } from './xlsx';
 
 window.axios = axios;
+window.buildXlsx = buildXlsx;
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 window.axios.defaults.headers.common['Accept'] = 'application/json';
 

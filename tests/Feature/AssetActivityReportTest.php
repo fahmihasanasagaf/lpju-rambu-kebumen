@@ -139,41 +139,56 @@ class AssetActivityReportTest extends TestCase
             ->assertJsonValidationErrors(['from']);
     }
 
-    public function test_csv_export_has_a_title_header_and_uses_semicolons_and_numeric_cells_for_indonesian_excel(): void
+    public function test_excel_export_has_a_title_header_grouped_columns_and_wide_area_column(): void
     {
         $view = file_get_contents(resource_path('views/reports/index.blade.php'));
         preg_match('/<script>(.*)<\/script>/s', $view, $match);
-        $script = $match[1]."\n"
+        $script = 'import { buildXlsx } from '.json_encode('file://'.resource_path('js/xlsx.js')).';'
+            .$match[1]."\n"
             .'const report = assetReport();'
             .'report.kecamatanList = [{ kode: "01", kecamatan: "Kebumen" }];'
             .'report.applied = { kecamatan: "01", desa: "", from: "2026-05-01", to: "2026-05-31" };'
             .'report.level = "desa";'
             .'report.rows = ['
             .'{ nama: "Panjer", pemasangan: { lpju: 4, rambu: 1, total: 5 }, perbaikan: { lpju: 0, rambu: 2, total: 2 } },'
-            .'{ nama: "=HYPERLINK(\\"x\\");Ayah", pemasangan: { lpju: 0, rambu: 0, total: 0 }, perbaikan: { lpju: 0, rambu: 0, total: 0 } },'
+            .'{ nama: "=HYPERLINK(\\"x\\") & Karangsari Lor", pemasangan: { lpju: 0, rambu: 0, total: 0 }, perbaikan: { lpju: 0, rambu: 0, total: 0 } },'
             .'];'
             .'report.totals = { pemasangan: { lpju: 4, rambu: 1, total: 5 }, perbaikan: { lpju: 0, rambu: 2, total: 2 } };'
-            .'process.stdout.write(report.csvContent(new Date("2026-11-04T10:00:00")) + "|||" + report.fileName);';
+            .'const bytes = buildXlsx(report.sheet(new Date("2026-11-04T10:00:00")));'
+            .'process.stdout.write(Buffer.from(bytes).toString("base64") + "|||" + report.fileName);';
 
         $process = new Process(['node', '--input-type=module', '-e', $script]);
         $process->run();
         $this->assertSame(0, $process->getExitCode(), $process->getErrorOutput());
-        [$csv, $fileName] = explode('|||', $process->getOutput());
-        $lines = explode("\r\n", $csv);
+        [$xlsx, $fileName] = explode('|||', $process->getOutput());
 
-        $this->assertSame("\u{FEFF}LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU DAN RAMBU", $lines[0]);
-        $this->assertSame('Dinas Perhubungan Kabupaten Kebumen', $lines[1]);
-        $this->assertSame('Wilayah;Kecamatan Kebumen', $lines[2]);
-        $this->assertStringStartsWith('Periode;01 Mei 2026', $lines[3]);
-        $this->assertStringStartsWith('Diunduh;04 November 2026', $lines[4]);
-        $this->assertSame('', $lines[5]);
-        $this->assertSame([
-            'Desa;Pemasangan LPJU;Pemasangan Rambu;Total Pemasangan;Perbaikan LPJU;Perbaikan Rambu;Total Perbaikan',
-            'Panjer;4;1;5;0;2;2',
-            '"\'=HYPERLINK(""x"");Ayah";0;0;0;0;0;0',
-            'Total;4;1;5;0;2;2',
-        ], array_slice($lines, 6));
-        $this->assertSame('laporan-pemasangan-perbaikan-kebumen.csv', $fileName);
+        $path = tempnam(sys_get_temp_dir(), 'laporan');
+        file_put_contents($path, base64_decode($xlsx));
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($path));
+        $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $this->assertNotFalse($zip->getFromName('xl/styles.xml'));
+        $zip->close();
+        unlink($path);
+
+        $this->assertSame('laporan-pemasangan-perbaikan-kebumen.xlsx', $fileName);
+
+        // Kolom wilayah selebar nama terpanjang; kolom angka cukup lebar untuk judulnya.
+        $this->assertStringContainsString('<col min="1" max="1" width="36" customWidth="1"/>', $sheet);
+        $this->assertStringContainsString('<col min="2" max="2" width="11" customWidth="1"/>', $sheet);
+        $this->assertStringContainsString('<mergeCell ref="A7:A8"/><mergeCell ref="B7:D7"/><mergeCell ref="E7:G7"/>', $sheet);
+
+        $this->assertStringContainsString('<t xml:space="preserve">LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU DAN RAMBU</t>', $sheet);
+        $this->assertStringContainsString('<t xml:space="preserve">Kecamatan Kebumen</t>', $sheet);
+        $this->assertStringContainsString('<t xml:space="preserve">01 Mei 2026', $sheet);
+        $this->assertStringContainsString('<t xml:space="preserve">04 November 2026', $sheet);
+        $this->assertStringContainsString('<c r="B7" s="3" t="inlineStr"><is><t xml:space="preserve">Pemasangan</t></is></c>', $sheet);
+
+        // Angka disimpan sebagai angka; teks berawalan "=" tetap teks, bukan rumus.
+        $this->assertStringContainsString('<c r="A9" s="5" t="inlineStr"><is><t xml:space="preserve">Panjer</t></is></c><c r="B9" s="4"><v>4</v></c>', $sheet);
+        $this->assertStringContainsString('<t xml:space="preserve">=HYPERLINK(&quot;x&quot;) &amp; Karangsari Lor</t>', $sheet);
+        $this->assertStringNotContainsString('<f>', $sheet);
+        $this->assertStringContainsString('<c r="A11" s="6" t="inlineStr"><is><t xml:space="preserve">Total</t></is></c><c r="B11" s="7"><v>4</v></c>', $sheet);
     }
 
     public function test_report_requires_operator_or_admin_and_page_is_linked_from_sidebar(): void
@@ -186,7 +201,7 @@ class AssetActivityReportTest extends TestCase
         $this->actingAs($operator, 'web')->get('/reports')
             ->assertOk()
             ->assertSee('Laporan per wilayah')
-            ->assertSee('Unduh CSV')
+            ->assertSee('Unduh Excel')
             ->assertSee(route('reports.index'));
     }
 
