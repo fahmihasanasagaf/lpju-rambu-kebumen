@@ -42,11 +42,27 @@
 
     function loginForm() {
         return {
-            email: '', password: '', captchaToken: '', loading: false, error: '', fieldErrors: {}, showPassword: false, capsLock: false,
-            init() { window.addEventListener('auth-captcha', (event) => { this.captchaToken = event.detail; if (event.detail) delete this.fieldErrors.captcha_token; }); },
-            detectCapsLock(event) { if (typeof event.getModifierState === 'function') this.capsLock = event.getModifierState('CapsLock'); },
+            email: '',
+            password: '',
+            captchaToken: '',
+            loading: false,
+            error: '',
+            fieldErrors: {},
+            capsLock: false,
+            init() {
+                // Token reCAPTCHA dikirim lewat event karena callback Google berada di luar komponen Alpine.
+                window.addEventListener('auth-captcha', (event) => {
+                    this.captchaToken = event.detail;
+                    if (event.detail) delete this.fieldErrors.captcha_token;
+                });
+            },
+            detectCapsLock(event) {
+                if (typeof event.getModifierState === 'function') this.capsLock = event.getModifierState('CapsLock');
+            },
             async submit() {
-                this.loading = true; this.error = ''; this.fieldErrors = {};
+                this.loading = true;
+                this.error = '';
+                this.fieldErrors = {};
                 try {
                     const siteKey = @js(config('services.recaptcha.site_key'));
                     if (!siteKey) throw new Error('reCAPTCHA belum dikonfigurasi. Isi RECAPTCHA_SITE_KEY terlebih dahulu.');
@@ -56,7 +72,11 @@
                         this.fieldErrors = { captcha_token: 'Centang verifikasi reCAPTCHA terlebih dahulu.' };
                         return;
                     }
-                    const response = await window.axios.post('/api/login', { email: String(this.email), password: String(this.password), captcha_token: this.captchaToken });
+                    const response = await window.axios.post('/api/login', {
+                        email: String(this.email),
+                        password: String(this.password),
+                        captcha_token: this.captchaToken,
+                    });
                     Alpine.store('auth').setSession(response.data.user, response.data.token);
                     window.location.href = '{{ route('dashboard') }}';
                 } catch (error) {
@@ -70,7 +90,9 @@
                     }
                     if (window.grecaptcha) window.grecaptcha.reset();
                     this.captchaToken = '';
-                } finally { this.loading = false; }
+                } finally {
+                    this.loading = false;
+                }
             },
         };
     }

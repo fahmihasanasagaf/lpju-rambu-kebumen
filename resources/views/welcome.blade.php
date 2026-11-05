@@ -18,10 +18,7 @@
         <header class="landing-nav">
             <div class="landing-nav__bar" data-landing-reveal="nav">
                 <a href="{{ route('home') }}" class="auth-brand" aria-label="LPJU dan Rambu Kabupaten Kebumen">
-                    <span class="auth-brand__logos">
-                        <span class="auth-brand__mark auth-brand__mark--nav"><img src="{{ asset('images/logo-kabupaten-kebumen.png') }}" alt="Logo Kabupaten Kebumen"></span>
-                        <span class="auth-brand__mark auth-brand__mark--nav"><img src="{{ asset('images/logo-dishub.png') }}" alt="Logo Dinas Perhubungan"></span>
-                    </span>
+                    <x-brand-logos nav />
                     <span><strong>LPJU &amp; Rambu</strong><small>Kabupaten Kebumen</small></span>
                 </a>
                 <nav class="landing-nav__links" aria-label="Tautan utama">
