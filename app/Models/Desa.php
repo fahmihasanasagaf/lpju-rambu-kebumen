@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Tabel wilayah dibuat di luar migrasi Laravel dan tidak punya kolom
 // created_at/updated_at, sehingga Eloquent tidak boleh menulis keduanya.
@@ -19,8 +21,26 @@ class Desa extends Model
 
     protected $fillable = ['kd_kec', 'kd_desa', 'desa', 'kec_dtks', 'latitude', 'longitude'];
 
-    public function kecamatan()
+    public function kecamatan(): BelongsTo
     {
         return $this->belongsTo(Kecamatan::class, 'kd_kec', 'kode');
+    }
+
+    public function lpju(): HasMany
+    {
+        return $this->hasMany(Lpju::class);
+    }
+
+    public function rambu(): HasMany
+    {
+        return $this->hasMany(Rambu::class);
+    }
+
+    /**
+     * Jumlah LPJU dan rambu di desa ini; desa yang masih punya aset tidak boleh dihapus.
+     */
+    public function assetCount(): int
+    {
+        return $this->lpju()->count() + $this->rambu()->count();
     }
 }

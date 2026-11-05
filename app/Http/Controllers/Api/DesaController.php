@@ -4,18 +4,21 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Desa;
-use App\Models\Lpju;
-use App\Models\Rambu;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Master data desa/kelurahan per kecamatan. Baca: admin dan operator. Tambah/ubah/hapus: admin.
+ * Desa yang masih punya aset tidak bisa dihapus.
+ */
 class DesaController extends Controller
 {
-    public function index()
+    public function index(): JsonResponse
     {
         return response()->json(Desa::with('kecamatan')->get());
     }
 
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
             'kd_kec' => 'required|string|max:2|exists:kecamatan,kode',
@@ -31,14 +34,14 @@ class DesaController extends Controller
         return response()->json($desa->load('kecamatan'), 201);
     }
 
-    public function show(string $id)
+    public function show(string $id): JsonResponse
     {
         $desa = Desa::with('kecamatan')->findOrFail($id);
 
         return response()->json($desa);
     }
 
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $id): JsonResponse
     {
         $desa = Desa::findOrFail($id);
 
@@ -56,10 +59,10 @@ class DesaController extends Controller
         return response()->json($desa->load('kecamatan'));
     }
 
-    public function destroy(string $id)
+    public function destroy(string $id): JsonResponse
     {
         $desa = Desa::findOrFail($id);
-        $assetCount = Lpju::where('desa_id', $desa->id)->count() + Rambu::where('desa_id', $desa->id)->count();
+        $assetCount = $desa->assetCount();
 
         if ($assetCount > 0) {
             return response()->json([

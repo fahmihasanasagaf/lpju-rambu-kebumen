@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SumberDana extends Model
 {
@@ -10,13 +11,21 @@ class SumberDana extends Model
 
     protected $fillable = ['nama_sumber'];
 
-    public function lpju()
+    public function lpju(): HasMany
     {
         return $this->hasMany(Lpju::class);
     }
 
-    public function rambu()
+    public function rambu(): HasMany
     {
         return $this->hasMany(Rambu::class);
+    }
+
+    /**
+     * Jumlah LPJU dan rambu yang memakai sumber dana ini; yang masih dipakai tidak boleh dihapus.
+     */
+    public function assetCount(): int
+    {
+        return $this->lpju()->count() + $this->rambu()->count();
     }
 }

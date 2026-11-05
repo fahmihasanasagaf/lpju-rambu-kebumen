@@ -3,19 +3,22 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Lpju;
-use App\Models\Rambu;
 use App\Models\SumberDana;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Master data sumber dana (asal anggaran aset). Baca: publik. Tambah/ubah: admin dan operator. Hapus: admin.
+ * Sumber dana yang masih dipakai aset tidak bisa dihapus.
+ */
 class SumberDanaController extends Controller
 {
-    public function index()
+    public function index(): JsonResponse
     {
         return response()->json(SumberDana::all());
     }
 
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
             'nama_sumber' => 'required|string|max:255',
@@ -26,12 +29,12 @@ class SumberDanaController extends Controller
         return response()->json($sumberDana, 201);
     }
 
-    public function show(string $id)
+    public function show(string $id): JsonResponse
     {
         return response()->json(SumberDana::findOrFail($id));
     }
 
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $id): JsonResponse
     {
         $sumberDana = SumberDana::findOrFail($id);
 
@@ -44,11 +47,10 @@ class SumberDanaController extends Controller
         return response()->json($sumberDana);
     }
 
-    public function destroy(string $id)
+    public function destroy(string $id): JsonResponse
     {
         $sumberDana = SumberDana::findOrFail($id);
-        $assetCount = Lpju::where('sumber_dana_id', $sumberDana->id)->count()
-            + Rambu::where('sumber_dana_id', $sumberDana->id)->count();
+        $assetCount = $sumberDana->assetCount();
 
         if ($assetCount > 0) {
             return response()->json([

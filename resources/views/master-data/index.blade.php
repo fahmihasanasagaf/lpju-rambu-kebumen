@@ -162,9 +162,20 @@ function masterData() {
             },
         },
         lists: { kecamatan: [], desa: [], sumber: [] },
-        loading: true, error: '', notice: '', search: '',
-        page: 1, perPage: 10,
-        modalOpen: false, editingId: null, form: {}, saving: false, formError: '', fieldErrors: {},
+        loading: true,
+        error: '',
+        notice: '',
+        search: '',
+        // Pagination dihitung di browser: seluruh master data dimuat sekali, lalu dipotong per 10 baris.
+        page: 1,
+        perPage: 10,
+        // Modal tambah/ubah.
+        modalOpen: false,
+        editingId: null,
+        form: {},
+        saving: false,
+        formError: '',
+        fieldErrors: {},
         get filtered() {
             const term = this.search.trim().toLowerCase();
             const config = this.tabs[this.tab];
@@ -206,7 +217,9 @@ function masterData() {
             this.page = 1;
             history.replaceState(null, '', `?tab=${key}`);
         },
-        goto(page) { if (page >= 1 && page <= this.lastPage) this.page = page; },
+        goto(page) {
+            if (page >= 1 && page <= this.lastPage) this.page = page;
+        },
         openCreate() {
             this.editingId = null;
             this.form = { ...this.tabs[this.tab].empty };
@@ -218,8 +231,14 @@ function masterData() {
             this.form = { ...Object.fromEntries(fields.map((field) => [field, row[field] ?? ''])), jumlah_desa: row.jumlah_desa };
             this.openModal();
         },
-        openModal() { this.formError = ''; this.fieldErrors = {}; this.modalOpen = true; },
-        closeModal() { if (!this.saving) this.modalOpen = false; },
+        openModal() {
+            this.formError = '';
+            this.fieldErrors = {};
+            this.modalOpen = true;
+        },
+        closeModal() {
+            if (!this.saving) this.modalOpen = false;
+        },
         async save() {
             const config = this.tabs[this.tab];
             const payload = Object.fromEntries(Object.keys(config.empty).map((field) => [field, String(this.form[field] ?? '').trim() || null]));

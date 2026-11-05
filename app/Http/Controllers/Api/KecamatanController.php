@@ -4,17 +4,22 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Kecamatan;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
+/**
+ * Master data kecamatan. Baca: admin dan operator (form aset, filter, laporan). Tambah/ubah/hapus: admin.
+ * Desa menunjuk kecamatan lewat kode, jadi kode dikunci dan kecamatan tidak bisa dihapus selama masih punya desa.
+ */
 class KecamatanController extends Controller
 {
-    public function index()
+    public function index(): JsonResponse
     {
         return response()->json(Kecamatan::all());
     }
 
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
             'kode' => ['required', 'string', 'max:2', Rule::unique('kecamatan', 'kode')],
@@ -28,14 +33,14 @@ class KecamatanController extends Controller
         return response()->json($kecamatan, 201);
     }
 
-    public function show(string $id)
+    public function show(string $id): JsonResponse
     {
         $kecamatan = Kecamatan::with('desa')->findOrFail($id);
 
         return response()->json($kecamatan);
     }
 
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $id): JsonResponse
     {
         $kecamatan = Kecamatan::findOrFail($id);
 
@@ -58,7 +63,7 @@ class KecamatanController extends Controller
         return response()->json($kecamatan);
     }
 
-    public function destroy(string $id)
+    public function destroy(string $id): JsonResponse
     {
         $kecamatan = Kecamatan::findOrFail($id);
         $desaCount = $kecamatan->desa()->count();
