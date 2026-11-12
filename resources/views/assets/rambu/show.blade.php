@@ -46,7 +46,7 @@ function rambuShow(id) {
         item: null, loading: true, error: '',
         async init() {
             try {
-                this.item = (await window.axios.get(`/api/rambu/${id}`)).data;
+                this.item = (await window.axios.get(`/assets/rambu/${id}/data`)).data;
             } catch (e) {
                 this.error = e.response?.data?.message || 'Gagal memuat detail Rambu.';
             } finally {

@@ -14,6 +14,7 @@ use App\Http\Controllers\Web\LpjuController;
 use App\Http\Controllers\Web\MasterDataController;
 use App\Http\Controllers\Web\QrCodeController;
 use App\Http\Controllers\Web\RambuController;
+use App\Http\Controllers\Web\ReferensiController;
 use App\Http\Controllers\Web\ReportController;
 use App\Http\Controllers\Web\SumberDanaController;
 use App\Http\Controllers\Web\UserManagementController;
@@ -42,18 +43,23 @@ Route::middleware('auth')->group(function () {
     Route::get('/complaints', [AduanController::class, 'index'])->name('complaints.index');
     Route::get('/complaints/{id}', [AduanController::class, 'show'])->name('complaints.show');
     Route::get('/assets/map', AssetMapController::class)->name('assets.map');
-    Route::get('/assets/lpju', [LpjuController::class, 'index'])->name('assets.lpju.index');
-    Route::get('/assets/lpju/create', [LpjuController::class, 'create'])->name('assets.lpju.create');
-    Route::get('/assets/lpju/{id}', [LpjuController::class, 'show'])->name('assets.lpju.show');
-    Route::get('/assets/lpju/{id}/edit', [LpjuController::class, 'edit'])->name('assets.lpju.edit');
-    Route::get('/assets/rambu', [RambuController::class, 'index'])->name('assets.rambu.index');
-    Route::get('/assets/rambu/create', [RambuController::class, 'create'])->name('assets.rambu.create');
-    Route::get('/assets/rambu/{id}/edit', [RambuController::class, 'edit'])->name('assets.rambu.edit');
-    Route::get('/assets/rambu/{id}', [RambuController::class, 'show'])->name('assets.rambu.show');
-    Route::get('/assets/apil', [ApilController::class, 'index'])->name('assets.apil.index');
-    Route::get('/assets/apil/create', [ApilController::class, 'create'])->name('assets.apil.create');
-    Route::get('/assets/apil/{id}', [ApilController::class, 'show'])->name('assets.apil.show');
-    Route::get('/assets/apil/{id}/edit', [ApilController::class, 'edit'])->name('assets.apil.edit');
+    // Aset: halaman dan data halamannya. Hapus khusus admin, sama seperti di API.
+    foreach (['lpju' => LpjuController::class, 'rambu' => RambuController::class, 'apil' => ApilController::class] as $jenis => $controller) {
+        Route::prefix("assets/{$jenis}")->name("assets.{$jenis}.")->controller($controller)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::get('/data', 'list')->name('list');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{id}', 'show')->whereNumber('id')->name('show');
+            Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('edit');
+            Route::get('/{id}/data', 'detail')->whereNumber('id')->name('detail');
+            Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+            Route::delete('/{id}', 'destroy')->whereNumber('id')->middleware('role:admin')->name('destroy');
+        });
+    }
+    Route::get('/referensi/desa', [ReferensiController::class, 'desa'])->name('referensi.desa');
+    Route::get('/referensi/sumber-dana', [ReferensiController::class, 'sumberDana'])->name('referensi.sumber-dana');
+
     Route::get('/history', HistoriController::class)->name('history.index');
     Route::get('/reports', ReportController::class)->name('reports.index');
     Route::get('/akun/kata-sandi', AccountController::class)->name('account.password');

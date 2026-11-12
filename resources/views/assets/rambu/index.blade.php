@@ -106,7 +106,7 @@ function rambuIndex() {
         },
         async loadYears() {
             try {
-                const response = await window.axios.get('/api/rambu', { params: { distinct: 'tahun_anggaran' } });
+                const response = await window.axios.get('/assets/rambu/data', { params: { distinct: 'tahun_anggaran' } });
                 this.yearOptions = Array.isArray(response.data?.data) ? response.data.data : [];
             } catch {
                 this.yearOptions = [];
@@ -116,7 +116,7 @@ function rambuIndex() {
             this.loading = true;
             this.error = '';
             try {
-                const response = await window.axios.get('/api/rambu', { params: {
+                const response = await window.axios.get('/assets/rambu/data', { params: {
                     page: this.page,
                     per_page: this.perPage,
                     search: this.search || undefined,
@@ -146,7 +146,7 @@ function rambuIndex() {
         async remove(item) {
             if (!confirm(`Hapus ${this.code(item)}?`)) return;
             try {
-                await window.axios.delete(`/api/rambu/${item.id}`);
+                await window.axios.delete(`/assets/rambu/${item.id}`);
                 this.notice = 'Rambu berhasil dihapus.';
                 await this.load();
             } catch (e) {

@@ -104,8 +104,8 @@ function rambuForm(editing, id, signCategories) {
         async init() {
             this.$watch('form.desa_id', (id) => this.focusOnDesa(this.lookups.desa.find((desa) => String(desa.id) === String(id))));
             try {
-                const requests = [window.axios.get('/api/desa'), window.axios.get('/api/sumber-dana').catch(() => null)];
-                if (this.editing) requests.push(window.axios.get(`/api/rambu/${this.id}`));
+                const requests = [window.axios.get('/referensi/desa'), window.axios.get('/referensi/sumber-dana').catch(() => null)];
+                if (this.editing) requests.push(window.axios.get(`/assets/rambu/${this.id}/data`));
                 const results = await Promise.all(requests);
                 this.lookups.desa = this.normalizeList(results[0]);
                 if (results[1]) {
@@ -212,7 +212,7 @@ function rambuForm(editing, id, signCategories) {
             // File hanya terbaca lewat POST, jadi edit memakai method spoofing.
             if (this.editing) payload.append('_method', 'PUT');
             try {
-                await window.axios.post(this.editing ? `/api/rambu/${this.id}` : '/api/rambu', payload);
+                await window.axios.post(this.editing ? `/assets/rambu/${this.id}` : '/assets/rambu', payload);
                 window.location.href = `/assets/rambu?success=${this.editing ? 'updated' : 'created'}`;
             } catch (e) {
                 const errors = e.response?.data?.errors || {};

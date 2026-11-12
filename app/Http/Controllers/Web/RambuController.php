@@ -2,32 +2,19 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Http\Controllers\Controller;
-use Illuminate\View\View;
+use App\Http\Requests\RambuRequest;
+use App\Models\Rambu;
 
 /**
- * Halaman inventaris rambu: daftar, tambah, detail, dan edit.
- * Data dan proses simpan ditangani Api\RambuController.
+ * Halaman inventaris rambu: alur sama dengan LPJU, dengan view sendiri karena ada kolom jenis rambu.
  */
-class RambuController extends Controller
+class RambuController extends LpjuController
 {
-    public function index(): View
-    {
-        return view('assets.rambu.index');
-    }
+    protected array $jenis = ['key' => 'rambu', 'label' => 'Rambu', 'nama' => 'rambu lalu lintas'];
 
-    public function create(): View
-    {
-        return view('assets.rambu.create');
-    }
+    protected string $model = Rambu::class;
 
-    public function show(string $id): View
-    {
-        return view('assets.rambu.show', ['id' => $id]);
-    }
+    protected string $request = RambuRequest::class;
 
-    public function edit(string $id): View
-    {
-        return view('assets.rambu.edit', ['id' => $id]);
-    }
+    protected string $views = 'assets.rambu';
 }

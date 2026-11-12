@@ -65,7 +65,7 @@ function lpjuShow(id, jenis) {
         item: null, loading: true, error: '',
         async init() {
             try {
-                this.item = (await window.axios.get(`/api/${jenis.key}/${id}`)).data;
+                this.item = (await window.axios.get(`/assets/${jenis.key}/${id}/data`)).data;
             } catch (e) {
                 this.error = e.response?.data?.message || `Gagal memuat detail ${jenis.label}.`;
             } finally {

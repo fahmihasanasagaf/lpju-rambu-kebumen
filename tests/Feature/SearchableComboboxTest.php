@@ -144,8 +144,8 @@ class SearchableComboboxTest extends TestCase
 
         $script = 'const requested = [];'
             .'const handler = (url) => {'
-            .'if (url === "/api/desa") return Promise.resolve({data:[{id:1,desa:"Kebumen",kecamatan:{kecamatan:"Kebumen"}}]});'
-            .'if (url === "/api/sumber-dana") return '.($sumberFails ? 'Promise.reject(new Error("network"))' : 'Promise.resolve({data:[{id:5,nama_sumber:"APBD"},{id:9,nama_sumber:"APBN"}]})').';'
+            .'if (url === "/referensi/desa") return Promise.resolve({data:[{id:1,desa:"Kebumen",kecamatan:{kecamatan:"Kebumen"}}]});'
+            .'if (url === "/referensi/sumber-dana") return '.($sumberFails ? 'Promise.reject(new Error("network"))' : 'Promise.resolve({data:[{id:5,nama_sumber:"APBD"},{id:9,nama_sumber:"APBN"}]})').';'
             .'requested.push(url); return Promise.reject(new Error("unexpected url: " + url));'
             .'};'
             .'globalThis.window = { axios: { get: (url) => handler(url) } };'."\n"

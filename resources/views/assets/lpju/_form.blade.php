@@ -95,8 +95,8 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }) {
         async init() {
             this.$watch('form.desa_id', (id) => this.focusOnDesa(this.lookups.desa.find((desa) => String(desa.id) === String(id))));
             try {
-                const requests = [window.axios.get('/api/desa'), window.axios.get('/api/sumber-dana').catch(() => null)];
-                if (this.editing) requests.push(window.axios.get(`/api/${jenis.key}/${this.id}`));
+                const requests = [window.axios.get('/referensi/desa'), window.axios.get('/referensi/sumber-dana').catch(() => null)];
+                if (this.editing) requests.push(window.axios.get(`/assets/${jenis.key}/${this.id}/data`));
                 const results = await Promise.all(requests);
                 this.lookups.desa = this.normalizeList(results[0]);
                 if (results[1]) {
@@ -202,7 +202,7 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }) {
             // File hanya terbaca lewat POST, jadi edit memakai method spoofing.
             if (this.editing) payload.append('_method', 'PUT');
             try {
-                await window.axios.post(this.editing ? `/api/${jenis.key}/${this.id}` : `/api/${jenis.key}`, payload);
+                await window.axios.post(this.editing ? `/assets/${jenis.key}/${this.id}` : `/assets/${jenis.key}`, payload);
                 window.location.href = `/assets/${jenis.key}?success=${this.editing ? 'updated' : 'created'}`;
             } catch (e) {
                 const errors = e.response?.data?.errors || {};

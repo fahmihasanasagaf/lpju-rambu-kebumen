@@ -106,7 +106,7 @@ function lpjuIndex(jenis) {
         },
         async loadYears() {
             try {
-                const response = await window.axios.get(`/api/${jenis.key}`, { params: { distinct: 'tahun_anggaran' } });
+                const response = await window.axios.get(`/assets/${jenis.key}/data`, { params: { distinct: 'tahun_anggaran' } });
                 this.yearOptions = Array.isArray(response.data?.data) ? response.data.data : [];
             } catch {
                 this.yearOptions = [];
@@ -116,7 +116,7 @@ function lpjuIndex(jenis) {
             this.loading = true;
             this.error = '';
             try {
-                const response = await window.axios.get(`/api/${jenis.key}`, { params: {
+                const response = await window.axios.get(`/assets/${jenis.key}/data`, { params: {
                     page: this.page,
                     per_page: this.perPage,
                     search: this.search || undefined,
@@ -145,7 +145,7 @@ function lpjuIndex(jenis) {
         async remove(item) {
             if (!confirm(`Hapus ${this.code(item)}?`)) return;
             try {
-                await window.axios.delete(`/api/${jenis.key}/${item.id}`);
+                await window.axios.delete(`/assets/${jenis.key}/${item.id}`);
                 this.notice = `${jenis.label} berhasil dihapus.`;
                 await this.load();
             } catch (e) {
