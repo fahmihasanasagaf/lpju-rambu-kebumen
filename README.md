@@ -1,7 +1,10 @@
 # LPJU & Rambu Kebumen
 
-Sistem pemantauan aset Lampu Penerangan Jalan Umum (LPJU) dan rambu lalu lintas milik Dinas
-Perhubungan Kabupaten Kebumen.
+Sistem pemantauan aset Lampu Penerangan Jalan Umum (LPJU), rambu lalu lintas, dan Alat Pemberi
+Isyarat Lalu Lintas (APIL, lampu simpang tiga warna) milik Dinas Perhubungan Kabupaten Kebumen.
+
+Daftar jenis aset ada di `config/aset.php`. APIL memakai kolom, controller, dan halaman yang sama
+dengan LPJU (`ApilController` mewarisi `LpjuController`).
 
 ## Fitur
 

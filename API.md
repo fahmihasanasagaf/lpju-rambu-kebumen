@@ -50,6 +50,7 @@ Kode yang tampil di layar diturunkan dari `id`:
 
 - LPJU: `LPJU-0001`
 - Rambu: `RAMBU-0001`
+- APIL: `APIL-0001`
 - Aduan: `ADUAN-000001`
 
 ### Unggah foto
@@ -102,8 +103,8 @@ Setelah berhasil, token lain dan sesi di perangkat lain dicabut. Token yang seda
 |---|---|---|
 | `GET` | `/api/assets/map` | Penanda peta semua aset yang punya koordinat |
 | `GET` | `/api/public/assets` | Daftar aset untuk dipilih di form aduan |
-| `GET` | `/api/public/assets/{type}/{id}` | Detail satu aset (`type`: `lpju` / `rambu`) |
-| `GET` | `/api/lpju`, `/api/rambu` | Daftar aset dengan filter (dipakai panel internal) |
+| `GET` | `/api/public/assets/{type}/{id}` | Detail satu aset (`type`: `lpju` / `rambu` / `apil`) |
+| `GET` | `/api/lpju`, `/api/rambu`, `/api/apil` | Daftar aset dengan filter (dipakai panel internal) |
 | `GET` | `/api/sumber-dana`, `/api/sumber-dana/{id}` | Daftar sumber dana |
 | `POST` | `/api/aduan` | Mengirim aduan warga |
 | `GET` | `/api/public/aduan/{kode}` | Cek status aduan |
@@ -116,14 +117,14 @@ dan `desa` beserta kecamatannya. Petugas dan sumber dana tidak ikut dikirim.
 
 Parameter:
 
-- `type`: opsional, `lpju` atau `rambu`.
+- `type`: opsional, `lpju`, `rambu`, atau `apil`.
 - `limit`: maksimal dan default 5000.
 
 ```json
 {
   "data": [{ "id": 1, "jenis": "lpju", "qr_code": "LPJU-0001", "alamat": "...", "latitude": "-7.7", "longitude": "109.6",
              "status": "baik", "aduan_terbuka": 0, "aduan_baru": 0, "desa": { "desa": "...", "kecamatan": "..." } }],
-  "total": 12, "total_lpju": 12, "total_rambu": 6, "truncated": false
+  "total": 12, "total_lpju": 12, "total_rambu": 6, "total_apil": 2, "truncated": false
 }
 ```
 
@@ -137,7 +138,7 @@ Parameter:
 
 Hasilnya dipaginasi.
 
-**`GET /api/lpju`, `GET /api/rambu`**
+**`GET /api/lpju`, `GET /api/rambu`, `GET /api/apil`**
 
 Parameter:
 
@@ -154,7 +155,7 @@ Dengan `?distinct=tahun_anggaran`, endpoint ini hanya membalas daftar tahun yang
 
 | Field | Aturan |
 |---|---|
-| `jenis_aset` | wajib, `lpju` / `rambu` |
+| `jenis_aset` | wajib, `lpju` / `rambu` / `apil` |
 | `aset_id` | wajib, id aset yang ada |
 | `kategori_aduan` | wajib, `lampu_mati` / `kerusakan_fisik` / `rambu_tidak_jelas` / `lainnya` |
 | `nama_pelapor` | wajib, maks. 255 |
@@ -184,14 +185,16 @@ Kode yang tidak ditemukan dibalas `404` dengan pesan yang bisa langsung ditampil
 
 ---
 
-## Aset LPJU dan Rambu
+## Aset LPJU, Rambu, dan APIL
+
+APIL memakai kolom dan aturan validasi yang sama dengan LPJU.
 
 | Metode | Endpoint | Akses |
 |---|---|---|
-| `GET` | `/api/lpju/{id}`, `/api/rambu/{id}` | Admin, operator |
-| `POST` | `/api/lpju`, `/api/rambu` | Admin, operator |
-| `PUT` | `/api/lpju/{id}`, `/api/rambu/{id}` | Admin, operator |
-| `DELETE` | `/api/lpju/{id}`, `/api/rambu/{id}` | Admin |
+| `GET` | `/api/lpju/{id}`, `/api/rambu/{id}`, `/api/apil/{id}` | Admin, operator |
+| `POST` | `/api/lpju`, `/api/rambu`, `/api/apil` | Admin, operator |
+| `PUT` | `/api/lpju/{id}`, `/api/rambu/{id}`, `/api/apil/{id}` | Admin, operator |
+| `DELETE` | `/api/lpju/{id}`, `/api/rambu/{id}`, `/api/apil/{id}` | Admin |
 
 Field untuk tambah (`POST`):
 
@@ -215,7 +218,7 @@ Aturan saat edit (`PUT`):
 - Foto lama dihapus ketika foto baru diunggah.
 
 Detail aset (`GET /{id}`) berisi semua field ditambah `desa`, `sumber_dana`, `petugas`, `aduan`, dan
-`histori`. `qr_code` dibuat otomatis oleh server dari id (`LPJU-0001` / `RAMBU-0001`).
+`histori`. `qr_code` dibuat otomatis oleh server dari id (`LPJU-0001` / `RAMBU-0001` / `APIL-0001`).
 
 ---
 
@@ -234,7 +237,7 @@ Detail aset (`GET /{id}`) berisi semua field ditambah `desa`, `sumber_dana`, `pe
 Parameter:
 
 - `status_aduan`
-- `jenis_aset`: `lpju` atau `rambu`.
+- `jenis_aset`: `lpju`, `rambu`, atau `apil`.
 - `aset_id`
 - `terbuka=1`: hanya aduan yang belum selesai.
 - `from`, `to`: tanggal `Y-m-d`.
@@ -295,7 +298,7 @@ Tanpa `kecamatan`, baris laporan dikelompokkan per kecamatan (`level: "kecamatan
 {
   "level": "desa", "filters": { "from": "2026-01-01", "to": "2026-10-31", "kecamatan": "01", "desa": null },
   "data": [{ "kode": "12", "nama": "Argopeni", "kecamatan": "Ayah",
-             "pemasangan": { "lpju": 2, "rambu": 1, "total": 3 }, "perbaikan": { "lpju": 1, "rambu": 0, "total": 1 } }]
+             "pemasangan": { "lpju": 2, "rambu": 1, "apil": 0, "total": 3 }, "perbaikan": { "lpju": 1, "rambu": 0, "apil": 0, "total": 1 } }]
 }
 ```
 
@@ -303,7 +306,7 @@ Tanpa `kecamatan`, baris laporan dikelompokkan per kecamatan (`level: "kecamatan
 
 Parameter:
 
-- `source`: `lpju`, `rambu`, atau `aduan`.
+- `source`: `lpju`, `rambu`, `apil`, atau `aduan`.
 - `status_baru`
 - `search`
 - `per_page`: default 25, maksimal 100.
