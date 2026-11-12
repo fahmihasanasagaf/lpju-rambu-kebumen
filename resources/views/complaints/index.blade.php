@@ -10,7 +10,7 @@
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
         <div class="grid gap-3 md:grid-cols-4">
             <input x-model="search" class="field-input" placeholder="Cari kode, alamat, deskripsi" aria-label="Cari aduan">
-            <select x-model="filters.type" class="field-input" aria-label="Jenis aset"><option value="">Semua aset</option><option value="lpju">LPJU</option><option value="rambu">Rambu</option></select>
+            <select x-model="filters.type" class="field-input" aria-label="Jenis aset"><option value="">Semua aset</option><option value="lpju">LPJU</option><option value="rambu">Rambu</option><option value="apil">APIL</option></select>
             <select x-model="filters.status" class="field-input" aria-label="Status aduan"><option value="">Semua status</option><option value="baru">Baru</option><option value="dikonfirmasi">Dikonfirmasi</option><option value="diproses">Diproses</option><option value="selesai">Selesai</option><option value="ditolak">Ditolak</option></select>
             <input x-model="filters.from" type="date" class="field-input" aria-label="Dari tanggal">
         </div>
@@ -90,7 +90,7 @@ function complaintIndex() {
             }
         },
         code(x) { return `ADUAN-${String(x.id).padStart(6, '0')}`; },
-        type(x) { return String(x.aset_type || '').toLowerCase().includes('rambu') ? 'Rambu' : 'LPJU'; },
+        type(x) { return { Lpju: 'LPJU', Rambu: 'Rambu', Apil: 'APIL' }[String(x.aset_type || '').split('\\').pop()] || '-'; },
         statusClass(status) { return ({ baru: 'bg-red-100 text-red-800', dikonfirmasi: 'bg-orange-100 text-orange-800', diproses: 'bg-yellow-100 text-yellow-800', selesai: 'bg-teal-100 text-teal-800', ditolak: 'bg-slate-200 text-slate-700' })[status] || 'bg-slate-100 text-slate-700'; },
     };
 }

@@ -22,9 +22,9 @@
 
             <section class="login-intro" aria-labelledby="login-intro-title">
                 <p class="login-intro__eyebrow login-reveal">Sistem Pendataan LPJU dan Rambu</p>
-                <h2 id="login-intro-title" class="login-intro__title login-reveal" style="--d: 1">Setiap lampu jalan dan rambu, tercatat dalam satu sistem.</h2>
+                <h2 id="login-intro-title" class="login-intro__title login-reveal" style="--d: 1">Setiap lampu jalan, rambu, dan APIL, tercatat dalam satu sistem.</h2>
                 <ul class="login-intro__list login-reveal" style="--d: 2">
-                    <li>Peta aset LPJU dan rambu lalu lintas</li>
+                    <li>Peta aset LPJU, rambu, dan APIL</li>
                     <li>Aduan warga lewat stiker QR di tiap aset</li>
                     <li>Laporan pemeliharaan per kecamatan dan desa</li>
                 </ul>

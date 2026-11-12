@@ -9,6 +9,7 @@
             <a href="{{ route('complaints.index') }}" class="admin-action admin-action--primary">Tindak lanjuti aduan</a>
             <a href="{{ route('assets.lpju.create') }}" class="admin-action">Tambah LPJU</a>
             <a href="{{ route('assets.rambu.create') }}" class="admin-action">Tambah rambu</a>
+            <a href="{{ route('assets.apil.create') }}" class="admin-action">Tambah APIL</a>
         </nav>
     </section>
 

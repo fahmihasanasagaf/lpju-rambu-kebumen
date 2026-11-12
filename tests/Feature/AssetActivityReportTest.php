@@ -156,10 +156,10 @@ class AssetActivityReportTest extends TestCase
             .'report.applied = { kecamatan: "01", desa: "", from: "2026-05-01", to: "2026-05-31" };'
             .'report.level = "desa";'
             .'report.rows = ['
-            .'{ nama: "Panjer", pemasangan: { lpju: 4, rambu: 1, total: 5 }, perbaikan: { lpju: 0, rambu: 2, total: 2 } },'
+            .'{ nama: "Panjer", pemasangan: { lpju: 4, rambu: 1, apil: 3, total: 8 }, perbaikan: { lpju: 0, rambu: 2, apil: 1, total: 3 } },'
             .'{ nama: "=HYPERLINK(\\"x\\") & Karangsari Lor", pemasangan: { lpju: 0, rambu: 0, total: 0 }, perbaikan: { lpju: 0, rambu: 0, total: 0 } },'
             .'];'
-            .'report.totals = { pemasangan: { lpju: 4, rambu: 1, total: 5 }, perbaikan: { lpju: 0, rambu: 2, total: 2 } };'
+            .'report.totals = { pemasangan: { lpju: 4, rambu: 1, apil: 3, total: 8 }, perbaikan: { lpju: 0, rambu: 2, apil: 1, total: 3 } };'
             .'const bytes = buildXlsx(report.sheet(new Date("2026-11-04T10:00:00")));'
             .'process.stdout.write(Buffer.from(bytes).toString("base64") + "|||" + report.fileName);';
 
@@ -182,16 +182,21 @@ class AssetActivityReportTest extends TestCase
         // Kolom wilayah selebar nama terpanjang; kolom angka cukup lebar untuk judulnya.
         $this->assertStringContainsString('<col min="1" max="1" width="36" customWidth="1"/>', $sheet);
         $this->assertStringContainsString('<col min="2" max="2" width="11" customWidth="1"/>', $sheet);
-        $this->assertStringContainsString('<mergeCell ref="A7:A8"/><mergeCell ref="B7:D7"/><mergeCell ref="E7:G7"/>', $sheet);
+        $this->assertStringContainsString('<col min="9" max="9" width="11" customWidth="1"/>', $sheet);
+        $this->assertStringContainsString('<mergeCell ref="A7:A8"/><mergeCell ref="B7:E7"/><mergeCell ref="F7:I7"/>', $sheet);
 
-        $this->assertStringContainsString('<t xml:space="preserve">LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU DAN RAMBU</t>', $sheet);
+        $this->assertStringContainsString('<t xml:space="preserve">LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU, RAMBU, DAN APIL</t>', $sheet);
         $this->assertStringContainsString('<t xml:space="preserve">Kecamatan Kebumen</t>', $sheet);
         $this->assertStringContainsString('<t xml:space="preserve">01 Mei 2026', $sheet);
         $this->assertStringContainsString('<t xml:space="preserve">04 November 2026', $sheet);
         $this->assertStringContainsString('<c r="B7" s="3" t="inlineStr"><is><t xml:space="preserve">Pemasangan</t></is></c>', $sheet);
+        $this->assertStringContainsString('<c r="F7" s="3" t="inlineStr"><is><t xml:space="preserve">Perbaikan</t></is></c>', $sheet);
+        $this->assertStringContainsString('<c r="D8" s="3" t="inlineStr"><is><t xml:space="preserve">APIL</t></is></c>', $sheet);
 
         // Angka disimpan sebagai angka; teks berawalan "=" tetap teks, bukan rumus.
         $this->assertStringContainsString('<c r="A9" s="5" t="inlineStr"><is><t xml:space="preserve">Panjer</t></is></c><c r="B9" s="4"><v>4</v></c>', $sheet);
+        $this->assertStringContainsString('<c r="D9" s="4"><v>3</v></c><c r="E9" s="4"><v>8</v></c>', $sheet);
+        $this->assertStringContainsString('<c r="H9" s="4"><v>1</v></c><c r="I9" s="4"><v>3</v></c>', $sheet);
         $this->assertStringContainsString('<t xml:space="preserve">=HYPERLINK(&quot;x&quot;) &amp; Karangsari Lor</t>', $sheet);
         $this->assertStringNotContainsString('<f>', $sheet);
         $this->assertStringContainsString('<c r="A11" s="6" t="inlineStr"><is><t xml:space="preserve">Total</t></is></c><c r="B11" s="7"><v>4</v></c>', $sheet);

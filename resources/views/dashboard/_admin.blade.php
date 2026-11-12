@@ -21,7 +21,7 @@
         <article class="admin-kpi">
             <p class="admin-kpi__label">Total aset</p>
             <p class="admin-kpi__value"><span x-show="!loading" x-text="number(totalAssets)"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
-            <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : `${number(data.assets.lpju.total)} LPJU, ${number(data.assets.rambu.total)} rambu`"></p>
+            <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : assetTypes.map(([key, label]) => `${number(data.assets[key].total)} ${label}`).join(', ')"></p>
         </article>
         <article class="admin-kpi admin-kpi--critical">
             <p class="admin-kpi__label">Aset rusak</p>
@@ -64,7 +64,7 @@
             </div>
             <ul class="admin-legend" aria-label="Keterangan status aset">
                 <template x-for="status in statusMeta" :key="status.key">
-                    <li><i class="admin-swatch" :class="`admin-swatch--${status.key}`" aria-hidden="true"></i><span x-text="status.label"></span><strong x-text="number(data.assets.lpju[status.key] + data.assets.rambu[status.key])"></strong></li>
+                    <li><i class="admin-swatch" :class="`admin-swatch--${status.key}`" aria-hidden="true"></i><span x-text="status.label"></span><strong x-text="number(sumAssets(status.key))"></strong></li>
                 </template>
             </ul>
             <p class="admin-tip" x-show="tip" x-text="tip" aria-live="polite"></p>
@@ -208,7 +208,7 @@ function adminOverview() {
             { key: 'rusak', label: 'Rusak' },
         ],
         data: {
-            assets: { lpju: emptyStatus(), rambu: emptyStatus() },
+            assets: { lpju: emptyStatus(), rambu: emptyStatus(), apil: emptyStatus() },
             aduan: { baru: 0, dikonfirmasi: 0, diproses: 0, selesai: 0, ditolak: 0, total: 0 },
             aduan_trend: [],
             kecamatan_rusak: [],
@@ -216,12 +216,14 @@ function adminOverview() {
             users: { admin: 0, operator: 0 },
         },
 
-        get totalAssets() { return this.data.assets.lpju.total + this.data.assets.rambu.total; },
-        get brokenAssets() { return this.data.assets.lpju.rusak + this.data.assets.rambu.rusak; },
+        assetTypes: [['lpju', 'LPJU'], ['rambu', 'Rambu'], ['apil', 'APIL']],
+        sumAssets(field) { return this.assetTypes.reduce((sum, [key]) => sum + (this.data.assets[key]?.[field] ?? 0), 0); },
+        get totalAssets() { return this.sumAssets('total'); },
+        get brokenAssets() { return this.sumAssets('rusak'); },
         get openComplaints() { return this.data.aduan.baru + this.data.aduan.dikonfirmasi + this.data.aduan.diproses; },
         get trendMax() { return Math.max(0, ...this.data.aduan_trend.map((month) => month.masuk)); },
         get conditionRows() {
-            return [['lpju', 'LPJU'], ['rambu', 'Rambu']].map(([key, label]) => ({
+            return this.assetTypes.map(([key, label]) => ({
                 key,
                 label,
                 total: this.data.assets[key].total,

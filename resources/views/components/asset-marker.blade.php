@@ -76,6 +76,22 @@
             });
         }
 
+        if (asset.type === 'apil') {
+            // APIL: kotak lampu tiga warna di atas tiang; warna tiang dan bingkai mengikuti status aset.
+            return window.Leaflet.divIcon({
+                className: 'asset-marker-icon', iconSize: [58, 76], iconAnchor: [29, 72], popupAnchor: [0, -68],
+                html: `<div class="asset-marker asset-marker--apil asset-marker--${status}${complaintClass}">
+                    <svg width="58" height="76" viewBox="0 0 58 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <ellipse cx="29" cy="71" rx="15" ry="3.5" fill="#0f172a" opacity=".24"/>
+                        <polygon points="29,42 25,43 25,68 29,70" fill="${colors.accent}"/><polygon points="29,42 33,43 33,68 29,70" fill="${colors.body}"/>
+                        <rect x="17" y="3" width="24" height="41" rx="6" fill="#1e293b" stroke="${colors.body}" stroke-width="3"/>
+                        <circle cx="29" cy="13" r="4.5" fill="#ef4444"/><circle cx="29" cy="23.5" r="4.5" fill="#facc15"/><circle cx="29" cy="34" r="4.5" fill="#22c55e"/>
+                    </svg>
+                    ${badge}
+                </div>`,
+            });
+        }
+
         const kind = window.assetSignKind(asset.jenis_rambu);
 
         // Rambu: papan persegi panjang (portrait) di atas tiang pendek.

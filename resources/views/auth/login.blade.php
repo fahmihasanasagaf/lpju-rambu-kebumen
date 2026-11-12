@@ -5,7 +5,7 @@
 @section('content')
 <div x-data="loginForm()">
     <h1 id="login-title" class="login-form__title login-reveal">Masuk ke panel kerja</h1>
-    <p class="login-form__lead login-reveal" style="--d: 1">Untuk admin dan operator pengelola LPJU dan rambu lalu lintas.</p>
+    <p class="login-form__lead login-reveal" style="--d: 1">Untuk admin dan operator pengelola LPJU, rambu, dan APIL.</p>
 
     <div x-cloak x-show="error" role="alert" class="login-alert mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700" x-text="error"></div>
     <form @submit.prevent="submit" class="login-reveal" style="--d: 2" novalidate>

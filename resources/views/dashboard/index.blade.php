@@ -16,7 +16,7 @@
         <div class="flex items-start justify-between border-b border-border px-5 py-4">
             <div><p class="text-xs font-semibold uppercase tracking-widest text-teal-600">PETA ASET</p>
                 <h3 class="mt-1 text-xl font-semibold text-navy-900">Sebaran aset Kebumen</h3>
-                <p class="mt-1 text-sm text-slate-600">Pantau lokasi LPJU dan Rambu. Warna marker mengikuti status aset.</p></div>
+                <p class="mt-1 text-sm text-slate-600">Pantau lokasi LPJU, Rambu, dan APIL. Warna marker mengikuti status aset.</p></div>
         </div>
         <div class="p-4">
             @include('partials.asset-map-panel', ['hideAssetMapHeader' => true])

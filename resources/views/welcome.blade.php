@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>LPJU &amp; Rambu Kabupaten Kebumen</title>
-    <meta name="description" content="Kenali layanan pemantauan LPJU dan rambu lalu lintas Kabupaten Kebumen, dan laporkan kerusakannya.">
+    <meta name="description" content="Kenali layanan pemantauan LPJU, rambu, dan lampu lalu lintas (APIL) Kabupaten Kebumen, dan laporkan kerusakannya.">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -13,7 +13,7 @@
 
     {{-- Peta penuh satu layar: semua kontrol mengambang di atas peta dengan panel terang. --}}
     <div class="landing-shell" x-data="publicAssetDirectory()" x-init="init()">
-        <section id="landing-asset-map" class="landing-map" aria-label="Peta lokasi aset LPJU dan rambu Kabupaten Kebumen"></section>
+        <section id="landing-asset-map" class="landing-map" aria-label="Peta lokasi aset LPJU, rambu, dan APIL Kabupaten Kebumen"></section>
 
         <header class="landing-nav">
             <div class="landing-nav__bar" data-landing-reveal="nav">
@@ -33,7 +33,7 @@
             <button type="button" class="landing-panel__handle" @click="sheetOpen = !sheetOpen" :aria-expanded="sheetOpen.toString()" aria-controls="landing-panel-body">
                 <span class="sr-only" x-text="sheetOpen ? 'Sembunyikan panel' : 'Tampilkan panel'"></span>
             </button>
-            <h1 id="landing-title" class="landing-title">Lihat kondisi LPJU dan rambu, laporkan kalau ada masalah</h1>
+            <h1 id="landing-title" class="landing-title">Lihat kondisi LPJU, rambu, dan APIL, laporkan kalau ada masalah</h1>
 
             {{-- Pencarian: cari kode aset atau nama jalan, peta langsung menuju asetnya. --}}
             <div class="landing-search" @click.outside="query = ''" @keydown.escape="query = ''">
@@ -58,7 +58,7 @@
 
             <div id="landing-panel-body" class="landing-panel__body">
                 <p class="landing-lead">
-                    Lokasi dan status Lampu Penerangan Jalan Umum (LPJU) serta rambu Kebumen dalam satu peta.
+                    Lokasi dan status Lampu Penerangan Jalan Umum (LPJU), rambu, dan lampu lalu lintas (APIL) Kebumen dalam satu peta.
                     Ada yang padam atau rusak? Laporkan langsung dari sini, tanpa membuat akun.
                 </p>
 
@@ -88,6 +88,10 @@
                         <div class="landing-stat">
                             <span class="landing-stat__value" x-text="display.rambu">0</span>
                             <span class="landing-stat__label">Rambu</span>
+                        </div>
+                        <div class="landing-stat">
+                            <span class="landing-stat__value" x-text="display.apil">0</span>
+                            <span class="landing-stat__label">APIL</span>
                         </div>
                         <div class="landing-stat landing-stat--rusak">
                             <span class="landing-stat__value" x-text="display.rusak">0</span>
@@ -120,7 +124,7 @@
 
         <x-modal show="howToOpen" close="howToOpen = false" title="Melapor cukup tiga langkah" description="Tanpa membuat akun. Aduan langsung masuk ke petugas Dinas Perhubungan." class="max-w-lg">
             <ol class="landing-steps">
-                <li><span aria-hidden="true">1</span><div><strong>Temukan asetnya</strong><p>Pindai kode QR yang tertempel di tiang lampu atau rambu, atau pilih asetnya dari peta.</p></div></li>
+                <li><span aria-hidden="true">1</span><div><strong>Temukan asetnya</strong><p>Pindai kode QR yang tertempel di tiang lampu, rambu, atau lampu lalu lintas, atau pilih asetnya dari peta.</p></div></li>
                 <li><span aria-hidden="true">2</span><div><strong>Isi formulir aduan</strong><p>Pilih jenis masalah, tulis keterangan singkat, dan lampirkan foto bila ada.</p></div></li>
                 <li><span aria-hidden="true">3</span><div><strong>Petugas menindaklanjuti</strong><p>Petugas mengonfirmasi aduan, memperbaiki asetnya, lalu menandainya selesai. Warna marker di peta ikut berubah.</p></div></li>
             </ol>
@@ -138,6 +142,10 @@ function publicAssetDirectory() {
     const landingMarkers = new Map();
     let assetLayer = null;
 
+    const types = ['lpju', 'rambu', 'apil'];
+    const typeLabels = { lpju: 'LPJU', rambu: 'Rambu', apil: 'APIL' };
+    const emptyRows = () => Object.fromEntries(types.map((type) => [type, []]));
+
     return {
         query: '',
         howToOpen: false,
@@ -145,24 +153,24 @@ function publicAssetDirectory() {
         sheetOpen: !(window.matchMedia && window.matchMedia('(max-width: 767px)').matches),
         loading: true,
         error: '',
-        meta: { lpju: 0, rambu: 0 },
-        display: { lpju: 0, rambu: 0, rusak: 0 },
-        rows: { lpju: [], rambu: [] },
+        meta: { lpju: 0, rambu: 0, apil: 0 },
+        display: { lpju: 0, rambu: 0, apil: 0, rusak: 0 },
+        rows: emptyRows(),
         calls: 0,
         markerRows: 0,
         map: null,
         center: [-7.6786, 109.6565],
         countDuration: 700, // satu reveal, di bawah 1 detik
 
-        get total() { return this.meta.lpju + this.meta.rambu; },
-        get loadedRows() { return this.rows.lpju.length + this.rows.rambu.length; },
+        get total() { return types.reduce((sum, type) => sum + this.meta[type], 0); },
+        get loadedRows() { return types.reduce((sum, type) => sum + this.rows[type].length, 0); },
         get truncated() { return this.loadedRows < this.total; },
         get summaryLabel() { return this.loading ? 'Memuat...' : `${this.total} aset terdaftar`; },
         get searchResults() {
             const term = this.query.trim().toLowerCase();
             if (term.length < 2) return [];
             const results = [];
-            for (const type of ['lpju', 'rambu']) {
+            for (const type of types) {
                 for (const row of this.rows[type]) {
                     const kode = row.qr_code || this.fallbackCode(type, row.id);
                     if (!kode.toLowerCase().includes(term) && !String(row.alamat || '').toLowerCase().includes(term)) continue;
@@ -186,7 +194,7 @@ function publicAssetDirectory() {
         },
         get statusCounts() {
             const counts = { baik: 0, perbaikan: 0, rusak: 0 };
-            for (const asset of [...this.rows.lpju, ...this.rows.rambu]) {
+            for (const asset of types.flatMap((type) => this.rows[type])) {
                 if (Object.hasOwn(counts, asset.status)) counts[asset.status] += 1;
             }
             return counts;
@@ -219,18 +227,15 @@ function publicAssetDirectory() {
                 const response = await window.axios.get('/api/assets/map');
                 const body = response?.data ?? response;
                 const rows = Array.isArray(body?.data) ? body.data : [];
-                this.meta = { lpju: Number(body?.total_lpju ?? 0), rambu: Number(body?.total_rambu ?? 0) };
-                this.rows = {
-                    lpju: rows.filter((row) => row.jenis === 'lpju'),
-                    rambu: rows.filter((row) => row.jenis === 'rambu'),
-                };
+                this.meta = Object.fromEntries(types.map((type) => [type, Number(body?.[`total_${type}`] ?? 0)]));
+                this.rows = Object.fromEntries(types.map((type) => [type, rows.filter((row) => row.jenis === type)]));
 
-                this.markerRows = Math.max(this.rows.lpju.length, this.rows.rambu.length);
+                this.markerRows = Math.max(...types.map((type) => this.rows[type].length));
                 this.revealCounts();
             } catch (e) {
-                this.meta = { lpju: 0, rambu: 0 };
-                this.display = { lpju: 0, rambu: 0, rusak: 0 };
-                this.rows = { lpju: [], rambu: [] };
+                this.meta = { lpju: 0, rambu: 0, apil: 0 };
+                this.display = { lpju: 0, rambu: 0, apil: 0, rusak: 0 };
+                this.rows = emptyRows();
                 this.markerRows = 0;
                 this.error = 'Ringkasan aset gagal dimuat. Periksa koneksi internet lalu coba lagi.';
             } finally {
@@ -272,7 +277,7 @@ function publicAssetDirectory() {
             }[character]));
         },
 
-        fallbackCode(type, id) { return `${type === 'lpju' ? 'LPJU' : 'RAMBU'}-${String(id).padStart(4, '0')}`; },
+        fallbackCode(type, id) { return `${type.toUpperCase()}-${String(id).padStart(4, '0')}`; },
 
         // Escaping sama dengan popup peta internal (standar keamanan yang sudah ada).
         popupHtml(asset) {
@@ -286,7 +291,7 @@ function publicAssetDirectory() {
             if (openComplaints > 0) rows.push(['Aduan warga', `${openComplaints} sedang ditangani`]);
             const cells = rows.map(([label, value]) => `<div><dt>${this.escapeHtml(label)}</dt><dd>${this.escapeHtml(value)}</dd></div>`);
             return `<div class="asset-popup">
-                <p class="asset-popup__type">${this.escapeHtml(asset.type === 'lpju' ? 'LPJU' : 'Rambu')}</p>
+                <p class="asset-popup__type">${this.escapeHtml(typeLabels[asset.type] || '-')}</p>
                 <p class="asset-popup__code">${this.escapeHtml(asset.kode)}</p>
                 <dl>${cells.join('')}</dl>
             </div>`;
@@ -324,7 +329,7 @@ function publicAssetDirectory() {
             const markers = [];
 
             const points = [];
-            for (const type of ['lpju', 'rambu']) {
+            for (const type of types) {
                 for (const asset of this.rows[type]) {
                     if (!this.validCoordinates(asset)) continue;
                     const item = { ...asset, type, kode: asset.qr_code || this.fallbackCode(type, asset.id) };
@@ -334,7 +339,7 @@ function publicAssetDirectory() {
                     const marker = window.Leaflet.marker([lat, lng], {
                         icon: window.assetMarkerIcon(item), // komponen marker bersama
                         title: item.kode,
-                        alt: `${type === 'lpju' ? 'LPJU' : 'Rambu'} ${item.kode}`,
+                        alt: `${typeLabels[type]} ${item.kode}`,
                         asset: item,
                     })
                         .bindTooltip(this.escapeHtml(item.kode), { direction: 'top', offset: [0, -56] })

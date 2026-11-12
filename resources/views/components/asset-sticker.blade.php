@@ -1,5 +1,5 @@
 {{--
-    Kartu kode aset dengan pratinjau stiker QR dan tombol cetak/unduh, dipakai di detail LPJU dan Rambu.
+    Kartu kode aset dengan pratinjau stiker QR dan tombol cetak/unduh, dipakai di detail LPJU, Rambu, dan APIL.
 
     <x-asset-sticker />   lalu sebarkan ...assetStickerActions('lpju') ke data Alpine induk.
 

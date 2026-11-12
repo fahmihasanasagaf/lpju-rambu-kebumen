@@ -2,7 +2,7 @@
     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         @if (empty($hideAssetMapHeader))
             <div>
-                <p class="text-sm text-slate-600">Sebaran aset LPJU dan Rambu lintas kecamatan</p>
+                <p class="text-sm text-slate-600">Sebaran aset LPJU, Rambu, dan APIL lintas kecamatan</p>
                 <h2 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl">Peta aset Kebumen</h2>
             </div>
         @endif
@@ -27,7 +27,7 @@
                     <p class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded bg-amber-500"></span> Dalam perbaikan</p>
                     <p class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded bg-red-500"></span> Status rusak</p>
                     <p class="flex items-center gap-2"><i class="legend-complaint-badge" aria-hidden="true"></i> Aduan baru, belum dikonfirmasi</p>
-                    <p class="border-t border-border pt-1.5 text-slate-500">Bentuk marker membedakan LPJU (tiang lampu) dan Rambu (papan).</p>
+                    <p class="border-t border-border pt-1.5 text-slate-500">Bentuk marker membedakan LPJU (tiang lampu), Rambu (papan), dan APIL (lampu tiga warna).</p>
                 </div>
             </div>
         </div>
@@ -173,7 +173,7 @@
                     let body = assetsRes.data;
                     while (body && body.data && !Array.isArray(body.data)) body = body.data;
                     const assets = Array.isArray(body?.data) ? body.data : [];
-                    this.assets = assets.map((item) => ({ ...item, type: item.jenis, kode: item.qr_code || `${item.jenis === 'lpju' ? 'LPJU' : 'RAMBU'}-${String(item.id).padStart(4, '0')}` }));
+                    this.assets = assets.map((item) => ({ ...item, type: item.jenis, kode: item.qr_code || `${item.jenis.toUpperCase()}-${String(item.id).padStart(4, '0')}` }));
                     this.kecamatanList = kecamatanRes.data || [];
                     this.renderMarkers();
                     this.fitToAssetsOrKebumen();
@@ -244,7 +244,7 @@
                     complaintSection = `<div class="asset-popup__section"><p class="asset-popup__section-title">Aduan warga belum selesai (${openCount})</p>${body}</div>`;
                 }
                 return `<div class="asset-popup">
-                    <p class="asset-popup__type">${this.escapeHtml(asset.type === 'lpju' ? 'LPJU' : 'Rambu')}</p>
+                    <p class="asset-popup__type">${this.escapeHtml({ lpju: 'LPJU', rambu: 'Rambu', apil: 'APIL' }[asset.type] || '-')}</p>
                     <p class="asset-popup__code">${this.escapeHtml(asset.kode)}</p>
                     <dl>${cells.join('')}</dl>
                     ${complaintSection}

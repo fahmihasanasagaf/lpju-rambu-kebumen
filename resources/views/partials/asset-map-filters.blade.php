@@ -7,7 +7,7 @@
         <div>
             <label for="filter-type" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Jenis aset</label>
             <select id="filter-type" x-model="filters.type" class="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-navy-900">
-                <option value="">Semua</option><option value="lpju">LPJU</option><option value="rambu">Rambu</option>
+                <option value="">Semua</option><option value="lpju">LPJU</option><option value="rambu">Rambu</option><option value="apil">APIL</option>
             </select>
         </div>
         <div>

@@ -28,7 +28,7 @@
     <main class="complaint-main" x-data="complaintCreate()" x-init="init()">
         <div class="complaint-intro">
             <h1 class="complaint-title">Kirim aduan aset</h1>
-            <p class="complaint-lead">Pilih lampu atau rambu yang bermasalah di peta, lalu ceritakan kondisinya. Tidak perlu membuat akun.</p>
+            <p class="complaint-lead">Pilih lampu jalan, rambu, atau lampu lalu lintas yang bermasalah di peta, lalu ceritakan kondisinya. Tidak perlu membuat akun.</p>
         </div>
 
         <section x-cloak x-show="success" aria-live="polite" class="complaint-success" aria-labelledby="aduan-terkirim">
@@ -50,9 +50,9 @@
             <section class="complaint-map-panel" aria-labelledby="peta-aset-judul">
                 <div class="complaint-map-panel__head">
                     <h2 id="peta-aset-judul" class="complaint-map-panel__title">Pilih aset di peta</h2>
-                    <p class="complaint-map-panel__hint">Klik marker lampu atau rambu untuk memilihnya.</p>
+                    <p class="complaint-map-panel__hint">Klik marker aset di peta untuk memilihnya.</p>
                 </div>
-                <div id="complaint-map" class="complaint-map" role="application" aria-label="Peta aset LPJU dan rambu"></div>
+                <div id="complaint-map" class="complaint-map" role="application" aria-label="Peta aset LPJU, rambu, dan APIL"></div>
                 <div class="complaint-map-legend" aria-label="Keterangan warna marker">
                     <span><i class="auth-legend-dot auth-legend-dot--baik" aria-hidden="true"></i>Baik</span>
                     <span><i class="auth-legend-dot auth-legend-dot--perbaikan" aria-hidden="true"></i>Perbaikan</span>
@@ -75,6 +75,10 @@
                         <label class="complaint-segment__option">
                             <input type="radio" name="jenis_aset" value="rambu" x-model="form.jenis_aset" @change="changeType()">
                             <span>Rambu</span>
+                        </label>
+                        <label class="complaint-segment__option">
+                            <input type="radio" name="jenis_aset" value="apil" x-model="form.jenis_aset" @change="changeType()">
+                            <span>APIL</span>
                         </label>
                     </div>
 
@@ -189,8 +193,6 @@ function complaintCreate() {
         requestedId: null,
         map: null,
         marker: null,
-        assetLpjuLayer: null,
-        assetRambuLayer: null,
         saving: false,
         success: false,
         successCode: '',
@@ -199,10 +201,10 @@ function complaintCreate() {
         loadingAssets: false,
         assetError: '',
         categories: [
-            { value: 'lampu_mati', label: 'Lampu mati', types: ['lpju'] },
-            { value: 'kerusakan_fisik', label: 'Kerusakan fisik', types: ['lpju', 'rambu'] },
+            { value: 'lampu_mati', label: 'Lampu mati', types: ['lpju', 'apil'] },
+            { value: 'kerusakan_fisik', label: 'Kerusakan fisik', types: ['lpju', 'rambu', 'apil'] },
             { value: 'rambu_tidak_jelas', label: 'Rambu tidak jelas', types: ['rambu'] },
-            { value: 'lainnya', label: 'Lainnya', types: ['lpju', 'rambu'] },
+            { value: 'lainnya', label: 'Lainnya', types: ['lpju', 'rambu', 'apil'] },
         ],
         form: {
             jenis_aset: 'lpju',
@@ -252,7 +254,7 @@ function complaintCreate() {
                 this.assets = mapAssets.map((asset) => ({ ...asset, type: asset.jenis }));
                 this.renderAssetMarkers(mapAssets);
 
-                if (this.requestedType && ['lpju', 'rambu'].includes(this.requestedType)) {
+                if (this.requestedType && ['lpju', 'rambu', 'apil'].includes(this.requestedType)) {
                     this.form.jenis_aset = this.requestedType;
                     this.form.aset_id = this.requestedId || '';
                     let selected = this.findAsset(this.requestedType, this.form.aset_id);
@@ -291,7 +293,7 @@ function complaintCreate() {
                 if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
                 const item = { ...asset, type, kode: asset.qr_code || this.code({ ...asset, type }) };
                 const marker = window.Leaflet.marker([lat, lng], { icon: window.assetMarkerIcon(item), title: item.kode, asset: item })
-                    .bindPopup(`<strong>${escapeHtml(item.kode)}</strong><br>${escapeHtml(type === 'lpju' ? 'LPJU' : 'Rambu')}<br>${escapeHtml(item.alamat || '-')}<br>Status: ${escapeHtml(item.status || '-')}${Number(item.aduan_terbuka) > 0 ? `<br>Aduan warga: ${Number(item.aduan_terbuka)} sedang ditangani` : ''}`)
+                    .bindPopup(`<strong>${escapeHtml(item.kode)}</strong><br>${escapeHtml({ lpju: 'LPJU', rambu: 'Rambu', apil: 'APIL' }[type] || '-')}<br>${escapeHtml(item.alamat || '-')}<br>Status: ${escapeHtml(item.status || '-')}${Number(item.aduan_terbuka) > 0 ? `<br>Aduan warga: ${Number(item.aduan_terbuka)} sedang ditangani` : ''}`)
                     .on('click', () => this.pickAsset(item));
                 markers.push(marker);
             }
@@ -299,7 +301,7 @@ function complaintCreate() {
         },
 
         code(asset) {
-            return `${asset.type === 'lpju' ? 'LPJU' : 'RAMBU'}-${String(asset.id).padStart(4, '0')}`;
+            return `${String(asset.type).toUpperCase()}-${String(asset.id).padStart(4, '0')}`;
         },
 
         assetCode(asset) {

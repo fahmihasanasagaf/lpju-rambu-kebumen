@@ -17,6 +17,7 @@
                     <option value="">Semua jenis</option>
                     <option value="lpju">LPJU</option>
                     <option value="rambu">Rambu</option>
+                    <option value="apil">APIL</option>
                     <option value="aduan">Aduan</option>
                 </select>
             </div>

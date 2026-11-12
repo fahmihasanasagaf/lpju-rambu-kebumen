@@ -39,12 +39,12 @@
         <article class="rounded-2xl border border-border bg-white p-5 shadow-sm">
             <p class="text-sm font-medium text-slate-500">Pemasangan pada periode</p>
             <p class="mt-2 text-3xl font-semibold tabular-nums text-navy-900" x-text="totals.pemasangan.total">0</p>
-            <p class="mt-1 text-sm text-slate-500"><span x-text="totals.pemasangan.lpju">0</span> LPJU <span aria-hidden="true">·</span> <span x-text="totals.pemasangan.rambu">0</span> rambu</p>
+            <p class="mt-1 text-sm text-slate-500" x-text="breakdown('pemasangan')"></p>
         </article>
         <article class="rounded-2xl border border-border bg-white p-5 shadow-sm">
             <p class="text-sm font-medium text-slate-500">Aktivitas perbaikan pada periode</p>
             <p class="mt-2 text-3xl font-semibold tabular-nums text-navy-900" x-text="totals.perbaikan.total">0</p>
-            <p class="mt-1 text-sm text-slate-500"><span x-text="totals.perbaikan.lpju">0</span> LPJU <span aria-hidden="true">·</span> <span x-text="totals.perbaikan.rambu">0</span> rambu</p>
+            <p class="mt-1 text-sm text-slate-500" x-text="breakdown('perbaikan')"></p>
         </article>
     </section>
 
@@ -57,42 +57,37 @@
             <p class="text-xs text-slate-500" x-text="periodLabel"></p>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[760px] text-left text-sm">
+            <table class="w-full min-w-[960px] text-left text-sm">
                 <caption class="sr-only">Jumlah pemasangan dan aktivitas perbaikan aset per wilayah</caption>
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
                         <th scope="col" rowspan="2" class="px-5 py-3" x-text="areaLabel">Kecamatan</th>
-                        <th scope="colgroup" colspan="3" class="px-5 py-2 text-center">Pemasangan</th>
-                        <th scope="colgroup" colspan="3" class="px-5 py-2 text-center">Perbaikan</th>
+                        <th scope="colgroup" :colspan="assetColumns.length + 1" class="px-5 py-2 text-center">Pemasangan</th>
+                        <th scope="colgroup" :colspan="assetColumns.length + 1" class="px-5 py-2 text-center">Perbaikan</th>
                     </tr>
                     <tr>
-                        <th scope="col" class="px-4 py-2 text-right">LPJU</th><th scope="col" class="px-4 py-2 text-right">Rambu</th><th scope="col" class="px-4 py-2 text-right">Total</th>
-                        <th scope="col" class="px-4 py-2 text-right">LPJU</th><th scope="col" class="px-4 py-2 text-right">Rambu</th><th scope="col" class="px-4 py-2 text-right">Total</th>
+                        <template x-for="column in valueColumns" :key="column.id">
+                            <th scope="col" class="px-4 py-2 text-right" x-text="column.label"></th>
+                        </template>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
                     <template x-for="row in rows" :key="row.kode">
                         <tr class="hover:bg-slate-50">
                             <th scope="row" class="px-5 py-4 font-medium text-navy-900" x-text="row.nama"></th>
-                            <td class="px-4 py-4 text-right tabular-nums text-slate-600" x-text="row.pemasangan.lpju"></td>
-                            <td class="px-4 py-4 text-right tabular-nums text-slate-600" x-text="row.pemasangan.rambu"></td>
-                            <td class="px-4 py-4 text-right font-semibold tabular-nums text-navy-900" x-text="row.pemasangan.total"></td>
-                            <td class="px-4 py-4 text-right tabular-nums text-slate-600" x-text="row.perbaikan.lpju"></td>
-                            <td class="px-4 py-4 text-right tabular-nums text-slate-600" x-text="row.perbaikan.rambu"></td>
-                            <td class="px-4 py-4 text-right font-semibold tabular-nums text-navy-900" x-text="row.perbaikan.total"></td>
+                            <template x-for="column in valueColumns" :key="column.id">
+                                <td class="px-4 py-4 text-right tabular-nums" :class="column.key === 'total' ? 'font-semibold text-navy-900' : 'text-slate-600'" x-text="row[column.group][column.key]"></td>
+                            </template>
                         </tr>
                     </template>
-                    <tr x-show="!loading && !error && !rows.length"><td colspan="7" class="px-5 py-12 text-center text-sm text-slate-500">Data wilayah belum tersedia.</td></tr>
+                    <tr x-show="!loading && !error && !rows.length"><td :colspan="valueColumns.length + 1" class="px-5 py-12 text-center text-sm text-slate-500">Data wilayah belum tersedia.</td></tr>
                 </tbody>
                 <tfoot x-show="!loading && !error && rows.length" class="border-t-2 border-border bg-slate-50 font-semibold text-navy-900">
                     <tr>
                         <th scope="row" class="px-5 py-4">Total</th>
-                        <td class="px-4 py-4 text-right tabular-nums" x-text="totals.pemasangan.lpju"></td>
-                        <td class="px-4 py-4 text-right tabular-nums" x-text="totals.pemasangan.rambu"></td>
-                        <td class="px-4 py-4 text-right tabular-nums" x-text="totals.pemasangan.total"></td>
-                        <td class="px-4 py-4 text-right tabular-nums" x-text="totals.perbaikan.lpju"></td>
-                        <td class="px-4 py-4 text-right tabular-nums" x-text="totals.perbaikan.rambu"></td>
-                        <td class="px-4 py-4 text-right tabular-nums" x-text="totals.perbaikan.total"></td>
+                        <template x-for="column in valueColumns" :key="column.id">
+                            <td class="px-4 py-4 text-right tabular-nums" x-text="totals[column.group][column.key]"></td>
+                        </template>
                     </tr>
                 </tfoot>
             </table>
@@ -112,8 +107,8 @@ function assetReport() {
         // Filter yang benar-benar dipakai untuk data yang sedang tampil (judul tabel dan file Excel mengikuti ini).
         applied: { kecamatan: '', desa: '', from: '', to: '' },
         totals: {
-            pemasangan: { lpju: 0, rambu: 0, total: 0 },
-            perbaikan: { lpju: 0, rambu: 0, total: 0 },
+            pemasangan: { lpju: 0, rambu: 0, apil: 0, total: 0 },
+            perbaikan: { lpju: 0, rambu: 0, apil: 0, total: 0 },
         },
         get kecamatanOptions() {
             return this.kecamatanList.map((item) => ({ value: item.kode, label: item.kecamatan }));
@@ -124,6 +119,13 @@ function assetReport() {
                 .map((item) => ({ value: item.id, label: item.desa }));
         },
         get hasFilters() { return Object.values(this.filters).some(Boolean); },
+        // Kolom angka laporan: satu per jenis aset, lalu Total, untuk Pemasangan dan Perbaikan.
+        assetColumns: [['lpju', 'LPJU'], ['rambu', 'Rambu'], ['apil', 'APIL']],
+        get valueColumns() {
+            return ['pemasangan', 'perbaikan'].flatMap((group) => [...this.assetColumns, ['total', 'Total']]
+                .map(([key, label]) => ({ id: `${group}.${key}`, group, key, label })));
+        },
+        breakdown(group) { return this.assetColumns.map(([key, label]) => `${this.totals[group][key] ?? 0} ${label}`).join(' · '); },
         get areaLabel() { return this.level === 'desa' ? 'Desa' : 'Kecamatan'; },
         kecamatanName(kode) { return this.kecamatanList.find((item) => String(item.kode) === String(kode))?.kecamatan || ''; },
         desaName(id) { return this.desaList.find((item) => String(item.id) === String(id))?.desa || ''; },
@@ -187,23 +189,26 @@ function assetReport() {
             const downloaded = downloadedAt.toLocaleString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
             const label = (value) => ({ value, style: 'bold' });
             const header = (value) => ({ value, style: 'header' });
-            const counts = (item, style) => [item.pemasangan.lpju, item.pemasangan.rambu, item.pemasangan.total, item.perbaikan.lpju, item.perbaikan.rambu, item.perbaikan.total]
-                .map((value) => ({ value, style }));
+            const counts = (item, style) => this.valueColumns.map((column) => ({ value: item[column.group][column.key] ?? 0, style }));
             const names = [this.areaLabel, 'Total', ...this.rows.map((row) => String(row.nama ?? ''))];
+            // Satu kelompok = kolom per jenis aset + Total; kelompok Pemasangan mulai di kolom B.
+            const span = this.assetColumns.length + 1;
+            const column = (index) => String.fromCharCode(66 + index);
+            const groupHeader = (title) => [header(title), ...Array(span - 1).fill(header(''))];
 
             return {
                 sheetName: 'Laporan',
-                widths: [Math.min(Math.max(...names.map((name) => name.length)) + 4, 45), 11, 11, 11, 11, 11, 11],
-                merges: ['A7:A8', 'B7:D7', 'E7:G7'],
+                widths: [Math.min(Math.max(...names.map((name) => name.length)) + 4, 45), ...this.valueColumns.map(() => 11)],
+                merges: ['A7:A8', `B7:${column(span - 1)}7`, `${column(span)}7:${column(2 * span - 1)}7`],
                 rows: [
-                    [{ value: 'LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU DAN RAMBU', style: 'title' }],
+                    [{ value: 'LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU, RAMBU, DAN APIL', style: 'title' }],
                     ['Dinas Perhubungan Kabupaten Kebumen'],
                     [label('Wilayah'), this.regionLabel],
                     [label('Periode'), this.periodLabel],
                     [label('Diunduh'), downloaded],
                     [],
-                    [{ value: this.areaLabel, style: 'headerLeft' }, header('Pemasangan'), header(''), header(''), header('Perbaikan'), header(''), header('')],
-                    [{ value: '', style: 'headerLeft' }, ...['LPJU', 'Rambu', 'Total', 'LPJU', 'Rambu', 'Total'].map(header)],
+                    [{ value: this.areaLabel, style: 'headerLeft' }, ...groupHeader('Pemasangan'), ...groupHeader('Perbaikan')],
+                    [{ value: '', style: 'headerLeft' }, ...this.valueColumns.map((item) => header(item.label))],
                     ...this.rows.map((row) => [{ value: row.nama, style: 'text' }, ...counts(row, 'number')]),
                     [{ value: 'Total', style: 'totalLabel' }, ...counts(this.totals, 'totalNumber')],
                 ],

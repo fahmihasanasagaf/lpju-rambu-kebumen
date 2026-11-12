@@ -196,7 +196,7 @@ function complaintShow(id) {
         statusLabel(status) { return ({ baru: 'Baru', dikonfirmasi: 'Dikonfirmasi', diproses: 'Diproses', selesai: 'Selesai', ditolak: 'Ditolak' })[status] || '-'; },
         assetStatusLabel(status) { return ({ baik: 'Baik', perbaikan: 'Perbaikan', rusak: 'Rusak' })[status] || '-'; },
         code(x) { return `ADUAN-${String(x?.id ?? '').padStart(6, '0')}`; },
-        type(x) { return String(x?.aset_type || '').includes('Rambu') ? 'Rambu' : 'LPJU'; },
+        type(x) { return { Lpju: 'LPJU', Rambu: 'Rambu', Apil: 'APIL' }[String(x?.aset_type || '').split('\\').pop()] || '-'; },
         photoUrl(value) {
             const path = String(value ?? '').replace(/^\/+/, '').replace(/^storage\//, '');
             if (!path || path.startsWith('http:') || path.startsWith('https:') || path.includes('..')) return null;
