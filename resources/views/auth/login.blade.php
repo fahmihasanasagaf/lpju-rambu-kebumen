@@ -72,13 +72,12 @@
                         this.fieldErrors = { captcha_token: 'Centang verifikasi reCAPTCHA terlebih dahulu.' };
                         return;
                     }
-                    const response = await window.axios.post('/api/login', {
+                    const response = await window.axios.post('/login', {
                         email: String(this.email),
                         password: String(this.password),
                         captcha_token: this.captchaToken,
                     });
-                    Alpine.store('auth').setSession(response.data.user, response.data.token);
-                    window.location.href = '{{ route('dashboard') }}';
+                    window.location.href = response.data.redirect;
                 } catch (error) {
                     const data = error.response?.data;
                     if (data?.errors) {

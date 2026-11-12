@@ -37,7 +37,7 @@ class WebAuthTest extends TestCase
         $this->get('/aduan')->assertOk();
     }
 
-    public function test_login_establishes_web_session_and_bearer_token(): void
+    public function test_web_login_opens_a_session_without_an_api_token(): void
     {
         Http::fake([
             'google.com/recaptcha/api/siteverify' => Http::response(['success' => true]),
@@ -48,14 +48,19 @@ class WebAuthTest extends TestCase
             'role' => 'operator',
         ]);
 
-        $response = $this->postJson('/api/login', [
+        $response = $this->postJson('/login', [
             'email' => $user->email,
             'password' => 'password123',
             'captcha_token' => 'test-token',
         ]);
 
-        $response->assertOk()->assertJsonStructure(['user', 'token']);
+        $response->assertOk()
+            ->assertJsonPath('redirect', route('dashboard'))
+            ->assertJsonPath('user.email', $user->email)
+            ->assertJsonMissingPath('token')
+            ->assertJsonMissingPath('user.password');
         $this->assertAuthenticatedAs($user, 'web');
+        $this->assertSame(0, $user->tokens()->count());
 
         foreach (['/dashboard', '/history', '/assets/lpju', '/assets/rambu', '/complaints', '/assets/map'] as $uri) {
             $this->get($uri)->assertOk();
@@ -73,7 +78,7 @@ class WebAuthTest extends TestCase
             'role' => 'operator',
         ]);
 
-        $response = $this->postJson('/api/login', [
+        $response = $this->postJson('/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
             'captcha_token' => 'test-token',
@@ -90,7 +95,7 @@ class WebAuthTest extends TestCase
         Http::fake(['google.com/recaptcha/api/siteverify' => Http::failedConnection()]);
         $user = User::factory()->create(['password' => 'password123', 'role' => 'operator']);
 
-        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'password123', 'captcha_token' => 'test-token'])
+        $this->postJson('/login', ['email' => $user->email, 'password' => 'password123', 'captcha_token' => 'test-token'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['captcha_token']);
         $this->assertGuest('web');
@@ -106,7 +111,7 @@ class WebAuthTest extends TestCase
             'role' => 'operator',
         ]);
 
-        $response = $this->postJson('/api/login', [
+        $response = $this->postJson('/login', [
             'email' => $user->email,
             'password' => 'password123',
         ]);
@@ -117,26 +122,51 @@ class WebAuthTest extends TestCase
         $this->assertGuest('web');
     }
 
-    public function test_logout_clears_web_session_and_revokes_bearer_token(): void
+    public function test_web_logout_ends_the_session(): void
     {
-        $user = User::factory()->create(['role' => 'operator']);
-        $token = $user->createToken('test')->plainTextToken;
+        $this->postJson('/logout')->assertUnauthorized();
 
-        $this->actingAs($user, 'web');
-        $this->postJson('/api/logout', [], [
-            'Authorization' => 'Bearer '.$token,
-        ])->assertOk();
-
+        $this->actingAs(User::factory()->create(['role' => 'operator']), 'web');
+        $this->postJson('/logout')->assertOk();
         $this->assertGuest('web');
 
         // Satu container test mempertahankan instance guard, sedangkan
         // produksi membuat guard baru pada setiap request.
         $this->app['auth']->forgetGuards();
-
         $this->get('/dashboard')->assertRedirect('/login');
-        $this->withHeader('Authorization', 'Bearer '.$token)
-            ->getJson('/api/user')
-            ->assertUnauthorized();
+    }
+
+    public function test_api_login_returns_a_token_without_opening_a_browser_session(): void
+    {
+        Http::fake(['google.com/recaptcha/api/siteverify' => Http::response(['success' => true])]);
+        $user = User::factory()->create(['password' => 'password123', 'role' => 'operator']);
+
+        $token = $this->postJson('/api/login', ['email' => $user->email, 'password' => 'password123', 'captcha_token' => 'test-token'])
+            ->assertOk()
+            ->assertJsonMissingPath('user.password')
+            ->json('token');
+        $this->assertGuest('web');
+        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'salah', 'captcha_token' => 'test-token'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['email']);
+
+        $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/api/user')->assertOk()->assertJsonPath('id', $user->id);
+        $this->withHeader('Authorization', 'Bearer '.$token)->postJson('/api/logout')->assertOk();
+        $this->assertSame(0, $user->tokens()->count());
+
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/api/user')->assertUnauthorized();
+    }
+
+    public function test_panel_pages_receive_the_signed_in_user_from_the_server_not_browser_storage(): void
+    {
+        $user = User::factory()->create(['name' => 'Sari', 'role' => 'admin']);
+
+        $content = $this->actingAs($user, 'web')->get('/dashboard')->assertOk()->getContent();
+        $this->assertStringContainsString('window.authUser = ', $content);
+        $this->assertStringContainsString('Sari', $content);
+        $this->assertStringNotContainsString('lpju_auth_token', $content);
+
+        $this->assertStringNotContainsString('Bearer', file_get_contents(resource_path('js/app.js')));
     }
 
     public function test_mobile_bottom_menu_button_is_inside_an_alpine_scope_so_it_opens_the_sidebar(): void

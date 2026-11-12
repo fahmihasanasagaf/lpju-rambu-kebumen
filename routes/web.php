@@ -22,13 +22,16 @@ use App\Http\Controllers\Web\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Rute web hanya menampilkan halaman (controller di App\Http\Controllers\Web).
-| Data dan proses simpan ada di routes/api.php (controller di App\Http\Controllers\Api).
+| Rute untuk halaman web: halaman beserta data dan simpannya, dengan login sesi
+| (controller di App\Http\Controllers\Web). Pemakai API seperti aplikasi mobile memakai
+| routes/api.php dengan token. Logika yang sama ada di App\Services.
 */
 
 Route::get('/', HomeController::class)->name('home');
 
-Route::get('/login', AuthController::class)->name('login');
+Route::get('/login', [AuthController::class, 'create'])->name('login');
+Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:login')->name('login.store');
+Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 Route::get('/aduan', [AduanController::class, 'create'])->name('complaints.create');
 Route::get('/aduan/cek', [AduanController::class, 'track'])->name('complaints.track');
 Route::get('/peta/data', [PetaController::class, 'markers'])->name('peta.data');

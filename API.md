@@ -1,13 +1,15 @@
 # Dokumentasi API LPJU & Rambu Kebumen
 
-Semua endpoint berada di bawah prefix `/api` dan selalu membalas JSON. Logika aplikasi ada di
-`app/Http/Controllers/Api`; controller di `app/Http/Controllers/Web` hanya menampilkan halaman.
+Semua endpoint berada di bawah prefix `/api`, selalu membalas JSON, dan ditujukan untuk pemakai API
+seperti aplikasi mobile (login dengan token). Halaman web panel tidak memakai endpoint ini: halaman
+punya rute dan controller sendiri di `routes/web.php` dengan login sesi. Logika yang sama dipakai
+keduanya lewat `app/Services`.
 
 ## Dasar
 
 ### Autentikasi
 
-1. Panggil `POST /api/login` untuk mendapatkan `token`.
+1. Panggil `POST /api/login` untuk mendapatkan `token`. Login ini tidak membuat sesi browser.
 2. Kirim token itu di setiap request yang membutuhkan login:
 
    ```
@@ -67,7 +69,7 @@ dari request `PUT`. Path foto yang dikembalikan relatif terhadap `/storage/`, mi
 | Metode | Endpoint | Akses | Keterangan |
 |---|---|---|---|
 | `POST` | `/api/login` | Publik, 5x/menit per email+IP | Masuk dan mendapatkan token |
-| `POST` | `/api/logout` | Login | Mencabut token yang sedang dipakai dan mengakhiri sesi web |
+| `POST` | `/api/logout` | Login | Mencabut token yang sedang dipakai |
 | `GET` | `/api/user` | Login | Data pengguna yang sedang login |
 | `PUT` | `/api/password` | Admin, operator | Mengganti kata sandi sendiri |
 

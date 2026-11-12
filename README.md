@@ -68,7 +68,8 @@ Controller Web melayani halaman, controller Api melayani pemakai API. Logika yan
 kali: keduanya memanggil Service dan Request yang sama. Master data (`MasterDataService`), aset
 LPJU/Rambu/APIL (`AssetService`), aduan (`AduanService`), peta (`AssetMapService`), histori
 (`HistoriService`), laporan (`ReportService`), dashboard (`WorkOverviewService`, `AdminOverviewService`),
-serta pengguna dan kata sandi (`UserService`) sudah memakai pola ini. Tinggal login yang masih lewat `/api`.
+serta pengguna dan kata sandi (`UserService`) memakai pola ini. Login juga dipisah: halaman panel login
+lewat `POST /login` dan hanya membuat sesi, sedangkan `POST /api/login` hanya membuat token (`AuthService`).
 Daftar endpoint lengkap ada di [API.md](API.md).
 
 ## Deploy

@@ -11,77 +11,32 @@ window.buildXlsx = buildXlsx;
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 window.axios.defaults.headers.common['Accept'] = 'application/json';
 
-const TOKEN_KEY = 'lpju_auth_token';
-const USER_KEY = 'lpju_auth_user';
-
-const readToken = () => {
-    try { return window.localStorage.getItem(TOKEN_KEY); } catch { return null; }
-};
-
-const readUser = () => {
-    try { return JSON.parse(window.localStorage.getItem(USER_KEY) || 'null'); } catch { return null; }
-};
-
-const clearAuth = () => {
-    try {
-        window.localStorage.removeItem(TOKEN_KEY);
-        window.localStorage.removeItem(USER_KEY);
-    } catch { /* storage can be unavailable in private browsing */ }
-};
-
-axios.interceptors.request.use((config) => {
-    const token = readToken();
-    config.headers = config.headers || {};
-    config.headers.Accept = 'application/json';
-    if (token) config.headers.Authorization = `Bearer ${token}`;
-    return config;
-});
+// Halaman panel memakai sesi login (cookie). Token API tidak lagi disimpan di browser:
+// sisa token dari versi lama dibersihkan agar tidak bisa dicuri lewat skrip.
+try {
+    window.localStorage.removeItem('lpju_auth_token');
+    window.localStorage.removeItem('lpju_auth_user');
+} catch { /* storage can be unavailable in private browsing */ }
 
 axios.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401) {
-            console.warn('[auth] unauthorized response', { url: error.config?.url, origin: window.location.origin });
-            // Token kedaluwarsa dan sesi web juga habis: bersihkan lalu minta login ulang.
-            if (error.config?.headers?.Authorization && window.location.pathname !== '/login') {
-                clearAuth();
-                window.location.href = '/login';
-            }
+        // Sesi habis saat halaman panel masih terbuka: minta login ulang.
+        if (error.response?.status === 401 && window.authUser && window.location.pathname !== '/login') {
+            window.location.href = '/login';
         }
         return Promise.reject(error);
     },
 );
 
+// Pengguna yang sedang masuk dikirim server lewat layout (window.authUser); null di halaman publik.
 Alpine.store('auth', {
-    user: readUser(),
-    token: readToken(),
-    get isAuthenticated() { return Boolean(this.token); },
+    user: window.authUser ?? null,
     get role() { return this.user?.role ?? null; },
-    setSession(user, token) {
-        const sessionToken = String(token || '').trim();
-        if (!sessionToken) throw new Error('Token login tidak diterima dari server.');
-        this.user = user;
-        this.token = sessionToken;
-        try {
-            window.localStorage.setItem(TOKEN_KEY, sessionToken);
-            window.localStorage.setItem(USER_KEY, JSON.stringify(user));
-            const storedToken = window.localStorage.getItem(TOKEN_KEY);
-            if (storedToken !== sessionToken) throw new Error('Token login tidak dapat disimpan pada origin ini.');
-        } catch (error) {
-            this.user = null;
-            this.token = null;
-            clearAuth();
-            console.error('[auth] session storage failed', { key: TOKEN_KEY, origin: window.location.origin });
-            throw error;
-        }
-    },
     async logout() {
         try {
-            if (this.token) await axios.post('/api/logout');
-        } catch { /* the local session must still be cleared */ }
-        this.user = null;
-        this.token = null;
-        clearAuth();
+            await axios.post('/logout');
+        } catch { /* tetap kembali ke halaman login */ }
         window.location.href = '/login';
     },
 });

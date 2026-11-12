@@ -3,68 +3,34 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Rules\Recaptcha;
+use App\Http\Requests\LoginRequest;
+use App\Services\AuthService;
+use App\Services\UserService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
-use Laravel\Sanctum\PersonalAccessToken;
 
+/**
+ * Login dan logout untuk pemakai API seperti aplikasi mobile: hanya token, tanpa sesi browser.
+ * Halaman panel login lewat Web\AuthController.
+ */
 class AuthController extends Controller
 {
-    public function login(Request $request)
+    public function login(LoginRequest $request, AuthService $auth): JsonResponse
     {
-        // Captcha diperiksa lebih dulu dan terpisah, agar tebakan kata sandi tanpa captcha tidak pernah dicek.
-        $request->validate([
-            'captcha_token' => ['required', 'string', new Recaptcha($request->ip())],
-        ]);
-
-        $credentials = $request->validate([
-            'email' => 'required|string|email',
-            'password' => 'required|string',
-        ]);
-
-        $user = User::where('email', $credentials['email'])->first();
-
-        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
-            throw ValidationException::withMessages([
-                'email' => ['Email atau password salah.'],
-            ]);
-        }
-
-        Auth::guard('web')->login($user);
-
-        // Regenerate ID sesi setelah login autentikasi untuk mencegah session fixation.
-        $request->session()->regenerate();
-
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $user = $auth->attempt($request->validated('email'), $request->validated('password'));
 
         return response()->json([
-            'user' => $user,
-            'token' => $token,
+            'user' => UserService::output($user),
+            'token' => $user->createToken('auth_token')->plainTextToken,
         ]);
     }
 
-    public function logout(Request $request)
+    /**
+     * Mencabut token yang dipakai request ini; token di perangkat lain tetap berlaku.
+     */
+    public function logout(Request $request): JsonResponse
     {
-        // Sanctum lebih dulu mengembalikan user dari session, sehingga
-        // currentAccessToken() bisa kosong walau header bearer dikirim.
-        if ($plainTextToken = $request->bearerToken()) {
-            $accessToken = PersonalAccessToken::findToken($plainTextToken);
-
-            if ($accessToken
-                && $request->user()
-                && $accessToken->tokenable_id === $request->user()->getAuthIdentifier()
-                && $accessToken->tokenable_type === $request->user()->getMorphClass()) {
-                $accessToken->delete();
-            }
-        }
-
-        Auth::guard('web')->logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $request->user()->currentAccessToken()->delete();
 
         return response()->json(['message' => 'Berhasil logout']);
     }

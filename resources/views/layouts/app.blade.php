@@ -6,6 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', config('app.name', 'LPJU Rambu Kebumen'))</title>
     @fonts
+    {{-- Pengguna yang sedang masuk, untuk nama dan peran di header, menu, dan tombol khusus admin. --}}
+    <script>window.authUser = @js(auth()->user() ? \App\Services\UserService::output(auth()->user()) : null);</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-surface">

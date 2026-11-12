@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 | Rute dikelompokkan menurut siapa yang boleh memakainya:
-|   1. Autentikasi      login dan logout petugas
+|   1. Autentikasi      login dan logout dengan token
 |   2. Publik           tanpa login: peta landing, aduan warga, cek status aduan
 |   3. Admin & operator panel kerja petugas
 |   4. Khusus admin     hapus data, master data wilayah, kelola pengguna
@@ -34,14 +34,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | 1. Autentikasi
 |--------------------------------------------------------------------------
-| Login/logout berjalan pada group "web" agar session browser terbentuk
-| dan halaman internal bisa dijaga middleware auth; API lain tetap stateless.
+| Hanya token (Sanctum), tanpa sesi browser. Halaman panel login lewat routes/web.php.
 */
 
-Route::middleware('web')->group(function () {
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
-    Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
-});
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
 Route::get('/user', fn (Request $request) => $request->user())->middleware('auth:sanctum');
 
