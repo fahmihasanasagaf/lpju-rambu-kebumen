@@ -147,8 +147,8 @@ function assetReport() {
             // Desa yang dipilih harus berada di kecamatan terpilih: ganti kecamatan = kosongkan desa.
             this.$watch('filters.kecamatan', () => { this.filters.desa = ''; });
             const [districts, villages] = await Promise.all([
-                window.axios.get('/api/kecamatan').catch(() => null),
-                window.axios.get('/api/desa').catch(() => null),
+                window.axios.get('/referensi/kecamatan').catch(() => null),
+                window.axios.get('/referensi/desa').catch(() => null),
             ]);
             this.kecamatanList = Array.isArray(districts?.data) ? [...districts.data].sort((a, b) => a.kecamatan.localeCompare(b.kecamatan)) : [];
             this.desaList = Array.isArray(villages?.data) ? villages.data : [];
@@ -158,7 +158,7 @@ function assetReport() {
             this.loading = true;
             this.error = '';
             try {
-                const response = await window.axios.get('/api/reports/installation-repair', {
+                const response = await window.axios.get('/reports/data', {
                     params: {
                         kecamatan: this.filters.kecamatan || undefined,
                         desa: this.filters.desa || undefined,

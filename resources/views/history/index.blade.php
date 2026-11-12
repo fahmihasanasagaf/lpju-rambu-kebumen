@@ -98,7 +98,7 @@ function historyIndex() {
             this.loading = true;
             this.error = '';
             try {
-                const { data } = await window.axios.get('/api/histori', { params: {
+                const { data } = await window.axios.get('/history/data', { params: {
                     page: this.page, per_page: this.perPage, search: this.search.trim() || undefined,
                     source: this.filters.type || undefined, status_baru: this.filters.status || undefined,
                 } });

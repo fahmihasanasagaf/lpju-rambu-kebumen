@@ -69,8 +69,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/referensi/desa', [ReferensiController::class, 'desa'])->name('referensi.desa');
     Route::get('/referensi/sumber-dana', [ReferensiController::class, 'sumberDana'])->name('referensi.sumber-dana');
 
-    Route::get('/history', HistoriController::class)->name('history.index');
-    Route::get('/reports', ReportController::class)->name('reports.index');
+    Route::get('/history', [HistoriController::class, 'index'])->name('history.index');
+    Route::get('/history/data', [HistoriController::class, 'data'])->name('history.data');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/data', [ReportController::class, 'data'])->name('reports.data');
     Route::get('/akun/kata-sandi', AccountController::class)->name('account.password');
 
     Route::middleware('role:admin')->group(function () {
