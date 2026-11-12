@@ -98,7 +98,8 @@ class MasterDataTest extends TestCase
             $this->actingAs(User::factory()->create(['role' => $role]), 'web')->get('/akun/kata-sandi')
                 ->assertOk()
                 ->assertSee('Ubah kata sandi')
-                ->assertSee('/api/password', false);
+                ->assertSee("'/akun/kata-sandi'", false)
+                ->assertDontSee('/api/', false);
         }
     }
 }

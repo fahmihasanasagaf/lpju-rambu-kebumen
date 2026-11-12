@@ -35,7 +35,7 @@ function changePassword() {
             }
             this.saving = true;
             try {
-                const response = await window.axios.put('/api/password', this.form);
+                const response = await window.axios.put('/akun/kata-sandi', this.form);
                 this.notice = response.data?.message || 'Kata sandi berhasil diganti.';
                 this.form = { current_password: '', password: '', password_confirmation: '' };
             } catch (e) {

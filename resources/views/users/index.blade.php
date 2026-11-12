@@ -74,7 +74,7 @@ function usersIndex() {
         resetTarget: null, resetPassword: '', resetError: '', resetSaving: false, copied: false,
         async init() {
             try {
-                this.users = (await window.axios.get('/api/admin/users')).data || [];
+                this.users = (await window.axios.get('/users/data')).data || [];
             } catch (e) {
                 this.error = e.response?.data?.message || 'Gagal memuat pengguna.';
             } finally {
@@ -97,7 +97,7 @@ function usersIndex() {
             this.resetSaving = true;
             this.resetError = '';
             try {
-                const response = await window.axios.post(`/api/admin/users/${this.resetTarget.id}/reset-password`);
+                const response = await window.axios.post(`/users/${this.resetTarget.id}/reset-password`);
                 this.resetPassword = response.data.password;
                 this.notice = response.data.message;
             } catch (e) {
@@ -117,7 +117,7 @@ function usersIndex() {
         async remove(user) {
             if (!confirm(`Hapus pengguna ${user.name}?`)) return;
             try {
-                await window.axios.delete(`/api/admin/users/${user.id}`);
+                await window.axios.delete(`/users/${user.id}`);
                 this.notice = 'Pengguna berhasil dihapus.';
                 await this.init();
             } catch (e) {

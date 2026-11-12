@@ -67,8 +67,8 @@ php artisan test
 Controller Web melayani halaman, controller Api melayani pemakai API. Logika yang sama tidak ditulis dua
 kali: keduanya memanggil Service dan Request yang sama. Master data (`MasterDataService`), aset
 LPJU/Rambu/APIL (`AssetService`), aduan (`AduanService`), peta (`AssetMapService`), histori
-(`HistoriService`), laporan (`ReportService`), dan dashboard (`WorkOverviewService`, `AdminOverviewService`)
-sudah memakai pola ini; halaman lain masih memanggil `/api` dan akan dipindah bertahap.
+(`HistoriService`), laporan (`ReportService`), dashboard (`WorkOverviewService`, `AdminOverviewService`),
+serta pengguna dan kata sandi (`UserService`) sudah memakai pola ini. Tinggal login yang masih lewat `/api`.
 Daftar endpoint lengkap ada di [API.md](API.md).
 
 ## Deploy

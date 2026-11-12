@@ -54,7 +54,7 @@ function userCreate() {
             if (this.error) return;
             this.saving = true;
             try {
-                await window.axios.post('/api/admin/users', this.form);
+                await window.axios.post('/users', this.form);
                 location.href = '/users?success=created';
             } catch (e) {
                 this.error = e.response?.data?.message || Object.values(e.response?.data?.errors || {}).flat().join(' ') || 'Gagal menyimpan pengguna.';

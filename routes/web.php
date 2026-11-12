@@ -76,11 +76,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/history/data', [HistoriController::class, 'data'])->name('history.data');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/data', [ReportController::class, 'data'])->name('reports.data');
-    Route::get('/akun/kata-sandi', AccountController::class)->name('account.password');
+    Route::get('/akun/kata-sandi', [AccountController::class, 'edit'])->name('account.password');
+    Route::put('/akun/kata-sandi', [AccountController::class, 'updatePassword'])->name('account.password.update');
 
     Route::middleware('role:admin')->group(function () {
         Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserManagementController::class, 'create'])->name('users.create');
+        Route::get('/users/data', [UserManagementController::class, 'list'])->name('users.list');
+        Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
+        Route::post('/users/{id}/reset-password', [UserManagementController::class, 'resetPassword'])->whereNumber('id')->name('users.reset-password');
+        Route::delete('/users/{id}', [UserManagementController::class, 'destroy'])->whereNumber('id')->name('users.destroy');
         Route::get('/master-data', [MasterDataController::class, 'index'])->name('master-data.index');
         Route::get('/master-data/data', [MasterDataController::class, 'data'])->name('master-data.data');
         Route::resource('master-data/kecamatan', KecamatanController::class)->only(['store', 'update', 'destroy'])->names('master-data.kecamatan');
