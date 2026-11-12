@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AssetPublicResource;
+use App\Services\AssetMapService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -42,11 +43,8 @@ class PublicAssetController extends Controller
         return response()->json($assets);
     }
 
-    public function show(string $type, string $id): JsonResponse
+    public function show(string $type, string $id, AssetMapService $peta): JsonResponse
     {
-        $model = config('aset.jenis')[$type] ?? abort(404);
-        $asset = $model::with(['desa.kecamatan'])->withCount(['aduanTerbuka', 'aduanBaru'])->findOrFail($id);
-
-        return response()->json((new AssetPublicResource($asset))->resolve());
+        return response()->json($peta->publicAsset($type, $id));
     }
 }
