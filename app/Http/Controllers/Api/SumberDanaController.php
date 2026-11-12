@@ -3,62 +3,42 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SumberDanaRequest;
 use App\Models\SumberDana;
+use App\Services\MasterDataService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
- * Master data sumber dana (asal anggaran aset). Baca: publik. Tambah/ubah: admin dan operator. Hapus: admin.
- * Sumber dana yang masih dipakai aset tidak bisa dihapus.
+ * API master data sumber dana (asal anggaran aset). Baca: publik. Tambah/ubah: admin dan operator. Hapus: admin.
+ * Aturan bisnisnya ada di MasterDataService, dipakai bersama Web\SumberDanaController.
  */
 class SumberDanaController extends Controller
 {
+    public function __construct(private MasterDataService $masterData) {}
+
     public function index(): JsonResponse
     {
         return response()->json(SumberDana::all());
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(SumberDanaRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'nama_sumber' => 'required|string|max:255',
-        ]);
-
-        $sumberDana = SumberDana::create($data);
-
-        return response()->json($sumberDana, 201);
+        return response()->json($this->masterData->createSumberDana($request->validated()), 201);
     }
 
-    public function show(string $id): JsonResponse
+    public function show(SumberDana $sumberDana): JsonResponse
     {
-        return response()->json(SumberDana::findOrFail($id));
-    }
-
-    public function update(Request $request, string $id): JsonResponse
-    {
-        $sumberDana = SumberDana::findOrFail($id);
-
-        $data = $request->validate([
-            'nama_sumber' => 'sometimes|string|max:255',
-        ]);
-
-        $sumberDana->update($data);
-
         return response()->json($sumberDana);
     }
 
-    public function destroy(string $id): JsonResponse
+    public function update(SumberDanaRequest $request, SumberDana $sumberDana): JsonResponse
     {
-        $sumberDana = SumberDana::findOrFail($id);
-        $assetCount = $sumberDana->assetCount();
+        return response()->json($this->masterData->updateSumberDana($sumberDana, $request->validated()));
+    }
 
-        if ($assetCount > 0) {
-            return response()->json([
-                'message' => "Sumber dana {$sumberDana->nama_sumber} masih dipakai {$assetCount} aset, sehingga tidak dapat dihapus.",
-            ], 422);
-        }
-
-        $sumberDana->delete();
+    public function destroy(SumberDana $sumberDana): JsonResponse
+    {
+        $this->masterData->deleteSumberDana($sumberDana);
 
         return response()->json(['message' => 'Sumber dana berhasil dihapus']);
     }

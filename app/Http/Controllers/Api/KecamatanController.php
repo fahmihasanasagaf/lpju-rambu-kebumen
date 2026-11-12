@@ -3,78 +3,42 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\KecamatanRequest;
 use App\Models\Kecamatan;
+use App\Services\MasterDataService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
- * Master data kecamatan. Baca: admin dan operator (form aset, filter, laporan). Tambah/ubah/hapus: admin.
- * Desa menunjuk kecamatan lewat kode, jadi kode dikunci dan kecamatan tidak bisa dihapus selama masih punya desa.
+ * API master data kecamatan (login token). Baca: admin dan operator. Tambah/ubah/hapus: admin.
+ * Aturan bisnisnya ada di MasterDataService, dipakai bersama Web\KecamatanController.
  */
 class KecamatanController extends Controller
 {
+    public function __construct(private MasterDataService $masterData) {}
+
     public function index(): JsonResponse
     {
         return response()->json(Kecamatan::all());
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(KecamatanRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'kode' => ['required', 'string', 'max:2', Rule::unique('kecamatan', 'kode')],
-            'kecamatan' => 'required|string|max:255',
-            'latitude' => 'nullable|string',
-            'longitude' => 'nullable|string',
-        ]);
-
-        $kecamatan = Kecamatan::create($data);
-
-        return response()->json($kecamatan, 201);
+        return response()->json($this->masterData->createKecamatan($request->validated()), 201);
     }
 
-    public function show(string $id): JsonResponse
+    public function show(Kecamatan $kecamatan): JsonResponse
     {
-        $kecamatan = Kecamatan::with('desa')->findOrFail($id);
-
-        return response()->json($kecamatan);
+        return response()->json($kecamatan->load('desa'));
     }
 
-    public function update(Request $request, string $id): JsonResponse
+    public function update(KecamatanRequest $request, Kecamatan $kecamatan): JsonResponse
     {
-        $kecamatan = Kecamatan::findOrFail($id);
-
-        $data = $request->validate([
-            'kode' => ['sometimes', 'string', 'max:2', Rule::unique('kecamatan', 'kode')->ignore($kecamatan->id)],
-            'kecamatan' => 'sometimes|string|max:255',
-            'latitude' => 'nullable|string',
-            'longitude' => 'nullable|string',
-        ]);
-
-        // Desa menunjuk kecamatan lewat kode, jadi kode tidak boleh berubah selama masih ada desa.
-        if (isset($data['kode']) && $data['kode'] !== $kecamatan->kode && $kecamatan->desa()->exists()) {
-            return response()->json([
-                'message' => "Kode kecamatan {$kecamatan->kecamatan} tidak dapat diubah karena masih dipakai desa.",
-            ], 422);
-        }
-
-        $kecamatan->update($data);
-
-        return response()->json($kecamatan);
+        return response()->json($this->masterData->updateKecamatan($kecamatan, $request->validated()));
     }
 
-    public function destroy(string $id): JsonResponse
+    public function destroy(Kecamatan $kecamatan): JsonResponse
     {
-        $kecamatan = Kecamatan::findOrFail($id);
-        $desaCount = $kecamatan->desa()->count();
-
-        if ($desaCount > 0) {
-            return response()->json([
-                'message' => "Kecamatan {$kecamatan->kecamatan} masih memiliki {$desaCount} desa, sehingga tidak dapat dihapus.",
-            ], 422);
-        }
-
-        $kecamatan->delete();
+        $this->masterData->deleteKecamatan($kecamatan);
 
         return response()->json(['message' => 'Kecamatan berhasil dihapus']);
     }
