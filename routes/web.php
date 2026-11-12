@@ -44,7 +44,10 @@ Route::get('/assets/apil/{id}/qr', [QrCodeController::class, 'apil'])->name('ass
 Route::get('/assets/apil/{id}/qr/stiker', [QrCodeController::class, 'apilSticker'])->name('assets.apil.qr.sticker');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/data', [DashboardController::class, 'work'])->name('dashboard.data');
+    Route::get('/dashboard/antrean/{status}', [DashboardController::class, 'queue'])->name('dashboard.queue');
+    Route::get('/dashboard/admin-data', [DashboardController::class, 'admin'])->middleware('role:admin')->name('dashboard.admin-data');
     Route::get('/complaints', [AduanController::class, 'index'])->name('complaints.index');
     Route::get('/complaints/data', [AduanController::class, 'list'])->name('complaints.list');
     Route::get('/complaints/{id}', [AduanController::class, 'show'])->whereNumber('id')->name('complaints.show');

@@ -3,15 +3,35 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Services\AdminOverviewService;
+use App\Services\WorkOverviewService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Dashboard admin dan operator. Data dari Api\AdminOverviewController, Api\WorkOverviewController, dan Api\AssetMapController.
+ * Dashboard admin dan operator (login sesi), beserta datanya untuk halaman itu:
+ * ringkasan kerja dan antrean aduan (semua petugas), ringkasan admin (khusus admin).
  */
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function index(): View
     {
         return view('dashboard.index');
+    }
+
+    public function work(Request $request, WorkOverviewService $overview): JsonResponse
+    {
+        return response()->json($overview->summary($request->user()));
+    }
+
+    public function queue(string $status, WorkOverviewService $overview): JsonResponse
+    {
+        return response()->json($overview->queuePage($status));
+    }
+
+    public function admin(AdminOverviewService $overview): JsonResponse
+    {
+        return response()->json($overview->summary());
     }
 }

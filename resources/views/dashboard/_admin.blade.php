@@ -236,7 +236,7 @@ function adminOverview() {
             this.loading = true;
             this.error = '';
             try {
-                const response = await window.axios.get(`${dashboardApiBase}/admin/overview`);
+                const response = await window.axios.get('/dashboard/admin-data');
                 this.data = { ...this.data, ...response.data };
             } catch (error) {
                 this.error = 'Ringkasan admin gagal dimuat.';

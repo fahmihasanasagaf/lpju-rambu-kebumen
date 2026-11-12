@@ -23,7 +23,6 @@
         </div>
     </section>
 <script>
-const dashboardApiBase = @json(url('/api'));
 const dashboardAssetsBase = @json(url('/assets'));
 
 // Helper format bersama untuk dashboard admin dan operator.
@@ -62,7 +61,7 @@ function emptyWork() {
     };
 }
 
-// Data kerja (antrean, kinerja) dari /api/overview, dipakai kedua dashboard.
+// Data kerja (antrean, kinerja) dari /dashboard/data, dipakai kedua dashboard.
 function workOverviewState() {
     return {
         ...dashboardHelpers,
@@ -74,7 +73,7 @@ function workOverviewState() {
             { key: 'dikonfirmasi', title: 'Siap diperbaiki', hint: 'Aset sudah ditandai rusak.' },
             { key: 'diproses', title: 'Sedang diperbaiki', hint: 'Tandai selesai setelah aset kembali baik.' },
         ],
-        // Antrean per tahap dibuka per halaman (3 aduan, terbaru di atas), dimulai dari halaman pertama di /api/overview.
+        // Antrean per tahap dibuka per halaman (3 aduan, terbaru di atas), dimulai dari halaman pertama di /dashboard/data.
         queuePageSize: 3,
         lanePages: { baru: 1, dikonfirmasi: 1, diproses: 1 },
         laneLoading: { baru: false, dikonfirmasi: false, diproses: false },
@@ -83,7 +82,7 @@ function workOverviewState() {
             if (page < 1 || page > this.laneLast(key)) return;
             this.laneLoading[key] = true;
             try {
-                const response = await window.axios.get(`${dashboardApiBase}/overview/queue/${key}`, { params: { page } });
+                const response = await window.axios.get(`/dashboard/antrean/${key}`, { params: { page } });
                 this.work.queue[key] = Array.isArray(response.data?.data) ? response.data.data : [];
                 this.work.aduan[key] = Number(response.data?.total ?? this.work.aduan[key]);
                 this.lanePages[key] = Number(response.data?.current_page ?? page);
@@ -97,7 +96,7 @@ function workOverviewState() {
             this.loadingWork = true;
             this.workError = '';
             try {
-                const response = await window.axios.get(`${dashboardApiBase}/overview`);
+                const response = await window.axios.get('/dashboard/data');
                 this.work = { ...emptyWork(), ...response.data };
                 this.lanePages = { baru: 1, dikonfirmasi: 1, diproses: 1 };
             } catch (error) {
