@@ -95,7 +95,7 @@ function complaintTrack() {
             }
             this.loading = true;
             try {
-                const { data } = await window.axios.get(`/api/public/aduan/${encodeURIComponent(kode)}`);
+                const { data } = await window.axios.get(`/aduan/status/${encodeURIComponent(kode)}`);
                 this.result = data;
                 this.kode = data.kode;
                 window.history.replaceState(null, '', `?kode=${encodeURIComponent(data.kode)}`);

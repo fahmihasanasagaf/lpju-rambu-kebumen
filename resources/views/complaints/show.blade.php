@@ -96,7 +96,6 @@
     </div>
 </div>
 <script>
-const complaintApiBase = @json(url('/api'));
 const escapeHtml = (value) => String(value ?? '-').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[character]);
 let complaintDetailMap = null;
 
@@ -122,7 +121,7 @@ function complaintShow(id) {
         },
         async init() {
             try {
-                const response = await window.axios.get(`${complaintApiBase}/aduan/${id}`);
+                const response = await window.axios.get(`/complaints/${id}/data`);
                 this.setItem(response.data);
             } catch (e) {
                 this.error = e.response?.status === 401 ? 'Sesi login tidak ditemukan.'
@@ -177,7 +176,7 @@ function complaintShow(id) {
             this.saving = true;
             this.updateError = '';
             try {
-                const response = await window.axios.put(`${complaintApiBase}/aduan/${id}`, { status_aduan: statusBaru, keterangan: this.note || null });
+                const response = await window.axios.put(`/complaints/${id}/status`, { status_aduan: statusBaru, keterangan: this.note || null });
                 this.setItem(response.data);
                 this.note = '';
                 this.success = `Status aduan menjadi ${this.statusLabel(this.item.status_aduan)}.`;

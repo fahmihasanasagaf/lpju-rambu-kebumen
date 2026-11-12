@@ -70,7 +70,7 @@ function complaintIndex() {
             this.loading = true;
             this.error = '';
             try {
-                const response = await window.axios.get('/api/aduan', { params: {
+                const response = await window.axios.get('/complaints/data', { params: {
                     page: this.page,
                     per_page: this.perPage,
                     search: this.search.trim() || undefined,

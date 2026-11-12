@@ -390,7 +390,7 @@ function complaintCreate() {
             }
             payload.append('captcha_token', captchaToken);
             try {
-                const response = await window.axios.post(`${complaintApiBase}/aduan`, payload);
+                const response = await window.axios.post('/aduan', payload);
                 this.successCode = `ADUAN-${String(response.data.id).padStart(6, '0')}`;
                 this.success = true;
                 window.scrollTo({ top: 0 });

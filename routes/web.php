@@ -30,6 +30,8 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/login', AuthController::class)->name('login');
 Route::get('/aduan', [AduanController::class, 'create'])->name('complaints.create');
 Route::get('/aduan/cek', [AduanController::class, 'track'])->name('complaints.track');
+Route::post('/aduan', [AduanController::class, 'store'])->middleware('throttle:aduan')->name('complaints.store');
+Route::get('/aduan/status/{kode}', [AduanController::class, 'status'])->middleware('throttle:cek-aduan')->name('complaints.status');
 
 Route::get('/assets/lpju/{id}/qr', [QrCodeController::class, 'lpju'])->name('assets.lpju.qr');
 Route::get('/assets/rambu/{id}/qr', [QrCodeController::class, 'rambu'])->name('assets.rambu.qr');
@@ -41,7 +43,10 @@ Route::get('/assets/apil/{id}/qr/stiker', [QrCodeController::class, 'apilSticker
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/complaints', [AduanController::class, 'index'])->name('complaints.index');
-    Route::get('/complaints/{id}', [AduanController::class, 'show'])->name('complaints.show');
+    Route::get('/complaints/data', [AduanController::class, 'list'])->name('complaints.list');
+    Route::get('/complaints/{id}', [AduanController::class, 'show'])->whereNumber('id')->name('complaints.show');
+    Route::get('/complaints/{id}/data', [AduanController::class, 'detail'])->whereNumber('id')->name('complaints.detail');
+    Route::put('/complaints/{id}/status', [AduanController::class, 'updateStatus'])->whereNumber('id')->name('complaints.update-status');
     Route::get('/assets/map', AssetMapController::class)->name('assets.map');
     // Aset: halaman dan data halamannya. Hapus khusus admin, sama seperti di API.
     foreach (['lpju' => LpjuController::class, 'rambu' => RambuController::class, 'apil' => ApilController::class] as $jenis => $controller) {
