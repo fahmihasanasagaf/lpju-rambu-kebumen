@@ -2,7 +2,7 @@
 @section('title', 'Ubah Kata Sandi')
 @section('page-title', 'Akun saya')
 @section('content')
-<div x-data="changePassword(@js((bool) auth()->user()->must_change_password))" class="max-w-xl">
+<div x-data="changePassword(@js((bool) auth()->user()->must_change_password))" class="mx-auto max-w-xl">
     <x-page-header eyebrow="Keamanan akun" title="Ubah kata sandi" />
 
     <x-alert type="warning" message="mustChange && !notice ? 'Kata sandi Anda baru direset admin. Ganti dulu kata sandi ini sebelum memakai panel; isi Kata sandi saat ini dengan kata sandi yang diberikan admin.' : ''" class="mb-5" />
