@@ -6,13 +6,16 @@ use App\Http\Controllers\Web\ApilController;
 use App\Http\Controllers\Web\AssetMapController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\DesaController;
 use App\Http\Controllers\Web\HistoriController;
 use App\Http\Controllers\Web\HomeController;
+use App\Http\Controllers\Web\KecamatanController;
 use App\Http\Controllers\Web\LpjuController;
 use App\Http\Controllers\Web\MasterDataController;
 use App\Http\Controllers\Web\QrCodeController;
 use App\Http\Controllers\Web\RambuController;
 use App\Http\Controllers\Web\ReportController;
+use App\Http\Controllers\Web\SumberDanaController;
 use App\Http\Controllers\Web\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
@@ -58,6 +61,10 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserManagementController::class, 'create'])->name('users.create');
-        Route::get('/master-data', MasterDataController::class)->name('master-data.index');
+        Route::get('/master-data', [MasterDataController::class, 'index'])->name('master-data.index');
+        Route::get('/master-data/data', [MasterDataController::class, 'data'])->name('master-data.data');
+        Route::resource('master-data/kecamatan', KecamatanController::class)->only(['store', 'update', 'destroy'])->names('master-data.kecamatan');
+        Route::resource('master-data/desa', DesaController::class)->only(['store', 'update', 'destroy'])->names('master-data.desa');
+        Route::resource('master-data/sumber-dana', SumberDanaController::class)->only(['store', 'update', 'destroy'])->names('master-data.sumber-dana');
     });
 });

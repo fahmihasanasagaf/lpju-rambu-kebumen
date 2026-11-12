@@ -55,14 +55,18 @@ php artisan test
 
 | Folder | Isi |
 |---|---|
-| `app/Http/Controllers/Web` | Controller halaman: hanya menampilkan view |
-| `app/Http/Controllers/Api` | Semua logika: validasi, query, simpan data |
+| `app/Http/Controllers/Web` | Controller untuk halaman panel (login sesi, `routes/web.php`) |
+| `app/Http/Controllers/Api` | Controller untuk pemakai API seperti aplikasi mobile (login token, `routes/api.php`) |
+| `app/Services` | Aturan bisnis yang dipakai bersama controller Web dan Api |
+| `app/Http/Requests` | Aturan validasi yang dipakai bersama controller Web dan Api |
 | `app/Rules` | Aturan validasi khusus (verifikasi reCAPTCHA) |
 | `resources/views/components` | Komponen Blade reusable (pilihan berpencarian, pagination, modal, stiker QR, dll.) |
 | `routes/web.php`, `routes/api.php` | Rute halaman dan rute API |
 | `lang/id` | Pesan validasi dan sistem berbahasa Indonesia |
 
-Halaman mengambil datanya lewat API, sehingga aplikasi mobile nanti bisa memakai endpoint yang sama.
+Controller Web melayani halaman, controller Api melayani pemakai API. Logika yang sama tidak ditulis dua
+kali: keduanya memanggil Service dan Request yang sama. Master data sudah memakai pola ini
+(`MasterDataService`); halaman lain masih memanggil `/api` dan akan dipindah bertahap.
 Daftar endpoint lengkap ada di [API.md](API.md).
 
 ## Deploy

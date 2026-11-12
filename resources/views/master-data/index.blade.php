@@ -127,7 +127,7 @@ function masterData() {
         tab: 'kecamatan',
         tabs: {
             kecamatan: {
-                title: 'Kecamatan', singular: 'kecamatan', endpoint: '/api/kecamatan',
+                title: 'Kecamatan', singular: 'kecamatan', endpoint: '/master-data/kecamatan',
                 hint: 'Wilayah kecamatan di Kabupaten Kebumen. Kecamatan yang masih memiliki desa tidak dapat dihapus.',
                 columns: [
                     { label: 'Kode', value: (row) => row.kode },
@@ -139,7 +139,7 @@ function masterData() {
                 empty: { kode: '', kecamatan: '', latitude: '', longitude: '' },
             },
             desa: {
-                title: 'Desa', singular: 'desa', endpoint: '/api/desa',
+                title: 'Desa', singular: 'desa', endpoint: '/master-data/desa',
                 hint: 'Desa/kelurahan per kecamatan. Desa yang masih memiliki aset tidak dapat dihapus.',
                 columns: [
                     { label: 'Desa/kelurahan', value: (row) => row.desa, strong: true },
@@ -151,7 +151,7 @@ function masterData() {
                 empty: { kd_kec: '', desa: '', kd_desa: '', latitude: '', longitude: '' },
             },
             sumber: {
-                title: 'Sumber dana', singular: 'sumber dana', endpoint: '/api/sumber-dana',
+                title: 'Sumber dana', singular: 'sumber dana', endpoint: '/master-data/sumber-dana',
                 hint: 'Asal anggaran pengadaan aset. Sumber dana yang masih dipakai aset tidak dapat dihapus.',
                 columns: [
                     { label: 'Sumber dana', value: (row) => row.nama_sumber, strong: true },
@@ -195,15 +195,9 @@ function masterData() {
             this.loading = true;
             this.error = '';
             try {
-                const [districts, villages, sources] = await Promise.all(Object.values(this.tabs).map((config) => window.axios.get(config.endpoint)));
-                const villageCount = {};
-                for (const village of villages.data) villageCount[village.kd_kec] = (villageCount[village.kd_kec] || 0) + 1;
-                const byName = (key) => (a, b) => String(a[key] || '').localeCompare(String(b[key] || ''));
-                this.lists = {
-                    kecamatan: districts.data.map((row) => ({ ...row, jumlah_desa: villageCount[row.kode] || 0 })).sort(byName('kode')),
-                    desa: [...villages.data].sort(byName('desa')),
-                    sumber: [...sources.data].sort(byName('nama_sumber')),
-                };
+                // Satu panggilan ke Web\MasterDataController@data: daftar sudah terurut dan berisi jumlah desa.
+                const { data } = await window.axios.get('/master-data/data');
+                this.lists = { kecamatan: data.kecamatan, desa: data.desa, sumber: data.sumber };
                 if (this.page > this.lastPage) this.page = this.lastPage;
             } catch (e) {
                 this.error = e.response?.data?.message || 'Master data gagal dimuat.';
@@ -246,9 +240,10 @@ function masterData() {
             this.formError = '';
             this.fieldErrors = {};
             try {
-                if (this.editingId) await window.axios.put(`${config.endpoint}/${this.editingId}`, payload);
-                else await window.axios.post(config.endpoint, payload);
-                this.notice = `${config.title} berhasil ${this.editingId ? 'diperbarui' : 'ditambahkan'}.`;
+                const response = this.editingId
+                    ? await window.axios.put(`${config.endpoint}/${this.editingId}`, payload)
+                    : await window.axios.post(config.endpoint, payload);
+                this.notice = response.data.message;
                 this.saving = false;
                 this.closeModal();
                 await this.load();
@@ -266,8 +261,8 @@ function masterData() {
             this.error = '';
             this.notice = '';
             try {
-                await window.axios.delete(`${config.endpoint}/${row.id}`);
-                this.notice = `${config.label(row)} berhasil dihapus.`;
+                const response = await window.axios.delete(`${config.endpoint}/${row.id}`);
+                this.notice = response.data.message;
                 await this.load();
             } catch (e) {
                 this.error = e.response?.data?.message || 'Data gagal dihapus.';
