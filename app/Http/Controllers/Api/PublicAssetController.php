@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AssetPublicResource;
-use App\Models\Lpju;
-use App\Models\Rambu;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,11 +14,11 @@ class PublicAssetController extends Controller
     public function index(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'type' => ['required', Rule::in(['lpju', 'rambu'])],
+            'type' => ['required', Rule::in(array_keys(config('aset.jenis')))],
             'search' => ['nullable', 'string', 'max:255'],
         ]);
         $perPage = min(max($request->integer('per_page', 200), 1), 500);
-        $model = $validated['type'] === 'lpju' ? Lpju::class : Rambu::class;
+        $model = config('aset.jenis')[$validated['type']];
         $query = $model::with(['desa.kecamatan'])->withCount(['aduanTerbuka', 'aduanBaru'])->orderBy('id');
 
         if (! empty($validated['search'])) {
@@ -46,8 +44,7 @@ class PublicAssetController extends Controller
 
     public function show(string $type, string $id): JsonResponse
     {
-        abort_unless(in_array($type, ['lpju', 'rambu'], true), 404);
-        $model = $type === 'lpju' ? Lpju::class : Rambu::class;
+        $model = config('aset.jenis')[$type] ?? abort(404);
         $asset = $model::with(['desa.kecamatan'])->withCount(['aduanTerbuka', 'aduanBaru'])->findOrFail($id);
 
         return response()->json((new AssetPublicResource($asset))->resolve());

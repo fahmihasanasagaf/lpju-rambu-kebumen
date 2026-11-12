@@ -7,8 +7,6 @@ use App\Http\Resources\AssetPublicResource;
 use App\Models\Aduan;
 use App\Models\AduanHistory;
 use App\Models\Histori;
-use App\Models\Lpju;
-use App\Models\Rambu;
 use App\Rules\Recaptcha;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +24,7 @@ class AduanController extends Controller
             $query->where('status_aduan', (string) $request->input('status_aduan'));
         }
         if ($request->filled('jenis_aset')) {
-            $query->where('aset_type', $request->jenis_aset === 'rambu' ? Rambu::class : Lpju::class);
+            $query->where('aset_type', config('aset.jenis')[$request->jenis_aset] ?? null);
         }
         if ($request->filled('aset_id')) {
             $query->where('aset_id', $request->integer('aset_id'));
@@ -61,7 +59,7 @@ class AduanController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'jenis_aset' => ['required', Rule::in(['lpju', 'rambu'])],
+            'jenis_aset' => ['required', Rule::in(array_keys(config('aset.jenis')))],
             'aset_id' => ['required', 'integer'],
             'kategori_aduan' => ['required', Rule::in(Aduan::KATEGORI)],
             'nama_pelapor' => ['required', 'string', 'max:255'],
@@ -79,7 +77,7 @@ class AduanController extends Controller
             'foto.uploaded' => 'Foto gagal diunggah. Pastikan ukuran file maksimal 2 MB dan format JPG, PNG, atau WEBP.',
         ]);
 
-        $modelClass = $data['jenis_aset'] === 'lpju' ? Lpju::class : Rambu::class;
+        $modelClass = config('aset.jenis')[$data['jenis_aset']];
         $modelClass::findOrFail($data['aset_id']);
         $foto = null;
 

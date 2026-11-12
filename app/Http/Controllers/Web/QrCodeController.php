@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Apil;
 use App\Models\Lpju;
 use App\Models\Rambu;
 use chillerlan\QRCode\Common\EccLevel;
@@ -30,6 +31,11 @@ class QrCodeController extends Controller
         return $this->render(self::destinationUrl('rambu', $asset->id));
     }
 
+    public function apil(string $id): Response
+    {
+        return $this->render(self::destinationUrl('apil', Apil::findOrFail($id)->id));
+    }
+
     public function lpjuSticker(string $id): Response
     {
         $asset = Lpju::findOrFail($id);
@@ -42,6 +48,13 @@ class QrCodeController extends Controller
         $asset = Rambu::findOrFail($id);
 
         return $this->sticker('rambu', $asset->id, $asset->qr_code);
+    }
+
+    public function apilSticker(string $id): Response
+    {
+        $asset = Apil::findOrFail($id);
+
+        return $this->sticker('apil', $asset->id, $asset->qr_code);
     }
 
     /**

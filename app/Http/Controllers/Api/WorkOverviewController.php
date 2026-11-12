@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Aduan;
 use App\Models\AduanHistory;
 use App\Models\Histori;
-use App\Models\Lpju;
-use App\Models\Rambu;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -65,7 +63,7 @@ class WorkOverviewController extends Controller
     private function assetCounts(): array
     {
         $result = ['baik' => 0, 'perbaikan' => 0, 'rusak' => 0, 'total' => 0];
-        foreach ([Lpju::class, Rambu::class] as $model) {
+        foreach (config('aset.jenis') as $model) {
             $counts = $model::query()->select('status', DB::raw('COUNT(*) as total'))->groupBy('status')->pluck('total', 'status');
             foreach (['baik', 'perbaikan', 'rusak'] as $status) {
                 $result[$status] += (int) ($counts[$status] ?? 0);
@@ -126,7 +124,7 @@ class WorkOverviewController extends Controller
      */
     private function queueItem(Aduan $aduan): array
     {
-        $jenis = $aduan->aset_type === Rambu::class ? 'rambu' : 'lpju';
+        $jenis = array_search($aduan->aset_type, config('aset.jenis'), true);
 
         return [
             'id' => $aduan->id,
@@ -145,7 +143,7 @@ class WorkOverviewController extends Controller
     private function assetsNeedingAttention(): array
     {
         $assets = collect();
-        foreach (['lpju' => Lpju::class, 'rambu' => Rambu::class] as $jenis => $model) {
+        foreach (config('aset.jenis') as $jenis => $model) {
             $rows = $model::query()->whereIn('status', ['rusak', 'perbaikan'])->get(['id', 'qr_code', 'alamat', 'status', 'updated_at']);
             $lastChanges = Histori::query()
                 ->where('aset_type', $model)
@@ -188,7 +186,7 @@ class WorkOverviewController extends Controller
             ->limit(6)
             ->get()
             ->map(function (Histori $histori): array {
-                $jenis = $histori->aset_type === Rambu::class ? 'rambu' : 'lpju';
+                $jenis = array_search($histori->aset_type, config('aset.jenis'), true);
 
                 return [
                     'jenis' => 'aset',

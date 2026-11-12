@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Aduan;
+use App\Models\Apil;
 use App\Models\Histori;
 use App\Models\Lpju;
 use App\Models\Rambu;
@@ -27,6 +28,7 @@ class AdminOverviewController extends Controller
             'assets' => [
                 'lpju' => $this->statusCounts(Lpju::class),
                 'rambu' => $this->statusCounts(Rambu::class),
+                'apil' => $this->statusCounts(Apil::class),
             ],
             'aduan' => $this->complaintCounts(),
             'aduan_trend' => $this->complaintTrend(),
@@ -40,7 +42,7 @@ class AdminOverviewController extends Controller
     }
 
     /**
-     * @param  class-string<Lpju|Rambu>  $model
+     * @param  class-string<Lpju|Rambu|Apil>  $model
      * @return array{baik: int, perbaikan: int, rusak: int, total: int}
      */
     private function statusCounts(string $model): array
@@ -107,7 +109,7 @@ class AdminOverviewController extends Controller
     private function districtsWithMostBrokenAssets(): array
     {
         $totals = [];
-        foreach (['lpju', 'rambu'] as $table) {
+        foreach (array_keys(config('aset.jenis')) as $table) {
             $rows = DB::table($table)
                 ->join('desa', 'desa.id', '=', "{$table}.desa_id")
                 ->leftJoin('kecamatan', 'kecamatan.kode', '=', 'desa.kd_kec')
@@ -144,7 +146,7 @@ class AdminOverviewController extends Controller
             ->limit(6)
             ->get()
             ->map(function (Histori $histori): array {
-                $jenis = $histori->aset_type === Rambu::class ? 'rambu' : 'lpju';
+                $jenis = array_search($histori->aset_type, config('aset.jenis'), true);
 
                 return [
                     'id' => $histori->id,

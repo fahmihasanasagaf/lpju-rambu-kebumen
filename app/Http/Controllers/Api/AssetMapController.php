@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Apil;
 use App\Models\Lpju;
 use App\Models\Rambu;
 use Illuminate\Http\JsonResponse;
@@ -20,12 +21,12 @@ class AssetMapController extends Controller
     public function __invoke(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'type' => ['sometimes', Rule::in(['lpju', 'rambu'])],
+            'type' => ['sometimes', Rule::in(array_keys(config('aset.jenis')))],
         ]);
 
         $limit = min(max($request->integer('limit', self::MAX_MARKERS), 1), self::MAX_MARKERS);
-        $types = isset($validated['type']) ? [$validated['type']] : ['lpju', 'rambu'];
-        $models = ['lpju' => Lpju::class, 'rambu' => Rambu::class];
+        $models = config('aset.jenis');
+        $types = isset($validated['type']) ? [$validated['type']] : array_keys($models);
 
         $markers = [];
         $totalBerkoordinat = 0;
@@ -77,6 +78,7 @@ class AssetMapController extends Controller
             'total' => $totalBerkoordinat,
             'total_lpju' => Lpju::count(),
             'total_rambu' => Rambu::count(),
+            'total_apil' => Apil::count(),
             'truncated' => count($markers) < $totalBerkoordinat,
         ]);
     }

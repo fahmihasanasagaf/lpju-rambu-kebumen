@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminOverviewController;
 use App\Http\Controllers\Api\AduanController;
+use App\Http\Controllers\Api\ApilController;
 use App\Http\Controllers\Api\AssetMapController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ComplaintStatusController;
@@ -58,6 +59,7 @@ Route::apiResource('aduan', AduanController::class)->only(['store'])->middleware
 
 Route::apiResource('lpju', LpjuController::class)->only(['index']);
 Route::apiResource('rambu', RambuController::class)->only(['index']);
+Route::apiResource('apil', ApilController::class)->only(['index']);
 Route::apiResource('sumber-dana', SumberDanaController::class)->only(['index', 'show']);
 
 /*
@@ -75,6 +77,7 @@ Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
     // Aset dan aduan.
     Route::apiResource('lpju', LpjuController::class)->only(['show', 'store', 'update']);
     Route::apiResource('rambu', RambuController::class)->only(['show', 'store', 'update']);
+    Route::apiResource('apil', ApilController::class)->only(['show', 'store', 'update']);
     // /aduan/summary didaftarkan sebelum /aduan/{aduan} agar "summary" tidak dibaca sebagai id.
     Route::get('/aduan/summary', [AduanController::class, 'summary']);
     Route::apiResource('aduan', AduanController::class)->only(['index', 'show', 'update']);
@@ -103,6 +106,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     // Hapus aset dan aduan.
     Route::apiResource('lpju', LpjuController::class)->only(['destroy']);
     Route::apiResource('rambu', RambuController::class)->only(['destroy']);
+    Route::apiResource('apil', ApilController::class)->only(['destroy']);
     Route::apiResource('aduan', AduanController::class)->only(['destroy']);
 
     Route::prefix('admin')->group(function () {

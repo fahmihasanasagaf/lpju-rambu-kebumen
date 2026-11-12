@@ -8,19 +8,30 @@ use App\Http\Resources\AssetPublicResource;
 use App\Models\Histori;
 use App\Models\Lpju;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * Data aset lampu: LPJU, dan APIL lewat ApilController yang mewarisi kelas ini
+ * karena kolomnya sama. Rambu punya controller sendiri karena ada kolom jenis rambu.
+ */
 class LpjuController extends Controller
 {
+    /** @var class-string<Model> */
+    protected string $model = Lpju::class;
+
+    /** Kunci jenis aset: awalan kode QR (LPJU-0001), folder foto, dan teks pesan. */
+    protected string $jenis = 'lpju';
+
     public function index(Request $request)
     {
         $perPage = min(max($request->integer('per_page', 15), 1), 100);
-        $query = Lpju::with(['desa.kecamatan'])->orderBy('id');
+        $query = $this->model::with(['desa.kecamatan'])->orderBy('id');
 
         if ($request->input('distinct') === 'tahun_anggaran') {
-            return response()->json(['data' => Lpju::whereNotNull('tahun_anggaran')
+            return response()->json(['data' => $this->model::whereNotNull('tahun_anggaran')
                 ->distinct()
                 ->orderByDesc('tahun_anggaran')
                 ->pluck('tahun_anggaran')
@@ -45,7 +56,7 @@ class LpjuController extends Controller
         }
 
         $assets = $query->paginate($perPage)->through(
-            fn (Lpju $lpju): array => (new AssetPublicResource($lpju))->resolve()
+            fn (Model $asset): array => (new AssetPublicResource($asset))->resolve()
         );
 
         return response()->json($assets);
@@ -73,20 +84,20 @@ class LpjuController extends Controller
         $data['status'] ??= 'baik';
 
         if ($request->hasFile('foto')) {
-            $data['foto'] = $request->file('foto')->store('foto/lpju', 'public');
+            $data['foto'] = $request->file('foto')->store("foto/{$this->jenis}", 'public');
         }
 
         // Kode QR diturunkan dari id hasil insert, bukan max(id) + 1,
         // agar request bersamaan tidak menghasilkan kode yang bentrok.
-        $lpju = DB::transaction(function () use ($data): Lpju {
-            $lpju = Lpju::create($data);
-            $lpju->update(['qr_code' => 'LPJU-'.str_pad((string) $lpju->id, 4, '0', STR_PAD_LEFT)]);
+        $asset = DB::transaction(function () use ($data): Model {
+            $asset = $this->model::create($data);
+            $asset->update(['qr_code' => strtoupper($this->jenis).'-'.str_pad((string) $asset->id, 4, '0', STR_PAD_LEFT)]);
 
-            return $lpju;
+            return $asset;
         });
 
         return response()->json(
-            (new AssetInternalResource($lpju->load(['desa.kecamatan', 'sumberDana', 'petugas'])))->resolve(),
+            (new AssetInternalResource($asset->load(['desa.kecamatan', 'sumberDana', 'petugas'])))->resolve(),
             201
         );
     }
@@ -95,7 +106,7 @@ class LpjuController extends Controller
     {
         return response()->json(
             (new AssetInternalResource(
-                Lpju::with([
+                $this->model::with([
                     'desa.kecamatan',
                     'sumberDana',
                     'petugas',
@@ -108,7 +119,7 @@ class LpjuController extends Controller
 
     public function update(Request $request, string $id)
     {
-        $lpju = Lpju::findOrFail($id);
+        $asset = $this->model::findOrFail($id);
 
         $data = $request->validate([
             'desa_id' => 'sometimes|integer|exists:desa,id',
@@ -127,24 +138,24 @@ class LpjuController extends Controller
             'foto.uploaded' => 'Foto gagal diunggah. Pastikan ukuran file maksimal 2 MB dan format JPG, PNG, atau WEBP.',
         ]);
 
-        $statusLama = $lpju->status;
+        $statusLama = $asset->status;
         $keteranganHistori = $data['keterangan_histori'] ?? null;
         unset($data['keterangan_histori']);
 
-        DB::transaction(function () use ($request, $lpju, $data, $statusLama, $keteranganHistori) {
-            $oldFoto = $lpju->foto;
+        DB::transaction(function () use ($request, $asset, $data, $statusLama, $keteranganHistori) {
+            $oldFoto = $asset->foto;
             if ($request->hasFile('foto')) {
-                $data['foto'] = $request->file('foto')->store('foto/lpju', 'public');
+                $data['foto'] = $request->file('foto')->store("foto/{$this->jenis}", 'public');
             }
 
-            $lpju->update($data);
+            $asset->update($data);
 
-            if ($statusLama !== $lpju->status) {
+            if ($statusLama !== $asset->status) {
                 Histori::create([
-                    'aset_type' => Lpju::class,
-                    'aset_id' => $lpju->id,
+                    'aset_type' => $this->model,
+                    'aset_id' => $asset->id,
                     'status_lama' => $statusLama,
-                    'status_baru' => $lpju->status,
+                    'status_baru' => $asset->status,
                     'keterangan' => $keteranganHistori,
                     'diubah_oleh' => $request->user()->id,
                     'tanggal' => now(),
@@ -157,16 +168,16 @@ class LpjuController extends Controller
         });
 
         return response()->json(
-            (new AssetInternalResource($lpju->load(['desa.kecamatan', 'sumberDana', 'petugas'])))->resolve()
+            (new AssetInternalResource($asset->load(['desa.kecamatan', 'sumberDana', 'petugas'])))->resolve()
         );
     }
 
     public function destroy(string $id)
     {
-        DB::transaction(fn () => Lpju::findOrFail($id)->delete());
+        DB::transaction(fn () => $this->model::findOrFail($id)->delete());
 
         return response()->json([
-            'message' => 'Data LPJU berhasil dihapus',
+            'message' => 'Data '.strtoupper($this->jenis).' berhasil dihapus',
         ]);
     }
 }

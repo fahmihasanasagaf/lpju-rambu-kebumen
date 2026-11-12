@@ -33,6 +33,7 @@
             <div x-show="open" x-cloak class="ml-8 space-y-1 border-l border-white/10 py-1 pl-3">
                 <a href="{{ route('assets.lpju.index') }}" class="block rounded px-3 py-2 text-sm text-slate-300 hover:bg-navy-800 hover:text-white">LPJU</a>
                 <a href="{{ route('assets.rambu.index') }}" class="block rounded px-3 py-2 text-sm text-slate-300 hover:bg-navy-800 hover:text-white">Rambu</a>
+                <a href="{{ route('assets.apil.index') }}" class="block rounded px-3 py-2 text-sm text-slate-300 hover:bg-navy-800 hover:text-white">APIL</a>
             </div>
         </div>
         <a x-show="['admin', 'operator'].includes($store.auth.role)" href="{{ route('complaints.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 transition-colors hover:bg-navy-800 hover:text-white"><span aria-hidden="true">!</span>Aduan</a>

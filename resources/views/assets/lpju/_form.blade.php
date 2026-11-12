@@ -1,6 +1,7 @@
 @include('components.location-marker')
 @php($editing = $editing ?? false)
-<div x-data="lpjuForm({{ $editing ? 'true' : 'false' }}, @js($id ?? null))" x-init="init()" x-cloak>
+{{-- Form LPJU juga dipakai APIL; $jenis datang dari controller Web. --}}
+<div x-data="lpjuForm({{ $editing ? 'true' : 'false' }}, @js($id ?? null), @js($jenis))" x-init="init()" x-cloak>
     <x-alert message="error" class="mb-5" />
     <x-alert type="success" message="success" class="mb-5" />
     <x-alert type="warning" message="lookupError" class="mb-5" />
@@ -24,7 +25,7 @@
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
                 <div class="rounded-xl border border-border bg-slate-50 p-3 sm:col-span-2">
                     <p class="text-sm font-semibold text-navy-900">Pilih lokasi dari peta</p>
-                    <p class="mt-1 text-xs text-slate-600">Klik lokasi LPJU pada peta untuk mengisi koordinat.</p>
+                    <p class="mt-1 text-xs text-slate-600">Klik lokasi {{ $jenis['label'] }} pada peta untuk mengisi koordinat.</p>
                     <div id="lpju-location-map" class="mt-3 h-64 w-full overflow-hidden rounded-lg bg-[#dbe7e5]"></div>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <button type="button" @click="clearLocation" class="min-h-10 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-slate-700">Hapus titik</button>
@@ -77,25 +78,25 @@
         </section>
 
         <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
-            <a href="{{ route('assets.lpju.index') }}" class="action-button">Batal</a>
+            <a href="{{ route("assets.{$jenis['key']}.index") }}" class="action-button">Batal</a>
             <button type="submit" :disabled="saving" class="action-button-primary gap-2 disabled:cursor-not-allowed disabled:opacity-60">
                 <span x-show="saving" class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
-                <span x-text="saving ? 'Menyimpan...' : (editing ? 'Simpan perubahan' : 'Simpan LPJU')">Simpan LPJU</span>
+                <span x-text="saving ? 'Menyimpan...' : (editing ? 'Simpan perubahan' : `Simpan ${jenis.label}`)">Simpan {{ $jenis['label'] }}</span>
             </button>
         </div>
     </form>
 </div>
 <script>
-function lpjuForm(editing, id) {
+function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }) {
     return {
-        editing, id, saving: false, error: '', success: '', currentPhoto: '', locationError: '',
+        editing, id, jenis, saving: false, error: '', success: '', currentPhoto: '', locationError: '',
         map: null, locationMarker: null, lookups: { desa: [], sumberDana: [] }, lookupError: '', fieldErrors: {},
         form: { desa_id: '', sumber_dana_id: '', alamat: '', latitude: '', longitude: '', tahun_anggaran: '', tanggal_diterima: '', tanggal_pasang: '', status: 'baik', foto: null, keterangan_histori: '' },
         async init() {
             this.$watch('form.desa_id', (id) => this.focusOnDesa(this.lookups.desa.find((desa) => String(desa.id) === String(id))));
             try {
                 const requests = [window.axios.get('/api/desa'), window.axios.get('/api/sumber-dana').catch(() => null)];
-                if (this.editing) requests.push(window.axios.get(`/api/lpju/${this.id}`));
+                if (this.editing) requests.push(window.axios.get(`/api/${jenis.key}/${this.id}`));
                 const results = await Promise.all(requests);
                 this.lookups.desa = this.normalizeList(results[0]);
                 if (results[1]) {
@@ -201,8 +202,8 @@ function lpjuForm(editing, id) {
             // File hanya terbaca lewat POST, jadi edit memakai method spoofing.
             if (this.editing) payload.append('_method', 'PUT');
             try {
-                await window.axios.post(this.editing ? `/api/lpju/${this.id}` : '/api/lpju', payload);
-                window.location.href = `/assets/lpju?success=${this.editing ? 'updated' : 'created'}`;
+                await window.axios.post(this.editing ? `/api/${jenis.key}/${this.id}` : `/api/${jenis.key}`, payload);
+                window.location.href = `/assets/${jenis.key}?success=${this.editing ? 'updated' : 'created'}`;
             } catch (e) {
                 const errors = e.response?.data?.errors || {};
                 this.fieldErrors = Object.fromEntries(Object.entries(errors).map(([key, value]) => [key, value[0]]));

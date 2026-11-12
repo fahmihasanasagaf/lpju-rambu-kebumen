@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AduanController;
+use App\Http\Controllers\Web\ApilController;
 use App\Http\Controllers\Web\AssetMapController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
@@ -30,6 +31,8 @@ Route::get('/assets/lpju/{id}/qr', [QrCodeController::class, 'lpju'])->name('ass
 Route::get('/assets/rambu/{id}/qr', [QrCodeController::class, 'rambu'])->name('assets.rambu.qr');
 Route::get('/assets/lpju/{id}/qr/stiker', [QrCodeController::class, 'lpjuSticker'])->name('assets.lpju.qr.sticker');
 Route::get('/assets/rambu/{id}/qr/stiker', [QrCodeController::class, 'rambuSticker'])->name('assets.rambu.qr.sticker');
+Route::get('/assets/apil/{id}/qr', [QrCodeController::class, 'apil'])->name('assets.apil.qr');
+Route::get('/assets/apil/{id}/qr/stiker', [QrCodeController::class, 'apilSticker'])->name('assets.apil.qr.sticker');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
@@ -44,6 +47,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/assets/rambu/create', [RambuController::class, 'create'])->name('assets.rambu.create');
     Route::get('/assets/rambu/{id}/edit', [RambuController::class, 'edit'])->name('assets.rambu.edit');
     Route::get('/assets/rambu/{id}', [RambuController::class, 'show'])->name('assets.rambu.show');
+    Route::get('/assets/apil', [ApilController::class, 'index'])->name('assets.apil.index');
+    Route::get('/assets/apil/create', [ApilController::class, 'create'])->name('assets.apil.create');
+    Route::get('/assets/apil/{id}', [ApilController::class, 'show'])->name('assets.apil.show');
+    Route::get('/assets/apil/{id}/edit', [ApilController::class, 'edit'])->name('assets.apil.edit');
     Route::get('/history', HistoriController::class)->name('history.index');
     Route::get('/reports', ReportController::class)->name('reports.index');
     Route::get('/akun/kata-sandi', AccountController::class)->name('account.password');

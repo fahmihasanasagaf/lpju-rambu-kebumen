@@ -1,16 +1,16 @@
 @extends('layouts.app')
-@section('title', 'Detail LPJU')
-@section('page-title', 'Detail LPJU')
+@section('title', "Detail {$jenis['label']}")
+@section('page-title', "Detail {$jenis['label']}")
 @section('content')
-<div x-data="lpjuShow({{ $id }})" x-init="init()" x-cloak>
+<div x-data="lpjuShow({{ $id }}, @js($jenis))" x-init="init()" x-cloak>
     <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
             <p class="text-sm text-slate-600">Informasi lengkap aset</p>
-            <h2 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl">Detail <span x-text="item ? code(item) : 'LPJU'">LPJU</span></h2>
+            <h2 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl">Detail <span x-text="item ? code(item) : jenis.label">{{ $jenis['label'] }}</span></h2>
         </div>
         <div class="flex gap-2">
-            <a href="{{ route('assets.lpju.index') }}" class="action-button">Kembali</a>
-            <a href="{{ route('assets.lpju.edit', $id) }}" class="action-button-primary">Edit</a>
+            <a href="{{ route("assets.{$jenis['key']}.index") }}" class="action-button">Kembali</a>
+            <a href="{{ route("assets.{$jenis['key']}.edit", $id) }}" class="action-button-primary">Edit</a>
         </div>
     </div>
 
@@ -34,7 +34,7 @@
         <aside class="rounded-2xl border border-border bg-white p-5 shadow-sm">
             <p class="detail-label">Foto aset</p>
             <template x-if="item?.foto">
-                <a :href="photoUrl(item.foto)" target="_blank" rel="noreferrer"><img :src="photoUrl(item.foto)" alt="Foto LPJU" class="mt-3 aspect-[4/3] w-full rounded-xl object-cover"></a>
+                <a :href="photoUrl(item.foto)" target="_blank" rel="noreferrer"><img :src="photoUrl(item.foto)" alt="Foto {{ $jenis['label'] }}" class="mt-3 aspect-[4/3] w-full rounded-xl object-cover"></a>
             </template>
             <p x-show="!item?.foto" class="mt-3 rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">Belum ada foto.</p>
             <div class="mt-5">
@@ -58,20 +58,21 @@
     </section>
 </div>
 <script>
-function lpjuShow(id) {
+function lpjuShow(id, jenis) {
     return {
-        ...assetStickerActions('lpju'),
+        ...assetStickerActions(jenis.key),
+        jenis,
         item: null, loading: true, error: '',
         async init() {
             try {
-                this.item = (await window.axios.get(`/api/lpju/${id}`)).data;
+                this.item = (await window.axios.get(`/api/${jenis.key}/${id}`)).data;
             } catch (e) {
-                this.error = e.response?.data?.message || 'Gagal memuat detail LPJU.';
+                this.error = e.response?.data?.message || `Gagal memuat detail ${jenis.label}.`;
             } finally {
                 this.loading = false;
             }
         },
-        code(x) { return `LPJU-${String(x.id).padStart(4, '0')}`; },
+        code(x) { return `${jenis.label}-${String(x.id).padStart(4, '0')}`; },
         statusClass(status) { return status === 'baik' ? 'bg-teal-100 text-teal-800' : status === 'rusak' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'; },
         photoUrl(path) { return path?.startsWith('http') ? path : `/storage/${path}`; },
     };

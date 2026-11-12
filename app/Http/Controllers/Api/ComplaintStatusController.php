@@ -4,8 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Aduan;
-use App\Models\Lpju;
-use App\Models\Rambu;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -24,7 +23,7 @@ class ComplaintStatusController extends Controller
 
         abort_if($aduan === null, 404, 'Nomor aduan tidak ditemukan. Periksa kembali nomor pada bukti laporan Anda.');
 
-        $jenis = $aduan->aset_type === Rambu::class ? 'rambu' : 'lpju';
+        $jenis = array_search($aduan->aset_type, config('aset.jenis'), true);
         $tahapan = $aduan->histories
             ->sortBy('id')
             ->map(fn ($history): array => ['status' => $history->status_baru, 'waktu' => $history->created_at?->toIso8601String()])
@@ -46,7 +45,7 @@ class ComplaintStatusController extends Controller
      *
      * @return array{jenis: string, kode: string, alamat: ?string, kecamatan: ?string}
      */
-    private function assetSummary(Lpju|Rambu $aset, string $jenis): array
+    private function assetSummary(Model $aset, string $jenis): array
     {
         $kode = $aset->qr_code ?: strtoupper($jenis).'-'.str_pad((string) $aset->id, 4, '0', STR_PAD_LEFT);
 

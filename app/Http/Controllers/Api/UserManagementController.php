@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\AduanHistory;
 use App\Models\Histori;
-use App\Models\Lpju;
-use App\Models\Rambu;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -129,7 +127,7 @@ class UserManagementController extends Controller
     private function recordedWork(User $user): ?string
     {
         $usage = array_filter([
-            'aset' => Lpju::where('petugas_id', $user->id)->count() + Rambu::where('petugas_id', $user->id)->count(),
+            'aset' => collect(config('aset.jenis'))->sum(fn (string $model): int => $model::where('petugas_id', $user->id)->count()),
             'histori aset' => Histori::where('diubah_oleh', $user->id)->count(),
             'histori aduan' => AduanHistory::where('diubah_oleh', $user->id)->count(),
         ]);

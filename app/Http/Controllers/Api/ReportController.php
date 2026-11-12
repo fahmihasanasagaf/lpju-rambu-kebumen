@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Lpju;
-use App\Models\Rambu;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -63,26 +61,13 @@ class ReportController extends Controller
                 ->get();
 
         $rows = $areas
-            ->map(function (object $area) use ($installations, $repairs): array {
-                $installation = $installations[$area->kode] ?? ['lpju' => 0, 'rambu' => 0];
-                $repair = $repairs[$area->kode] ?? ['lpju' => 0, 'rambu' => 0];
-
-                return [
-                    'kode' => (string) $area->kode,
-                    'nama' => $area->nama ?: 'Nama wilayah tidak tersedia',
-                    'kecamatan' => $area->kecamatan ?: 'Nama kecamatan tidak tersedia',
-                    'pemasangan' => [
-                        'lpju' => $installation['lpju'],
-                        'rambu' => $installation['rambu'],
-                        'total' => $installation['lpju'] + $installation['rambu'],
-                    ],
-                    'perbaikan' => [
-                        'lpju' => $repair['lpju'],
-                        'rambu' => $repair['rambu'],
-                        'total' => $repair['lpju'] + $repair['rambu'],
-                    ],
-                ];
-            })
+            ->map(fn (object $area): array => [
+                'kode' => (string) $area->kode,
+                'nama' => $area->nama ?: 'Nama wilayah tidak tersedia',
+                'kecamatan' => $area->kecamatan ?: 'Nama kecamatan tidak tersedia',
+                'pemasangan' => $this->withTotal($installations[$area->kode] ?? []),
+                'perbaikan' => $this->withTotal($repairs[$area->kode] ?? []),
+            ])
             ->values();
 
         return response()->json([
@@ -93,30 +78,21 @@ class ReportController extends Controller
                 'kecamatan' => $kecamatan,
                 'desa' => $desa,
             ],
-            'totals' => [
-                'pemasangan' => [
-                    'lpju' => $rows->sum('pemasangan.lpju'),
-                    'rambu' => $rows->sum('pemasangan.rambu'),
-                    'total' => $rows->sum('pemasangan.total'),
-                ],
-                'perbaikan' => [
-                    'lpju' => $rows->sum('perbaikan.lpju'),
-                    'rambu' => $rows->sum('perbaikan.rambu'),
-                    'total' => $rows->sum('perbaikan.total'),
-                ],
-            ],
+            'totals' => collect(['pemasangan', 'perbaikan'])->mapWithKeys(fn (string $group): array => [
+                $group => $this->withTotal(collect(config('aset.jenis'))->map(fn (string $model, string $jenis): int => $rows->sum("{$group}.{$jenis}"))->all()),
+            ])->all(),
             'data' => $rows,
         ]);
     }
 
     /**
      * @param  callable(Builder): void  $scope
-     * @return array<string, array{lpju: int, rambu: int}>
+     * @return array<string, array<string, int>>
      */
     private function installationCounts(string $groupColumn, callable $scope, ?string $from, ?string $to): array
     {
         $counts = [];
-        foreach ([['lpju', 'lpju'], ['rambu', 'rambu']] as [$table, $type]) {
+        foreach (array_keys(config('aset.jenis')) as $table) {
             $query = DB::table($table)
                 ->join('desa', 'desa.id', '=', "{$table}.desa_id")
                 ->select("{$groupColumn} as kode")
@@ -127,8 +103,7 @@ class ReportController extends Controller
             $this->applyDateRange($query, "{$table}.tanggal_pasang", $from, $to);
 
             foreach ($query->get() as $row) {
-                $counts[$row->kode] ??= ['lpju' => 0, 'rambu' => 0];
-                $counts[$row->kode][$type] = (int) $row->total;
+                $counts[$row->kode][$table] = (int) $row->total;
             }
         }
 
@@ -137,12 +112,12 @@ class ReportController extends Controller
 
     /**
      * @param  callable(Builder): void  $scope
-     * @return array<string, array{lpju: int, rambu: int}>
+     * @return array<string, array<string, int>>
      */
     private function repairCounts(string $groupColumn, callable $scope, ?string $from, ?string $to): array
     {
         $counts = [];
-        foreach ([['lpju', 'lpju', Lpju::class], ['rambu', 'rambu', Rambu::class]] as [$table, $type, $model]) {
+        foreach (config('aset.jenis') as $table => $model) {
             $query = DB::table('histori')
                 ->join($table, function ($join) use ($table, $model): void {
                     $join->on("{$table}.id", '=', 'histori.aset_id')
@@ -157,12 +132,27 @@ class ReportController extends Controller
             $this->applyDateRange($query, 'histori.tanggal', $from, $to);
 
             foreach ($query->get() as $row) {
-                $counts[$row->kode] ??= ['lpju' => 0, 'rambu' => 0];
-                $counts[$row->kode][$type] = (int) $row->total;
+                $counts[$row->kode][$table] = (int) $row->total;
             }
         }
 
         return $counts;
+    }
+
+    /**
+     * Jumlah per jenis aset (jenis tanpa data diisi 0) ditambah total semua jenis.
+     *
+     * @param  array<string, int>  $counts
+     * @return array<string, int>
+     */
+    private function withTotal(array $counts): array
+    {
+        $perJenis = [];
+        foreach (array_keys(config('aset.jenis')) as $jenis) {
+            $perJenis[$jenis] = $counts[$jenis] ?? 0;
+        }
+
+        return [...$perJenis, 'total' => array_sum($perJenis)];
     }
 
     private function applyDateRange(Builder $query, string $column, ?string $from, ?string $to): void

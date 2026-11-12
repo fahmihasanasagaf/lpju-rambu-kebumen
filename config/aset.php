@@ -1,0 +1,17 @@
+<?php
+
+use App\Models\Apil;
+use App\Models\Lpju;
+use App\Models\Rambu;
+
+return [
+    /*
+    | Jenis aset yang dikelola. Kunci dipakai di URL, API, dan kode QR; nilainya model Eloquent,
+    | yang juga tersimpan di kolom aset_type pada tabel aduan dan histori.
+    */
+    'jenis' => [
+        'lpju' => Lpju::class,
+        'rambu' => Rambu::class,
+        'apil' => Apil::class,
+    ],
+];

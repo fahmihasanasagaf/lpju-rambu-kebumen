@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Apil;
 use App\Models\Lpju;
 use App\Models\Rambu;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -15,6 +16,7 @@ use Illuminate\Http\Resources\MissingValue;
  *
  * @mixin Lpju
  * @mixin Rambu
+ * @mixin Apil
  */
 class AssetInternalResource extends JsonResource
 {

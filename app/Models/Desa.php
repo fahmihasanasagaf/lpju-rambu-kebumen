@@ -36,11 +36,16 @@ class Desa extends Model
         return $this->hasMany(Rambu::class);
     }
 
+    public function apil(): HasMany
+    {
+        return $this->hasMany(Apil::class);
+    }
+
     /**
-     * Jumlah LPJU dan rambu di desa ini; desa yang masih punya aset tidak boleh dihapus.
+     * Jumlah LPJU, rambu, dan APIL di desa ini; desa yang masih punya aset tidak boleh dihapus.
      */
     public function assetCount(): int
     {
-        return $this->lpju()->count() + $this->rambu()->count();
+        return $this->lpju()->count() + $this->rambu()->count() + $this->apil()->count();
     }
 }

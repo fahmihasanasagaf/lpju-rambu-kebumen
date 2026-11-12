@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\AduanHistory;
 use App\Models\Histori;
-use App\Models\Lpju;
-use App\Models\Rambu;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,7 +20,7 @@ class HistoriController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
-            'source' => ['nullable', Rule::in(['lpju', 'rambu', 'aduan'])],
+            'source' => ['nullable', Rule::in([...array_keys(config('aset.jenis')), 'aduan'])],
             'status_baru' => ['nullable', 'string', 'max:50'],
             'search' => ['nullable', 'string', 'max:255'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
@@ -71,11 +69,11 @@ class HistoriController extends Controller
     {
         return Histori::query()
             ->select([DB::raw("'aset' as jenis"), 'id', 'tanggal as waktu'])
-            ->when($source, fn (Builder $query) => $query->where('aset_type', $source === 'rambu' ? Rambu::class : Lpju::class))
+            ->when($source, fn (Builder $query) => $query->where('aset_type', config('aset.jenis')[$source]))
             ->when($status, fn (Builder $query) => $query->where('status_baru', $status))
             ->when($search !== '', fn (Builder $query) => $query->where(function (Builder $query) use ($search): void {
                 $query->where('keterangan', 'like', "%{$search}%")
-                    ->orWhereHasMorph('aset', [Lpju::class, Rambu::class], fn (Builder $asset) => $asset->where('qr_code', 'like', "%{$search}%"));
+                    ->orWhereHasMorph('aset', array_values(config('aset.jenis')), fn (Builder $asset) => $asset->where('qr_code', 'like', "%{$search}%"));
             }));
     }
 
@@ -101,7 +99,7 @@ class HistoriController extends Controller
      */
     private function assetRow(Histori $history): array
     {
-        $type = $history->aset_type === Rambu::class ? 'rambu' : 'lpju';
+        $type = array_search($history->aset_type, config('aset.jenis'), true);
 
         return array_merge($history->toArray(), [
             'source' => $type,

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Apil;
 use App\Models\Desa;
 use App\Models\Histori;
 use App\Models\Kecamatan;
@@ -27,16 +28,21 @@ class AssetActivityReportTest extends TestCase
         $repairRambu = $this->rambu($desaBumiayu, $operator);
         $this->history($repairLpju, 'App\\Models\\Lpju', '2026-05-13');
         $this->history($repairRambu, 'App\\Models\\Rambu', '2026-05-14');
+        $apil = $this->apil($desaBumiayu, $operator, ['tanggal_pasang' => '2026-05-15']);
+        $this->history($apil, 'App\\Models\\Apil', '2026-05-16');
 
         $response = $this->actingAs($operator, 'sanctum')->getJson('/api/reports/installation-repair');
 
         $response->assertOk()
             ->assertJsonPath('totals.pemasangan.lpju', 2)
             ->assertJsonPath('totals.pemasangan.rambu', 1)
-            ->assertJsonPath('totals.perbaikan.total', 2)
+            ->assertJsonPath('totals.pemasangan.apil', 1)
+            ->assertJsonPath('totals.perbaikan.apil', 1)
+            ->assertJsonPath('totals.perbaikan.total', 3)
             ->assertJsonPath('data.0.kode', $bumiayu->kode)
-            ->assertJsonPath('data.0.pemasangan.total', 1)
+            ->assertJsonPath('data.0.pemasangan.total', 2)
             ->assertJsonPath('data.0.perbaikan.rambu', 1)
+            ->assertJsonPath('data.0.perbaikan.apil', 1)
             ->assertJsonPath('data.1.kode', $kebumen->kode)
             ->assertJsonPath('data.1.pemasangan.total', 2)
             ->assertJsonPath('data.1.perbaikan.lpju', 1);
@@ -65,18 +71,18 @@ class AssetActivityReportTest extends TestCase
 
         $rows = collect($response->json('data'));
         $bumiayuRow = $rows->firstWhere('kode', $bumiayu->kode);
-        $this->assertSame(['lpju' => 0, 'rambu' => 0, 'total' => 0], $bumiayuRow['pemasangan']);
-        $this->assertSame(['lpju' => 1, 'rambu' => 0, 'total' => 1], $bumiayuRow['perbaikan']);
+        $this->assertSame(['lpju' => 0, 'rambu' => 0, 'apil' => 0, 'total' => 0], $bumiayuRow['pemasangan']);
+        $this->assertSame(['lpju' => 1, 'rambu' => 0, 'apil' => 0, 'total' => 1], $bumiayuRow['perbaikan']);
 
         // The June installation and June status change fall outside the May range.
         $kebumenRow = $rows->firstWhere('kode', $kebumen->kode);
-        $this->assertSame(['lpju' => 1, 'rambu' => 0, 'total' => 1], $kebumenRow['pemasangan']);
-        $this->assertSame(['lpju' => 0, 'rambu' => 0, 'total' => 0], $kebumenRow['perbaikan']);
+        $this->assertSame(['lpju' => 1, 'rambu' => 0, 'apil' => 0, 'total' => 1], $kebumenRow['pemasangan']);
+        $this->assertSame(['lpju' => 0, 'rambu' => 0, 'apil' => 0, 'total' => 0], $kebumenRow['perbaikan']);
 
         // A district with no assets at all still appears with zeros.
         $ayahRow = $rows->firstWhere('kode', '03');
-        $this->assertSame(['lpju' => 0, 'rambu' => 0, 'total' => 0], $ayahRow['pemasangan']);
-        $this->assertSame(['lpju' => 0, 'rambu' => 0, 'total' => 0], $ayahRow['perbaikan']);
+        $this->assertSame(['lpju' => 0, 'rambu' => 0, 'apil' => 0, 'total' => 0], $ayahRow['pemasangan']);
+        $this->assertSame(['lpju' => 0, 'rambu' => 0, 'apil' => 0, 'total' => 0], $ayahRow['perbaikan']);
     }
 
     public function test_choosing_a_district_breaks_the_report_down_per_village_and_a_village_narrows_it(): void
@@ -249,7 +255,18 @@ class AssetActivityReportTest extends TestCase
         ], $attributes));
     }
 
-    private function history(Lpju|Rambu $asset, string $type, string $date, string $status = 'perbaikan'): void
+    private function apil(Desa $desa, User $operator, array $attributes = []): Apil
+    {
+        return Apil::create(array_merge([
+            'desa_id' => $desa->id,
+            'sumber_dana_id' => $this->sumberDanaId,
+            'alamat' => 'Simpang Tugu Lawet',
+            'status' => 'baik',
+            'petugas_id' => $operator->id,
+        ], $attributes));
+    }
+
+    private function history(Lpju|Rambu|Apil $asset, string $type, string $date, string $status = 'perbaikan'): void
     {
         Histori::create([
             'aset_type' => $type,

@@ -1,10 +1,11 @@
 @extends('layouts.app')
-@section('title', 'Data LPJU')
-@section('page-title', 'Data LPJU')
+@section('title', "Data {$jenis['label']}")
+@section('page-title', "Data {$jenis['label']}")
 @section('content')
-<div x-data="lpjuIndex()" x-init="init()" x-cloak>
-    <x-page-header eyebrow="Inventaris lampu penerangan jalan umum" title="Data LPJU">
-        <a href="{{ route('assets.lpju.create') }}" class="action-button-primary">+ Tambah LPJU</a>
+{{-- Dipakai LPJU dan APIL: $jenis berisi key, label, dan nama dari controller Web. --}}
+<div x-data="lpjuIndex(@js($jenis))" x-init="init()" x-cloak>
+    <x-page-header eyebrow="Inventaris {{ $jenis['nama'] }}" title="Data {{ $jenis['label'] }}">
+        <a href="{{ route("assets.{$jenis['key']}.create") }}" class="action-button-primary">+ Tambah {{ $jenis['label'] }}</a>
     </x-page-header>
 
     <x-alert type="success" message="notice" class="mb-4" />
@@ -13,7 +14,7 @@
         <div class="grid gap-3 md:grid-cols-3">
             <div>
                 <label for="search" class="field-label">Cari alamat, kecamatan, atau kode</label>
-                <input id="search" x-model="search" type="search" class="field-input" placeholder="LPJU-0001 atau nama jalan">
+                <input id="search" x-model="search" type="search" class="field-input" placeholder="{{ $jenis['label'] }}-0001 atau nama jalan">
             </div>
             <div>
                 <label for="status-filter" class="field-label">Status</label>
@@ -59,8 +60,8 @@
                             <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="statusClass(item.status)" x-text="item.status || '-'"></span></td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
-                                    <a :href="`/assets/lpju/${item.id}`" class="action-link">Detail</a>
-                                    <a :href="`/assets/lpju/${item.id}/edit`" class="action-link">Edit</a>
+                                    <a :href="`/assets/${jenis.key}/${item.id}`" class="action-link">Detail</a>
+                                    <a :href="`/assets/${jenis.key}/${item.id}/edit`" class="action-link">Edit</a>
                                     <button x-show="$store.auth.role === 'admin'" @click="remove(item)" class="action-link text-red-600">Hapus</button>
                                 </div>
                             </td>
@@ -69,15 +70,16 @@
                 </tbody>
             </table>
         </div>
-        <p x-show="!loading && !error && !assets.length" class="px-5 py-16 text-center text-sm text-slate-500">Tidak ada data LPJU yang sesuai.</p>
+        <p x-show="!loading && !error && !assets.length" class="px-5 py-16 text-center text-sm text-slate-500">Tidak ada data {{ $jenis['label'] }} yang sesuai.</p>
         <x-pagination />
     </section>
 </div>
 <script>
-function lpjuIndex() {
+function lpjuIndex(jenis) {
     return {
+        jenis,
         assets: [], loading: true, error: '', search: '', filters: { status: '', year: '' },
-        notice: ({ created: 'LPJU berhasil ditambahkan.', updated: 'LPJU berhasil diperbarui.' })[new URLSearchParams(location.search).get('success')] || '',
+        notice: ({ created: `${jenis.label} berhasil ditambahkan.`, updated: `${jenis.label} berhasil diperbarui.` })[new URLSearchParams(location.search).get('success')] || '',
         page: 1, perPage: 15, total: 0, lastPage: 1, current: 1, yearOptions: [], debounce: null,
         get years() {
             const fromPage = this.assets.map((asset) => asset.tahun_anggaran).filter(Boolean);
@@ -104,7 +106,7 @@ function lpjuIndex() {
         },
         async loadYears() {
             try {
-                const response = await window.axios.get('/api/lpju', { params: { distinct: 'tahun_anggaran' } });
+                const response = await window.axios.get(`/api/${jenis.key}`, { params: { distinct: 'tahun_anggaran' } });
                 this.yearOptions = Array.isArray(response.data?.data) ? response.data.data : [];
             } catch {
                 this.yearOptions = [];
@@ -114,7 +116,7 @@ function lpjuIndex() {
             this.loading = true;
             this.error = '';
             try {
-                const response = await window.axios.get('/api/lpju', { params: {
+                const response = await window.axios.get(`/api/${jenis.key}`, { params: {
                     page: this.page,
                     per_page: this.perPage,
                     search: this.search || undefined,
@@ -133,21 +135,21 @@ function lpjuIndex() {
                     await this.load();
                 }
             } catch (e) {
-                this.error = e.response?.data?.message || 'Gagal memuat data LPJU.';
+                this.error = e.response?.data?.message || `Gagal memuat data ${jenis.label}.`;
             } finally {
                 this.loading = false;
             }
         },
-        code(x) { return `LPJU-${String(x.id).padStart(4, '0')}`; },
+        code(x) { return `${jenis.label}-${String(x.id).padStart(4, '0')}`; },
         statusClass(status) { return status === 'baik' ? 'bg-teal-100 text-teal-800' : status === 'rusak' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'; },
         async remove(item) {
             if (!confirm(`Hapus ${this.code(item)}?`)) return;
             try {
-                await window.axios.delete(`/api/lpju/${item.id}`);
-                this.notice = 'LPJU berhasil dihapus.';
+                await window.axios.delete(`/api/${jenis.key}/${item.id}`);
+                this.notice = `${jenis.label} berhasil dihapus.`;
                 await this.load();
             } catch (e) {
-                this.error = e.response?.data?.message || 'Gagal menghapus LPJU.';
+                this.error = e.response?.data?.message || `Gagal menghapus ${jenis.label}.`;
             }
         },
     };
