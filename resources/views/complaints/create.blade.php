@@ -178,8 +178,6 @@
     </main>
 
 <script>
-window.appApiBase = window.appApiBase || @json(url('/api'));
-const complaintApiBase = window.appApiBase;
 const escapeHtml = (value) => String(value ?? '-').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character]));
 
 function complaintCreate() {
@@ -250,7 +248,7 @@ function complaintCreate() {
             this.assetError = '';
             try {
                 // Satu endpoint memuat semua aset (marker + daftar pilihan); tidak lagi terpotong di 500 per jenis.
-                const mapAssets = this.normalize(await window.axios.get(`${complaintApiBase}/assets/map`));
+                const mapAssets = this.normalize(await window.axios.get('/peta/data'));
                 this.assets = mapAssets.map((asset) => ({ ...asset, type: asset.jenis }));
                 this.renderAssetMarkers(mapAssets);
 
@@ -259,7 +257,7 @@ function complaintCreate() {
                     this.form.aset_id = this.requestedId || '';
                     let selected = this.findAsset(this.requestedType, this.form.aset_id);
                     if (!selected && this.requestedId) {
-                        const response = await window.axios.get(`${complaintApiBase}/public/assets/${this.requestedType}/${this.requestedId}`);
+                        const response = await window.axios.get(`/peta/aset/${this.requestedType}/${this.requestedId}`);
                         selected = { ...response.data, type: this.requestedType };
                         this.assets.push(selected);
                     }

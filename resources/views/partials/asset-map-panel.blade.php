@@ -166,7 +166,7 @@
             async loadData() {
                 this.loading = true; this.error = '';
                 try {
-                    const endpoints = ['/api/assets/map', '/api/kecamatan'];
+                    const endpoints = ['/peta/data', '/referensi/kecamatan'];
                     const [assetsRes, kecamatanRes] = await Promise.all(
                         endpoints.map((endpoint) => window.axios.get(endpoint, { headers: { Accept: 'application/json' } }))
                     );
@@ -271,7 +271,7 @@
 
             async loadComplaints(asset, marker) {
                 try {
-                    const response = await window.axios.get('/api/aduan', { params: { jenis_aset: asset.type, aset_id: asset.id, terbuka: 1 } });
+                    const response = await window.axios.get('/complaints/data', { params: { jenis_aset: asset.type, aset_id: asset.id, terbuka: 1 } });
                     marker.setPopupContent(this.popupHtml(asset, response.data?.data || []));
                 } catch (e) {
                     marker.setPopupContent(this.popupHtml(asset, undefined, 'Daftar aduan gagal dimuat.'));

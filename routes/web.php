@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\KecamatanController;
 use App\Http\Controllers\Web\LpjuController;
 use App\Http\Controllers\Web\MasterDataController;
+use App\Http\Controllers\Web\PetaController;
 use App\Http\Controllers\Web\QrCodeController;
 use App\Http\Controllers\Web\RambuController;
 use App\Http\Controllers\Web\ReferensiController;
@@ -30,6 +31,8 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/login', AuthController::class)->name('login');
 Route::get('/aduan', [AduanController::class, 'create'])->name('complaints.create');
 Route::get('/aduan/cek', [AduanController::class, 'track'])->name('complaints.track');
+Route::get('/peta/data', [PetaController::class, 'markers'])->name('peta.data');
+Route::get('/peta/aset/{jenis}/{id}', [PetaController::class, 'asset'])->whereNumber('id')->name('peta.aset');
 Route::post('/aduan', [AduanController::class, 'store'])->middleware('throttle:aduan')->name('complaints.store');
 Route::get('/aduan/status/{kode}', [AduanController::class, 'status'])->middleware('throttle:cek-aduan')->name('complaints.status');
 
@@ -62,6 +65,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('/{id}', 'destroy')->whereNumber('id')->middleware('role:admin')->name('destroy');
         });
     }
+    Route::get('/referensi/kecamatan', [ReferensiController::class, 'kecamatan'])->name('referensi.kecamatan');
     Route::get('/referensi/desa', [ReferensiController::class, 'desa'])->name('referensi.desa');
     Route::get('/referensi/sumber-dana', [ReferensiController::class, 'sumberDana'])->name('referensi.sumber-dana');
 

@@ -224,7 +224,7 @@ function publicAssetDirectory() {
             this.error = '';
             try {
                 this.calls += 1;
-                const response = await window.axios.get('/api/assets/map');
+                const response = await window.axios.get('/peta/data');
                 const body = response?.data ?? response;
                 const rows = Array.isArray(body?.data) ? body.data : [];
                 this.meta = Object.fromEntries(types.map((type) => [type, Number(body?.[`total_${type}`] ?? 0)]));

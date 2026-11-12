@@ -147,7 +147,7 @@ class LandingPageTest extends TestCase
         );
 
         // Markers come from the clustered map endpoint, so there is no 500-per-type cap any more.
-        $this->assertSame(['/api/assets/map'], $result['requested']);
+        $this->assertSame(['/peta/data'], $result['requested']);
         $this->assertSame(1, $result['calls']);
         $this->assertSame(900, $result['metaLpju']);
         $this->assertSame(1020, $result['total']);
@@ -309,7 +309,7 @@ class LandingPageTest extends TestCase
         foreach (['/api/lpju', '/api/rambu', '/api/summary', '/api/user', '/api/admin', '/api/aduan'] as $endpoint) {
             $this->assertStringNotContainsString($endpoint, $content, "Landing page must not call {$endpoint}.");
         }
-        $this->assertStringContainsString('/api/assets/map', $content);
+        $this->assertStringContainsString('/peta/data', $content);
     }
 
     public function test_home_draws_no_boundary_mask_over_the_map(): void

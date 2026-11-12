@@ -62,7 +62,7 @@ class ComplaintWebRoutesTest extends TestCase
     public function test_complaint_pages_call_web_routes(): void
     {
         $this->get('/aduan/cek')->assertOk()->assertDontSee('/api/', false);
-        $this->get('/aduan')->assertOk()->assertDontSee('/api/aduan', false);
+        $this->get('/aduan')->assertOk()->assertDontSee('/api/', false);
 
         $this->actingAs(User::factory()->create(['role' => 'operator']), 'web');
         $this->get('/complaints')->assertOk()->assertDontSee('/api/', false);
