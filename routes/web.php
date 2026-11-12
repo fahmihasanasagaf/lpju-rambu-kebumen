@@ -46,7 +46,7 @@ Route::get('/assets/rambu/{id}/qr/stiker', [QrCodeController::class, 'rambuStick
 Route::get('/assets/apil/{id}/qr', [QrCodeController::class, 'apil'])->name('assets.apil.qr');
 Route::get('/assets/apil/{id}/qr/stiker', [QrCodeController::class, 'apilSticker'])->name('assets.apil.qr.sticker');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/data', [DashboardController::class, 'work'])->name('dashboard.data');
     Route::get('/dashboard/antrean/{status}', [DashboardController::class, 'queue'])->name('dashboard.queue');

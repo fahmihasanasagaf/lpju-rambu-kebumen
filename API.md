@@ -18,6 +18,9 @@ keduanya lewat `app/Services`.
    ```
 
 3. Token berlaku 12 jam (`SANCTUM_EXPIRATION`, dalam menit, default `720`). Setelah itu API membalas `401` dan pengguna harus login lagi.
+4. Bila kata sandi pengguna baru direset admin (`user.must_change_password: true` di respons login), semua endpoint
+   selain `PUT /api/password` dan `POST /api/logout` membalas `403` dengan `"must_change_password": true`
+   sampai pengguna mengganti kata sandinya.
 
 Peran pengguna:
 

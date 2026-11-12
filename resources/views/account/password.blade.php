@@ -2,9 +2,10 @@
 @section('title', 'Ubah Kata Sandi')
 @section('page-title', 'Akun saya')
 @section('content')
-<div x-data="changePassword()" class="max-w-xl">
+<div x-data="changePassword(@js((bool) auth()->user()->must_change_password))" class="max-w-xl">
     <x-page-header eyebrow="Keamanan akun" title="Ubah kata sandi" />
 
+    <x-alert type="warning" message="mustChange && !notice ? 'Kata sandi Anda baru direset admin. Ganti dulu kata sandi ini sebelum memakai panel; isi Kata sandi saat ini dengan kata sandi yang diberikan admin.' : ''" class="mb-5" />
     <x-alert type="success" message="notice" class="mb-5" />
     <x-alert message="error" class="mb-5" />
 
@@ -21,8 +22,10 @@
     </form>
 </div>
 <script>
-function changePassword() {
+function changePassword(mustChange) {
     return {
+        // Wajib ganti kata sandi setelah direset admin: setelah berhasil, panel dibuka lagi lewat dashboard.
+        mustChange,
         form: { current_password: '', password: '', password_confirmation: '' },
         saving: false, error: '', notice: '', fieldErrors: {},
         async submit() {
@@ -38,6 +41,7 @@ function changePassword() {
                 const response = await window.axios.put('/akun/kata-sandi', this.form);
                 this.notice = response.data?.message || 'Kata sandi berhasil diganti.';
                 this.form = { current_password: '', password: '', password_confirmation: '' };
+                if (this.mustChange) window.location.href = '/dashboard';
             } catch (e) {
                 const errors = e.response?.data?.errors || {};
                 this.fieldErrors = Object.fromEntries(Object.entries(errors).map(([field, messages]) => [field, [].concat(messages)[0]]));

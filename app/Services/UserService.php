@@ -31,11 +31,11 @@ class UserService
     /**
      * Bentuk data pengguna yang boleh keluar: tanpa kata sandi maupun token.
      *
-     * @return array{id: int, name: string, email: string, role: string, created_at: mixed, updated_at: mixed}
+     * @return array{id: int, name: string, email: string, role: string, must_change_password: bool, created_at: mixed, updated_at: mixed}
      */
     public static function output(User $user): array
     {
-        return $user->only(['id', 'name', 'email', 'role', 'created_at', 'updated_at']);
+        return [...$user->only(['id', 'name', 'email', 'role', 'created_at', 'updated_at']), 'must_change_password' => (bool) $user->must_change_password];
     }
 
     /**
@@ -71,9 +71,10 @@ class UserService
 
         $user->update($data);
 
-        // Kata sandi direset admin: akses lama pengguna lain dicabut agar
-        // token/sesi yang dibuat dengan kata sandi lama tidak bisa dipakai lagi.
+        // Kata sandi diganti admin: akses lama pengguna lain dicabut agar token/sesi yang dibuat
+        // dengan kata sandi lama tidak bisa dipakai lagi, dan pengguna wajib menggantinya saat login.
         if ($passwordReset && ! $actor->is($user)) {
+            $user->forceFill(['must_change_password' => true])->save();
             $this->revokeAccess($user);
         }
 
@@ -82,14 +83,15 @@ class UserService
 
     /**
      * Admin mereset kata sandi pengguna lain menjadi kata sandi acak yang mudah dibaca.
-     * Kata sandi hanya dikembalikan sekali di sini; akses lama pengguna dicabut.
+     * Kata sandi hanya dikembalikan sekali di sini; akses lama pengguna dicabut, dan pengguna wajib
+     * mengganti kata sandi sendiri saat login berikutnya (middleware EnsurePasswordChanged).
      */
     public function resetPassword(User $user, User $actor): string
     {
         abort_if($actor->is($user), 422, 'Untuk akun sendiri, gunakan menu Ubah kata sandi.');
 
         $password = self::PASSWORD_WORDS[random_int(0, count(self::PASSWORD_WORDS) - 1)].random_int(100, 999);
-        $user->update(['password' => Hash::make($password)]);
+        $user->forceFill(['password' => Hash::make($password), 'must_change_password' => true])->save();
         $this->revokeAccess($user);
 
         return $password;
@@ -107,12 +109,12 @@ class UserService
     }
 
     /**
-     * Pengguna mengganti kata sandinya sendiri. Perangkat yang sedang dipakai (token dan sesi saat ini)
-     * tetap masuk; token dan sesi lain dicabut.
+     * Pengguna mengganti kata sandinya sendiri, sekaligus menghapus tanda wajib ganti kata sandi.
+     * Perangkat yang sedang dipakai (token dan sesi saat ini) tetap masuk; token dan sesi lain dicabut.
      */
     public function changeOwnPassword(User $user, string $password, ?string $currentBearerToken, ?string $currentSessionId): void
     {
-        $user->update(['password' => Hash::make($password)]);
+        $user->forceFill(['password' => Hash::make($password), 'must_change_password' => false])->save();
 
         $currentToken = $currentBearerToken ? PersonalAccessToken::findToken($currentBearerToken) : null;
         $user->tokens()->when($currentToken, fn ($query) => $query->whereKeyNot($currentToken->getKey()))->delete();

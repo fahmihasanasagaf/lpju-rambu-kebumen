@@ -42,7 +42,7 @@
     {{-- Reset: sistem membuat kata sandi acak yang mudah dieja (mis. miayam482), ditampilkan sekali untuk diberikan ke pengguna. --}}
     <x-modal show="resetTarget" close="closeReset()" title="Reset kata sandi">
         <div x-show="!resetPassword">
-            <p class="text-sm text-slate-600">Kata sandi <strong class="text-navy-900" x-text="resetTarget?.name"></strong> akan diganti dengan kata sandi acak, dan semua login pengguna ini diakhiri.</p>
+            <p class="text-sm text-slate-600">Kata sandi <strong class="text-navy-900" x-text="resetTarget?.name"></strong> akan diganti dengan kata sandi acak, dan semua login pengguna ini diakhiri. Saat login berikutnya, pengguna wajib mengganti kata sandi itu sebelum bisa memakai panel.</p>
             <x-alert message="resetError" class="mt-4" />
         </div>
         <div x-show="resetPassword">

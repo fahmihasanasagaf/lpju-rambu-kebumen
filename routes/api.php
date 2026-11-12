@@ -38,7 +38,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum')->name('api.logout');
 
 Route::get('/user', fn (Request $request) => $request->user())->middleware('auth:sanctum');
 
@@ -65,7 +65,7 @@ Route::apiResource('sumber-dana', SumberDanaController::class)->only(['index', '
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
+Route::middleware(['auth:sanctum', 'password.changed', 'role:admin,operator'])->group(function () {
     // Master data wilayah: dibaca oleh form aset, filter, dan laporan.
     Route::apiResource('kecamatan', KecamatanController::class)->only(['index', 'show']);
     Route::apiResource('desa', DesaController::class)->only(['index', 'show']);
@@ -85,7 +85,7 @@ Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
     Route::get('/overview/queue/{status}', [WorkOverviewController::class, 'queuePage']);
     Route::get('/summary', SummaryController::class);
     Route::get('/reports/installation-repair', ReportController::class);
-    Route::put('/password', PasswordController::class);
+    Route::put('/password', PasswordController::class)->name('api.password');
 });
 
 /*
@@ -94,7 +94,7 @@ Route::middleware(['auth:sanctum', 'role:admin,operator'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+Route::middleware(['auth:sanctum', 'password.changed', 'role:admin'])->group(function () {
     // Master data: tambah, ubah, dan hapus wilayah; hapus sumber dana.
     Route::apiResource('kecamatan', KecamatanController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('desa', DesaController::class)->only(['store', 'update', 'destroy']);

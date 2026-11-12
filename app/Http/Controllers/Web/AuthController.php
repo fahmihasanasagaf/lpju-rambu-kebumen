@@ -31,7 +31,10 @@ class AuthController extends Controller
         // Regenerate ID sesi setelah login untuk mencegah session fixation.
         $request->session()->regenerate();
 
-        return response()->json(['user' => UserService::output($user), 'redirect' => route('dashboard')]);
+        // Kata sandi baru direset admin: langsung ke halaman ubah kata sandi.
+        $redirect = $user->must_change_password ? route('account.password') : route('dashboard');
+
+        return response()->json(['user' => UserService::output($user), 'redirect' => $redirect]);
     }
 
     public function destroy(Request $request): JsonResponse
