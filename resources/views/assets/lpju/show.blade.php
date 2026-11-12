@@ -51,6 +51,7 @@
                 <div class="border-l-2 border-teal-400 pl-4 text-sm">
                     <p class="font-medium text-slate-700" x-text="`${history.status_lama} → ${history.status_baru}`"></p>
                     <p class="text-xs text-slate-500" x-text="history.keterangan || history.tanggal || '-'"></p>
+                    <p x-show="history.penanggung_jawab" class="text-xs text-slate-600" x-text="`Diperbaiki oleh ${history.penanggung_jawab?.name}`"></p>
                 </div>
             </template>
             <p x-show="!item?.histori?.length" class="text-sm text-slate-500">Belum ada histori perubahan.</p>

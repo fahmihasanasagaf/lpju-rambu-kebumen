@@ -55,6 +55,7 @@ class Aduan extends Model
         'status_aduan',
         'tanggal_aduan',
         'ditindak_oleh',
+        'penanggung_jawab_id',
     ];
 
     public function aset()
@@ -70,5 +71,13 @@ class Aduan extends Model
     public function histories()
     {
         return $this->hasMany(AduanHistory::class)->latest();
+    }
+
+    /**
+     * Operator yang bertanggung jawab atas perbaikan (yang datang memperbaiki).
+     */
+    public function penanggungJawab()
+    {
+        return $this->belongsTo(User::class, 'penanggung_jawab_id');
     }
 }

@@ -220,6 +220,7 @@ Aturan saat edit (`PUT`):
 - Semua field boleh dikirim sebagian saja.
 - Ada field tambahan `keterangan_histori` (opsional, maks. 255).
 - Jika `status` berubah, perubahan itu otomatis dicatat di histori aset bersama keterangan tersebut.
+- Jika `status` berubah menjadi `perbaikan`, `penanggung_jawab_id` (id akun operator yang datang memperbaiki) wajib dikirim.
 - Foto lama dihapus ketika foto baru diunggah.
 
 Detail aset (`GET /{id}`) berisi semua field ditambah `desa`, `sumber_dana`, `petugas`, `aduan`, dan
@@ -255,6 +256,7 @@ Field:
 
 - `status_aduan`: wajib.
 - `keterangan`: opsional, maks. 2000.
+- `penanggung_jawab_id`: id akun operator yang datang memperbaiki; wajib saat tahap berubah menjadi `diproses`.
 
 Tahapan hanya bisa maju, boleh melompati tahap (aturannya di `Aduan::TAHAPAN_BERIKUTNYA`):
 

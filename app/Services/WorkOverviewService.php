@@ -118,7 +118,7 @@ class WorkOverviewService
     private function queueQuery(string $status): Builder
     {
         return Aduan::query()
-            ->with('aset')
+            ->with(['aset', 'penanggungJawab:id,name'])
             ->where('status_aduan', $status)
             ->latest('tanggal_aduan')
             ->latest('id');
@@ -139,6 +139,7 @@ class WorkOverviewService
             'aset_kode' => $this->assetCode($aduan->aset?->qr_code, $jenis, $aduan->aset_id),
             'tanggal_aduan' => $aduan->tanggal_aduan,
             'umur_hari' => $this->daysSince($aduan->tanggal_aduan ?? $aduan->created_at),
+            'penanggung_jawab' => $aduan->penanggungJawab?->name,
         ];
     }
 

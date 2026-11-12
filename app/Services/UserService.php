@@ -146,6 +146,8 @@ class UserService
             'aset' => collect(config('aset.jenis'))->sum(fn (string $model): int => $model::where('petugas_id', $user->id)->count()),
             'histori aset' => Histori::where('diubah_oleh', $user->id)->count(),
             'histori aduan' => AduanHistory::where('diubah_oleh', $user->id)->count(),
+            'perbaikan sebagai penanggung jawab' => Histori::where('penanggung_jawab_id', $user->id)->count()
+                + AduanHistory::where('penanggung_jawab_id', $user->id)->count(),
         ]);
 
         if ($usage === []) {

@@ -43,9 +43,9 @@ class HistoriService
             ->paginate($filters['per_page'] ?? 25);
 
         $rows = collect($page->items());
-        $assetHistories = Histori::with(['aset', 'pengubah'])
+        $assetHistories = Histori::with(['aset', 'pengubah', 'penanggungJawab:id,name'])
             ->findMany($rows->where('jenis', 'aset')->pluck('id'))->keyBy('id');
-        $complaintHistories = AduanHistory::with(['aduan.aset', 'pengubah'])
+        $complaintHistories = AduanHistory::with(['aduan.aset', 'pengubah', 'penanggungJawab:id,name'])
             ->findMany($rows->where('jenis', 'aduan')->pluck('id'))->keyBy('id');
 
         return $page->setCollection($rows->map(fn (object $row): array => $row->jenis === 'aset'

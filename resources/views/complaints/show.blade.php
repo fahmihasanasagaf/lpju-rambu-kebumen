@@ -22,6 +22,7 @@
                     <div><dt class="detail-label">Status</dt><dd class="detail-value" x-text="statusLabel(item?.status_aduan)"></dd></div>
                     <div><dt class="detail-label">Kategori</dt><dd class="detail-value" x-text="item?.kategori_aduan || '-'"></dd></div>
                     <div><dt class="detail-label">Tanggal</dt><dd class="detail-value" x-text="item?.tanggal_aduan || '-'"></dd></div>
+                    <div x-show="item?.penanggung_jawab" class="sm:col-span-2"><dt class="detail-label">Penanggung jawab perbaikan</dt><dd class="detail-value" x-text="item?.penanggung_jawab?.name"></dd></div>
                     <div class="sm:col-span-2"><dt class="detail-label">Pelapor</dt><dd class="detail-value" x-text="`${item?.nama_pelapor || '-'}, ${item?.kontak_pelapor || 'kontak tidak dicantumkan'}`"></dd></div>
                     <div class="sm:col-span-2"><dt class="detail-label">Lokasi</dt><dd class="detail-value" x-text="item?.alamat_kejadian || item?.aset?.alamat || '-'"></dd></div>
                     <div class="sm:col-span-2"><dt class="detail-label">Deskripsi</dt><dd class="mt-1 whitespace-pre-line text-sm text-slate-700" x-text="item?.deskripsi || '-'"></dd></div>
@@ -43,6 +44,15 @@
                     <p class="mt-3 text-sm text-slate-600">Status aset saat ini: <strong class="text-navy-900" x-text="assetStatusLabel(item?.aset?.status)"></strong></p>
 
                     <div x-show="actions.length" class="mt-4">
+                        {{-- Mulai perbaikan wajib menyebut operator yang datang memperbaiki. --}}
+                        <div x-show="needsRepairer" class="mb-4">
+                            <label class="field-label" for="penanggung-jawab">Petugas yang memperbaiki <span class="text-red-500">*</span></label>
+                            <select id="penanggung-jawab" x-model="repairerId" class="field-input">
+                                <option value="">Pilih operator...</option>
+                                <template x-for="officer in officers" :key="officer.id"><option :value="String(officer.id)" x-text="officer.name"></option></template>
+                            </select>
+                            <p x-show="!officers.length" class="mt-1 text-xs text-amber-700">Belum ada akun operator. Tambahkan operator di menu Pengguna.</p>
+                        </div>
                         <label class="field-label" for="catatan-petugas">Catatan petugas <span class="font-normal text-slate-500">(opsional)</span></label>
                         <textarea id="catatan-petugas" x-model="note" rows="2" class="complaint-note" placeholder="Contoh: sudah dicek di lokasi, lampu putus."></textarea>
                         <div class="mt-3 flex flex-wrap gap-2">
@@ -77,6 +87,7 @@
                             <p class="font-medium text-slate-700" x-text="`${history.status_lama || '-'} → ${history.status_baru}`"></p>
                             <p class="text-xs text-slate-500" x-text="`${history.pengubah?.name || '-'} · ${history.created_at || '-'}`"></p>
                             <p x-show="history.keterangan" class="text-xs text-slate-600" x-text="history.keterangan"></p>
+                            <p x-show="history.penanggung_jawab" class="text-xs text-slate-600" x-text="`Diperbaiki oleh ${history.penanggung_jawab?.name}`"></p>
                         </div>
                     </template>
                     <p x-show="!item?.histories?.length" class="mt-3 text-sm text-slate-500">Belum ada perubahan status.</p>
@@ -102,6 +113,8 @@ let complaintDetailMap = null;
 function complaintShow(id) {
     return {
         item: null, status: 'baru', note: '', saving: false, success: '', error: '',
+        // Operator penanggung jawab perbaikan; awalnya petugas yang sedang masuk bila ia operator.
+        officers: [], repairerId: window.authUser?.role === 'operator' ? String(window.authUser.id) : '',
         mapError: '', tileError: '', markerError: '', updateError: '', map: null, marker: null,
         steps: [
             { value: 'baru', label: 'Baru' },
@@ -119,7 +132,13 @@ function complaintShow(id) {
                 diproses: [{ status: 'selesai', label: 'Tandai selesai', effect: 'Aset jadi Baik' }],
             })[this.item?.status_aduan] || [];
         },
+        /** Tahap berikutnya (tombol atau koreksi manual) adalah mulai diperbaiki, jadi petugas perbaikan perlu dipilih. */
+        get needsRepairer() {
+            if (this.item?.status_aduan === 'diproses') return false;
+            return this.actions.some((action) => action.status === 'diproses') || this.status === 'diproses';
+        },
         async init() {
+            window.axios.get('/referensi/petugas').then((response) => { this.officers = response.data || []; }).catch(() => {});
             try {
                 const response = await window.axios.get(`/complaints/${id}/data`);
                 this.setItem(response.data);
@@ -173,10 +192,18 @@ function complaintShow(id) {
         },
         async update(statusBaru) {
             if (statusBaru === 'ditolak' && !confirm('Tolak aduan ini? Status aset tidak akan diubah.')) return;
+            if (statusBaru === 'diproses' && this.item?.status_aduan !== 'diproses' && !this.repairerId) {
+                this.updateError = 'Pilih petugas yang memperbaiki terlebih dahulu.';
+                return;
+            }
             this.saving = true;
             this.updateError = '';
             try {
-                const response = await window.axios.put(`/complaints/${id}/status`, { status_aduan: statusBaru, keterangan: this.note || null });
+                const response = await window.axios.put(`/complaints/${id}/status`, {
+                    status_aduan: statusBaru,
+                    keterangan: this.note || null,
+                    penanggung_jawab_id: statusBaru === 'diproses' ? Number(this.repairerId) || null : null,
+                });
                 this.setItem(response.data);
                 this.note = '';
                 this.success = `Status aduan menjadi ${this.statusLabel(this.item.status_aduan)}.`;

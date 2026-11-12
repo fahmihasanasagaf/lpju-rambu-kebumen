@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Logika aset LPJU, Rambu, dan APIL yang dipakai bersama controller Web (halaman panel)
@@ -63,7 +64,7 @@ class AssetService
      */
     public function find(string $model, string $id): Model
     {
-        return $model::with(['desa.kecamatan', 'sumberDana', 'petugas', 'aduan', 'histori'])->findOrFail($id);
+        return $model::with(['desa.kecamatan', 'sumberDana', 'petugas', 'aduan', 'histori.penanggungJawab:id,name'])->findOrFail($id);
     }
 
     /**
@@ -92,14 +93,23 @@ class AssetService
 
     /**
      * Mengubah aset; perubahan status dicatat di histori, foto lama dihapus bila diganti.
+     * Status berubah menjadi perbaikan wajib menyebut operator penanggung jawab perbaikan.
+     *
+     * @throws ValidationException bila status menjadi perbaikan tanpa penanggung jawab
      */
     public function update(Model $asset, array $data, ?UploadedFile $foto, User $pengubah): Model
     {
         $statusLama = $asset->status;
         $keterangan = $data['keterangan_histori'] ?? null;
-        unset($data['keterangan_histori']);
+        $penanggungJawabId = $data['penanggung_jawab_id'] ?? null;
+        unset($data['keterangan_histori'], $data['penanggung_jawab_id']);
 
-        DB::transaction(function () use ($asset, $data, $foto, $pengubah, $statusLama, $keterangan): void {
+        $mulaiDiperbaiki = ($data['status'] ?? $statusLama) === 'perbaikan' && $statusLama !== 'perbaikan';
+        if ($mulaiDiperbaiki && ! $penanggungJawabId) {
+            throw ValidationException::withMessages(['penanggung_jawab_id' => ['Pilih petugas yang bertanggung jawab memperbaiki.']]);
+        }
+
+        DB::transaction(function () use ($asset, $data, $foto, $pengubah, $statusLama, $keterangan, $mulaiDiperbaiki, $penanggungJawabId): void {
             $oldFoto = $asset->foto;
             if ($foto) {
                 $data['foto'] = $foto->store('foto/'.$this->jenis($asset::class), 'public');
@@ -115,6 +125,7 @@ class AssetService
                     'status_baru' => $asset->status,
                     'keterangan' => $keterangan,
                     'diubah_oleh' => $pengubah->id,
+                    'penanggung_jawab_id' => $mulaiDiperbaiki ? $penanggungJawabId : null,
                     'tanggal' => now(),
                 ]);
             }

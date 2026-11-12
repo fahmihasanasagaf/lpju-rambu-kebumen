@@ -23,6 +23,7 @@
                                 </span>
                                 <span class="dash-ticket__asset" x-text="`${item.aset_kode}, ${categoryLabel(item.kategori)}`"></span>
                                 <span class="dash-ticket__address" x-text="item.alamat || '-'"></span>
+                                <span x-show="item.penanggung_jawab" class="dash-ticket__address" x-text="`Diperbaiki oleh ${item.penanggung_jawab}`"></span>
                             </a>
                         </li>
                     </template>

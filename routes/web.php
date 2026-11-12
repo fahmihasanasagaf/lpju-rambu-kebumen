@@ -71,6 +71,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             Route::delete('/{id}', 'destroy')->whereNumber('id')->middleware('role:admin')->name('destroy');
         });
     }
+    Route::get('/referensi/petugas', [ReferensiController::class, 'petugas'])->name('referensi.petugas');
     Route::get('/referensi/kecamatan', [ReferensiController::class, 'kecamatan'])->name('referensi.kecamatan');
     Route::get('/referensi/desa', [ReferensiController::class, 'desa'])->name('referensi.desa');
     Route::get('/referensi/sumber-dana', [ReferensiController::class, 'sumberDana'])->name('referensi.sumber-dana');

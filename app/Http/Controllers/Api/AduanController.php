@@ -55,7 +55,7 @@ class AduanController extends Controller
 
     public function update(UpdateAduanStatusRequest $request, string $id): JsonResponse
     {
-        $aduan = $this->aduan->changeStatus(Aduan::findOrFail($id), $request->validated('status_aduan'), $request->validated('keterangan'), $request->user());
+        $aduan = $this->aduan->changeStatus(Aduan::findOrFail($id), $request->validated('status_aduan'), $request->validated('keterangan'), $request->user(), $request->validated('penanggung_jawab_id'));
 
         return response()->json($aduan);
     }

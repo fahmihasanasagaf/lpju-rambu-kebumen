@@ -28,6 +28,17 @@ class UpdateAduanStatusRequest extends FormRequest
         return [
             'status_aduan' => ['required', Rule::in(Aduan::STATUSES)],
             'keterangan' => ['nullable', 'string', 'max:2000'],
+            'penanggung_jawab_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'operator')],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'penanggung_jawab_id.exists' => 'Petugas yang dipilih bukan akun operator.',
         ];
     }
 }

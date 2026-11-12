@@ -20,6 +20,9 @@ use Illuminate\Validation\ValidationException;
  */
 class AduanService
 {
+    /** Relasi untuk detail aduan; penanggung jawab hanya id dan nama. */
+    private const DETAIL_RELATIONS = ['aset', 'penindak', 'penanggungJawab:id,name', 'histories.pengubah', 'histories.penanggungJawab:id,name'];
+
     /**
      * @param  array{status_aduan?: ?string, jenis_aset?: ?string, aset_id?: mixed, terbuka?: mixed, from?: ?string, to?: ?string, search?: ?string}  $filters
      */
@@ -87,15 +90,16 @@ class AduanService
 
     public function find(string $id): Aduan
     {
-        return Aduan::with(['aset', 'penindak', 'histories.pengubah'])->findOrFail($id);
+        return Aduan::with(self::DETAIL_RELATIONS)->findOrFail($id);
     }
 
     /**
      * Memindahkan aduan ke tahap berikutnya, mencatat riwayatnya, dan menyesuaikan status aset.
+     * Masuk tahap diproses (mulai diperbaiki) wajib menyebut operator penanggung jawab perbaikan.
      *
-     * @throws ValidationException bila tahap tujuan tidak boleh dicapai dari tahap sekarang
+     * @throws ValidationException bila tahap tujuan tidak boleh dicapai, atau penanggung jawab belum dipilih
      */
-    public function changeStatus(Aduan $aduan, string $statusBaru, ?string $keterangan, User $petugas): Aduan
+    public function changeStatus(Aduan $aduan, string $statusBaru, ?string $keterangan, User $petugas, ?int $penanggungJawabId = null): Aduan
     {
         $statusLama = $aduan->status_aduan;
         if ($statusBaru !== $statusLama && ! in_array($statusBaru, Aduan::TAHAPAN_BERIKUTNYA[$statusLama] ?? [], true)) {
@@ -104,8 +108,17 @@ class AduanService
             ]);
         }
 
-        DB::transaction(function () use ($aduan, $statusBaru, $statusLama, $keterangan, $petugas): void {
-            $aduan->update(['status_aduan' => $statusBaru, 'ditindak_oleh' => $petugas->id]);
+        $mulaiDiperbaiki = $statusBaru === 'diproses' && $statusLama !== 'diproses';
+        if ($mulaiDiperbaiki && ! $penanggungJawabId) {
+            throw ValidationException::withMessages(['penanggung_jawab_id' => ['Pilih petugas yang bertanggung jawab memperbaiki.']]);
+        }
+
+        DB::transaction(function () use ($aduan, $statusBaru, $statusLama, $keterangan, $petugas, $mulaiDiperbaiki, $penanggungJawabId): void {
+            $aduan->update([
+                'status_aduan' => $statusBaru,
+                'ditindak_oleh' => $petugas->id,
+                ...($mulaiDiperbaiki ? ['penanggung_jawab_id' => $penanggungJawabId] : []),
+            ]);
             if ($statusLama === $aduan->status_aduan) {
                 return;
             }
@@ -116,11 +129,12 @@ class AduanService
                 'status_baru' => $aduan->status_aduan,
                 'keterangan' => $keterangan,
                 'diubah_oleh' => $petugas->id,
+                'penanggung_jawab_id' => $mulaiDiperbaiki ? $penanggungJawabId : null,
             ]);
             $this->syncAssetStatus($aduan, $keterangan, $petugas->id);
         });
 
-        return $aduan->load(['aset', 'penindak', 'histories.pengubah']);
+        return $aduan->load(self::DETAIL_RELATIONS);
     }
 
     public function delete(Aduan $aduan): void
@@ -201,6 +215,7 @@ class AduanService
             'status_baru' => $statusAset,
             'keterangan' => $keterangan ? "Dari aduan {$kode}: {$keterangan}" : "Dari aduan {$kode}",
             'diubah_oleh' => $userId,
+            'penanggung_jawab_id' => $statusAset === 'perbaikan' ? $aduan->penanggung_jawab_id : null,
             'tanggal' => now(),
         ]);
     }

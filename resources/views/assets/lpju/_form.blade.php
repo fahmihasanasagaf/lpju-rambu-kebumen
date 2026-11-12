@@ -56,6 +56,15 @@
                         <option value="perbaikan">Perbaikan</option>
                     </select>
                 </div>
+                {{-- Status baru menjadi perbaikan: catat operator yang datang memperbaiki. --}}
+                <div x-show="needsRepairer" class="sm:col-span-2">
+                    <label for="penanggung_jawab_id" class="field-label">Petugas yang memperbaiki <span class="text-red-500">*</span></label>
+                    <select id="penanggung_jawab_id" x-model="form.penanggung_jawab_id" class="field-input">
+                        <option value="">Pilih operator...</option>
+                        <template x-for="officer in officers" :key="officer.id"><option :value="String(officer.id)" x-text="officer.name"></option></template>
+                    </select>
+                    <p x-show="fieldErrors.penanggung_jawab_id" class="field-error" x-text="fieldErrors.penanggung_jawab_id"></p>
+                </div>
                 <div>
                     <label for="tanggal_diterima" class="field-label">Tanggal diterima</label>
                     <input id="tanggal_diterima" x-model="form.tanggal_diterima" type="date" class="field-input">
@@ -89,9 +98,11 @@
 <script>
 function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }) {
     return {
+        // Operator penanggung jawab perbaikan, dipilih saat status diubah menjadi perbaikan.
+        officers: [], originalStatus: '',
         editing, id, jenis, saving: false, error: '', success: '', currentPhoto: '', locationError: '',
         map: null, locationMarker: null, lookups: { desa: [], sumberDana: [] }, lookupError: '', fieldErrors: {},
-        form: { desa_id: '', sumber_dana_id: '', alamat: '', latitude: '', longitude: '', tahun_anggaran: '', tanggal_diterima: '', tanggal_pasang: '', status: 'baik', foto: null, keterangan_histori: '' },
+        form: { desa_id: '', sumber_dana_id: '', alamat: '', latitude: '', longitude: '', tahun_anggaran: '', tanggal_diterima: '', tanggal_pasang: '', status: 'baik', foto: null, keterangan_histori: '', penanggung_jawab_id: window.authUser?.role === 'operator' ? String(window.authUser.id) : '' },
         async init() {
             this.$watch('form.desa_id', (id) => this.focusOnDesa(this.lookups.desa.find((desa) => String(desa.id) === String(id))));
             try {
@@ -179,7 +190,11 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }) {
         fill(item) {
             this.form = { ...this.form, ...item, desa_id: String(item.desa_id || ''), sumber_dana_id: String(item.sumber_dana_id || ''), foto: null };
             this.currentPhoto = item.foto || '';
+            this.originalStatus = item.status || '';
+            window.axios.get('/referensi/petugas').then((response) => { this.officers = response.data || []; }).catch(() => {});
         },
+        /** Status aset baru diubah menjadi perbaikan pada form edit. */
+        get needsRepairer() { return this.editing && this.form.status === 'perbaikan' && this.originalStatus !== 'perbaikan'; },
         /** Pemeriksaan cepat di browser; aturan lengkapnya tetap divalidasi API. */
         clientErrors() {
             const lat = Number.parseFloat(this.form.latitude);
@@ -188,6 +203,7 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }) {
             if (!String(this.form.alamat || '').trim()) return { alamat: 'Alamat wajib diisi.' };
             if (!Number.isFinite(lat) || lat < -90 || lat > 90) return { latitude: 'Latitude wajib berupa angka antara -90 dan 90.' };
             if (!Number.isFinite(lng) || lng < -180 || lng > 180) return { longitude: 'Longitude wajib berupa angka antara -180 dan 180.' };
+            if (this.needsRepairer && !this.form.penanggung_jawab_id) return { penanggung_jawab_id: 'Pilih petugas yang memperbaiki.' };
             return null;
         },
         async submit() {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Desa;
 use App\Models\Kecamatan;
 use App\Models\SumberDana;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -13,6 +14,14 @@ use Illuminate\Http\JsonResponse;
  */
 class ReferensiController extends Controller
 {
+    /**
+     * Operator yang bisa dipilih sebagai penanggung jawab perbaikan (hanya id dan nama).
+     */
+    public function petugas(): JsonResponse
+    {
+        return response()->json(User::where('role', 'operator')->orderBy('name')->get(['id', 'name']));
+    }
+
     public function kecamatan(): JsonResponse
     {
         return response()->json(Kecamatan::orderBy('kecamatan')->get());

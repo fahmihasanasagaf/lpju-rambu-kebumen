@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Validasi aset LPJU dan APIL, dipakai controller Web dan Api.
@@ -38,6 +39,7 @@ class AssetRequest extends FormRequest
             'tanggal_pasang' => ['nullable', 'date'],
             'status' => [$this->isCreating() ? 'nullable' : 'sometimes', 'in:baik,rusak,perbaikan'],
             'keterangan_histori' => ['nullable', 'string', 'max:255'],
+            'penanggung_jawab_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'operator')],
         ];
     }
 
@@ -49,6 +51,7 @@ class AssetRequest extends FormRequest
         return [
             'foto.max' => 'Ukuran foto terlalu besar: maksimal 2 MB per file (JPG, PNG, atau WEBP).',
             'foto.uploaded' => 'Foto gagal diunggah. Pastikan ukuran file maksimal 2 MB dan format JPG, PNG, atau WEBP.',
+            'penanggung_jawab_id.exists' => 'Petugas yang dipilih bukan akun operator.',
         ];
     }
 

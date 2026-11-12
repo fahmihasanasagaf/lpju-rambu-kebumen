@@ -88,7 +88,7 @@ class ComplaintTest extends TestCase
             'longitude' => 109.6, 'deskripsi' => 'Keluhan', 'status_aduan' => 'selesai',
         ])->assertCreated()->json('id');
         $operator = User::factory()->create(['role' => 'operator']);
-        $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => 'diproses'])->assertOk()->assertJsonPath('ditindak_oleh', $operator->id);
+        $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => 'diproses', 'penanggung_jawab_id' => $operator->id])->assertOk()->assertJsonPath('ditindak_oleh', $operator->id);
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin, 'sanctum')->getJson('/api/aduan')->assertOk();
         $this->actingAs($admin, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => 'selesai'])->assertOk();
@@ -163,7 +163,7 @@ class ComplaintTest extends TestCase
         // ditetapkan lewat jalur otorisasi, bukan lewat store().
         foreach (['diproses', 'selesai'] as $status) {
             foreach ($ids[$status] as $id) {
-                $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => $status])
+                $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => $status, 'penanggung_jawab_id' => $operator->id])
                     ->assertOk()
                     ->assertJsonPath('status_aduan', $status);
             }
@@ -187,7 +187,7 @@ class ComplaintTest extends TestCase
         $asset = $this->asset();
         $id = $this->postJson('/api/aduan', ['captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lainnya', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Keluhan'])->json('id');
         $operator = User::factory()->create(['role' => 'operator']);
-        $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/$id", ['status_aduan' => 'diproses', 'keterangan' => 'Ditindak'])->assertOk();
+        $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/$id", ['status_aduan' => 'diproses', 'keterangan' => 'Ditindak', 'penanggung_jawab_id' => $operator->id])->assertOk();
         $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/$id", ['status_aduan' => 'diproses'])->assertOk();
         $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/$id", ['status_aduan' => 'selesai'])->assertOk();
         $this->assertDatabaseCount('aduan_histories', 2);
@@ -207,13 +207,14 @@ class ComplaintTest extends TestCase
         $expected = ['dikonfirmasi' => 'rusak', 'diproses' => 'perbaikan', 'selesai' => 'baik'];
         foreach ($expected as $statusAduan => $statusAset) {
             $this->actingAs($operator, 'sanctum')
-                ->putJson("/api/aduan/{$id}", ['status_aduan' => $statusAduan, 'keterangan' => 'Dicek di lokasi'])
+                ->putJson("/api/aduan/{$id}", ['status_aduan' => $statusAduan, 'keterangan' => 'Dicek di lokasi', 'penanggung_jawab_id' => $operator->id])
                 ->assertOk()
                 ->assertJsonPath('aset.status', $statusAset);
         }
 
         $kode = 'ADUAN-'.str_pad((string) $id, 6, '0', STR_PAD_LEFT);
         $this->assertDatabaseHas('histori', ['aset_type' => Lpju::class, 'aset_id' => $asset->id, 'status_lama' => 'baik', 'status_baru' => 'rusak', 'diubah_oleh' => $operator->id, 'keterangan' => "Dari aduan {$kode}: Dicek di lokasi"]);
+        $this->assertDatabaseHas('histori', ['aset_id' => $asset->id, 'status_baru' => 'perbaikan', 'penanggung_jawab_id' => $operator->id]);
         $this->assertDatabaseHas('histori', ['aset_id' => $asset->id, 'status_lama' => 'rusak', 'status_baru' => 'perbaikan']);
         $this->assertDatabaseHas('histori', ['aset_id' => $asset->id, 'status_lama' => 'perbaikan', 'status_baru' => 'baik']);
     }
@@ -256,7 +257,7 @@ class ComplaintTest extends TestCase
         $asset = $this->asset();
         $operator = User::factory()->create(['role' => 'operator']);
         $complaint = fn (): int => $this->postJson('/api/aduan', ['captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam'])->json('id');
-        $setStage = fn (int $id, string $stage) => $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => $stage])->assertOk();
+        $setStage = fn (int $id, string $stage) => $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => $stage, 'penanggung_jawab_id' => $operator->id])->assertOk();
         [$first, $second] = [$complaint(), $complaint()];
 
         $setStage($first, 'dikonfirmasi');
@@ -277,7 +278,7 @@ class ComplaintTest extends TestCase
         $asset = $this->asset();
         $operator = User::factory()->create(['role' => 'operator']);
         $complaint = fn (): int => $this->postJson('/api/aduan', ['captcha_token' => 'test-token', 'jenis_aset' => 'lpju', 'aset_id' => $asset->id, 'kategori_aduan' => 'lampu_mati', 'nama_pelapor' => 'Warga', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6, 'deskripsi' => 'Padam'])->json('id');
-        $setStage = fn (int $id, string $stage) => $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => $stage]);
+        $setStage = fn (int $id, string $stage) => $this->actingAs($operator, 'sanctum')->putJson("/api/aduan/{$id}", ['status_aduan' => $stage, 'penanggung_jawab_id' => $operator->id]);
         [$finished, $rejected] = [$complaint(), $complaint()];
 
         $setStage($finished, 'diproses')->assertOk();

@@ -63,7 +63,10 @@
                             </td>
                             <td class="px-5 py-4"><span x-text="`${item.status_lama || '-'} → ${item.status_baru}`"></span></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.keterangan || '-'"></td>
-                            <td class="px-5 py-4 text-slate-600" x-text="item.pengubah?.name || '-'"></td>
+                            <td class="px-5 py-4 text-slate-600">
+                                <p x-text="item.pengubah?.name || '-'"></p>
+                                <p x-show="item.penanggung_jawab" class="text-xs text-slate-500" x-text="`Diperbaiki oleh ${item.penanggung_jawab?.name}`"></p>
+                            </td>
                             <td class="px-5 py-4 text-slate-600" x-text="formatDate(item.tanggal || item.created_at)"></td>
                         </tr>
                     </template>
