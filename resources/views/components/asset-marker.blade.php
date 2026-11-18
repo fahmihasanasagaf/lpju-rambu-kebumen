@@ -17,7 +17,8 @@
             showCoverageOnHover: false,
             spiderfyOnMaxZoom: true,
             disableClusteringAtZoom: 17,
-            maxClusterRadius: 48,
+            // Ikon tiang setinggi ±70 px; radius lebih kecil membuat ikon tetangga menumpuk di atas angka cluster.
+            maxClusterRadius: 72,
             iconCreateFunction(cluster) {
                 let worst = 'baik';
                 let hasNewComplaint = false;
@@ -60,16 +61,20 @@
                 ? `<defs><radialGradient id="${glowId}" cx="50%" cy="50%"><stop offset="0" stop-color="${colors.glow}" stop-opacity=".65"/><stop offset="1" stop-color="${colors.accent}" stop-opacity="0"/></radialGradient></defs>`
                 : '';
             const glow = glowId ? `<ellipse cx="42" cy="20" rx="16" ry="13" fill="url(#${glowId})"/>` : '';
+            // LPJU tenaga surya: panel surya miring di puncak tiang.
+            const solar = /surya|solar/i.test(String(asset.jenis_lpju || ''))
+                ? '<path d="M24 12 L25 19" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/><polygon points="9,8 29,2 33,10 13,16" fill="#1e3a8a" stroke="#bfdbfe" stroke-width="1.2"/><path d="M14.5 6.4 L18.5 14.4 M20 4.7 L24 12.7 M11 12 L31 6" stroke="#93c5fd" stroke-width="1"/>'
+                : '';
             return window.Leaflet.divIcon({
                 className: 'asset-marker-icon', iconSize: [58, 76], iconAnchor: [29, 72], popupAnchor: [0, -68],
-                html: `<div class="asset-marker asset-marker--lpju asset-marker--${status}${complaintClass}">
+                html: `<div class="asset-marker asset-marker--lpju${solar ? ' asset-marker--surya' : ''} asset-marker--${status}${complaintClass}">
                     <svg width="58" height="76" viewBox="0 0 58 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         ${defs}
                         <ellipse cx="31" cy="71" rx="17" ry="4" fill="#0f172a" opacity=".24"/>
                         <polygon points="25,18 33,20 33,69 25,72" fill="${colors.body}"/><polygon points="25,18 18,21 18,69 25,72" fill="${colors.accent}"/>
                         <path d="M25 20 C25 12 34 10 43 14 L43 18 C35 15 30 17 30 23" fill="none" stroke="${colors.body}" stroke-width="4" stroke-linecap="round"/>
                         <path d="M39 14 L48 17 L42 22 L35 19 Z" fill="#334155"/>${glow}
-                        <ellipse cx="42" cy="19" rx="5" ry="3" fill="${colors.light}"/>
+                        <ellipse cx="42" cy="19" rx="5" ry="3" fill="${colors.light}"/>${solar}
                     </svg>
                     ${badge}
                 </div>`,
@@ -77,15 +82,21 @@
         }
 
         if (asset.type === 'apil') {
-            // APIL: kotak lampu tiga warna di atas tiang; warna tiang dan bingkai mengikuti status aset.
+            // APIL: kotak lampu di atas tiang; warna tiang dan bingkai mengikuti status aset.
+            // Jumlah lampu mengikuti jenisnya: tiga warna, dua warna, atau satu warna (warning light, kuning berkedip).
+            const jenisApil = String(asset.jenis_apil || '');
+            const lamps = /warning|satu warna|kedip/i.test(jenisApil)
+                ? { kind: 'warning', html: `<rect x="17" y="16" width="24" height="28" rx="6" fill="#1e293b" stroke="${colors.body}" stroke-width="3"/><circle cx="29" cy="30" r="6.5" fill="#facc15"/><path d="M29 3 V8 M17 7 L20 11 M41 7 L38 11 M12 16 L16 18 M46 16 L42 18" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>` }
+                : /dua warna/i.test(jenisApil)
+                    ? { kind: 'dua', html: `<rect x="17" y="12" width="24" height="32" rx="6" fill="#1e293b" stroke="${colors.body}" stroke-width="3"/><circle cx="29" cy="22" r="5" fill="#ef4444"/><circle cx="29" cy="34" r="5" fill="#22c55e"/>` }
+                    : { kind: 'tiga', html: `<rect x="17" y="3" width="24" height="41" rx="6" fill="#1e293b" stroke="${colors.body}" stroke-width="3"/><circle cx="29" cy="13" r="4.5" fill="#ef4444"/><circle cx="29" cy="23.5" r="4.5" fill="#facc15"/><circle cx="29" cy="34" r="4.5" fill="#22c55e"/>` };
             return window.Leaflet.divIcon({
                 className: 'asset-marker-icon', iconSize: [58, 76], iconAnchor: [29, 72], popupAnchor: [0, -68],
-                html: `<div class="asset-marker asset-marker--apil asset-marker--${status}${complaintClass}">
+                html: `<div class="asset-marker asset-marker--apil asset-marker--apil-${lamps.kind} asset-marker--${status}${complaintClass}">
                     <svg width="58" height="76" viewBox="0 0 58 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <ellipse cx="29" cy="71" rx="15" ry="3.5" fill="#0f172a" opacity=".24"/>
                         <polygon points="29,42 25,43 25,68 29,70" fill="${colors.accent}"/><polygon points="29,42 33,43 33,68 29,70" fill="${colors.body}"/>
-                        <rect x="17" y="3" width="24" height="41" rx="6" fill="#1e293b" stroke="${colors.body}" stroke-width="3"/>
-                        <circle cx="29" cy="13" r="4.5" fill="#ef4444"/><circle cx="29" cy="23.5" r="4.5" fill="#facc15"/><circle cx="29" cy="34" r="4.5" fill="#22c55e"/>
+                        ${lamps.html}
                     </svg>
                     ${badge}
                 </div>`,

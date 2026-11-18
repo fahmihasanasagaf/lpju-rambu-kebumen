@@ -27,7 +27,7 @@
                     <p class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded bg-amber-500"></span> Dalam perbaikan</p>
                     <p class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded bg-red-500"></span> Status rusak</p>
                     <p class="flex items-center gap-2"><i class="legend-complaint-badge" aria-hidden="true"></i> Aduan baru, belum dikonfirmasi</p>
-                    <p class="border-t border-border pt-1.5 text-slate-500">Bentuk marker membedakan LPJU (tiang lampu), Rambu (papan), dan APIL (lampu tiga warna).</p>
+                    <p class="border-t border-border pt-1.5 text-slate-500">Bentuk marker membedakan LPJU (tiang lampu; ada panel di atasnya bila tenaga surya), Rambu (papan), dan APIL (lampu lalu lintas; satu lampu kuning untuk warning light).</p>
                 </div>
             </div>
         </div>

@@ -57,6 +57,30 @@ class MarkerStatusAndDesaFocusTest extends TestCase
         $this->assertStringNotContainsString('asset-marker--lpju', $markers['rambu_rusak']);
     }
 
+    public function test_solar_lpju_and_warning_light_apil_get_their_own_marker_shape(): void
+    {
+        $view = file_get_contents(resource_path('views/components/asset-marker.blade.php'));
+        preg_match('/window\.assetMarkerIcon = function \(asset\) \{.*?\n {4}\};/s', $view, $iconMatch);
+
+        $script = 'globalThis.window={Leaflet:{divIcon(options){return options}}};'."\n"
+            .$iconMatch[0]."\n"
+            .'const html=(asset)=>window.assetMarkerIcon({id:1,status:"baik",...asset}).html;'
+            .'process.stdout.write(JSON.stringify({'
+            .'surya:html({type:"lpju",jenis_lpju:"Panel surya 3 in 1"}),biasa:html({type:"lpju",jenis_lpju:"Biasa"}),'
+            .'warning:html({type:"apil",jenis_apil:"Lampu satu warna (warning light)"}),dua:html({type:"apil",jenis_apil:"Lampu dua warna"}),tiga:html({type:"apil",jenis_apil:"Lampu tiga warna"}),lama:html({type:"apil"})'
+            .'}));';
+        $markers = json_decode($this->runNode($script), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertStringContainsString('asset-marker--surya', $markers['surya']);
+        $this->assertStringNotContainsString('asset-marker--surya', $markers['biasa']);
+        $this->assertStringContainsString('asset-marker--apil-warning', $markers['warning']);
+        $this->assertSame(0, substr_count($markers['warning'], '#ef4444'), 'Warning light hanya lampu kuning.');
+        $this->assertStringContainsString('asset-marker--apil-dua', $markers['dua']);
+        $this->assertStringContainsString('asset-marker--apil-tiga', $markers['tiga']);
+        // APIL lama tanpa jenis tetap memakai lampu tiga warna.
+        $this->assertStringContainsString('asset-marker--apil-tiga', $markers['lama']);
+    }
+
     public function test_map_legends_describe_status_colors_and_shape_based_types(): void
     {
         $mapPanel = file_get_contents(resource_path('views/partials/asset-map-panel.blade.php'));
