@@ -218,7 +218,8 @@ Field untuk tambah (`POST`):
 
 **`POST /api/aset/ruas-jalan`** (tambah per ruas jalan): beberapa LPJU, rambu, dan APIL di satu ruas jalan sekaligus.
 `titik`: daftar 1–100 aset, masing-masing `{ "jenis": "lpju" | "rambu" | "apil", "kategori": "Panel surya 3 in 1", "latitude": ..., "longitude": ... }`
-ditambah datanya sendiri bila perlu: `desa_id`, `sumber_dana_id`, `alamat`, `tahun_anggaran`, `tanggal_diterima`, `tanggal_pasang`, `status`.
+ditambah datanya sendiri bila perlu: `desa_id`, `sumber_dana_id`, `alamat`, `tahun_anggaran`, `tanggal_diterima`, `tanggal_pasang`, `status`,
+dan `foto` (gambar maks. 2 MB; kirim sebagai `multipart/form-data`, misalnya `titik[0][foto]`, maksimal 20 foto per permintaan).
 Kolom yang sama di luar `titik` adalah data awal, dipakai untuk titik yang tidak mengisinya. Setelah digabung, setiap titik wajib
 punya `desa_id`, `sumber_dana_id`, dan `alamat`; `kategori` wajib bila jenis aset itu sudah punya kategori. Setiap titik menjadi
 satu aset dengan kode sendiri; bila ada yang tidak valid, tidak ada yang disimpan. Respons `201`: `{ "data": [{ "jenis": "lpju", ...aset }, ...] }`.

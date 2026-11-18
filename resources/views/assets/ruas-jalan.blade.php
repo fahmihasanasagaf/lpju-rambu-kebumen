@@ -7,7 +7,7 @@
     "Data awal" mengisi otomatis setiap titik; klik titik untuk mengisi data yang berbeda khusus titik itu.
 --}}
 @php($jenisAset = collect(config('aset.label'))->map(fn ($label, $key) => ['key' => $key, 'label' => $label, 'wajibKategori' => \App\Models\KategoriAset::namaUntuk($key) !== []])->values())
-<div x-data="ruasJalan(@js($jenisAset), @js($jenisAwal), @js(\App\Http\Requests\RuasJalanRequest::MAX_TITIK))" x-init="init()" x-cloak>
+<div x-data="ruasJalan(@js($jenisAset), @js($jenisAwal), @js(\App\Http\Requests\RuasJalanRequest::MAX_TITIK), @js(\App\Http\Requests\RuasJalanRequest::MAX_FOTO))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Catat LPJU, rambu, dan APIL di satu ruas jalan sekaligus" title="Tambah aset per ruas jalan">
         <a :href="`/assets/${jenis}/create`" class="action-button">Tambah satu per satu</a>
     </x-page-header>
@@ -124,6 +124,19 @@
                                 <option value="perbaikan">Perbaikan</option>
                             </select>
                         </div>
+                        <div class="sm:col-span-2">
+                            <span class="field-label">Foto titik ini</span>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <a x-show="selected.fotoUrl" :href="selected.fotoUrl" target="_blank" rel="noreferrer"><img :src="selected.fotoUrl" alt="Foto titik" class="h-20 w-28 rounded-lg border border-border object-cover"></a>
+                                <label class="action-button cursor-pointer" :class="fotoBusy && 'pointer-events-none opacity-60'">
+                                    <span x-text="fotoBusy ? 'Memproses foto...' : (selected.fotoUrl ? 'Ganti foto' : 'Ambil / pilih foto')"></span>
+                                    <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="setFoto(selected, $event)">
+                                </label>
+                                <button type="button" x-show="selected.fotoUrl" @click="clearFoto(selected)" class="text-xs font-semibold text-red-600 hover:underline">Hapus foto</button>
+                            </div>
+                            <p class="mt-1 text-xs text-slate-500" x-text="`Foto diperkecil otomatis sebelum diunggah. Maksimal ${maxFoto} foto sekali simpan.`"></p>
+                            <p x-show="fotoError" class="field-error" x-text="fotoError"></p>
+                        </div>
                         <div>
                             <span class="field-label">Koordinat</span>
                             <p class="field-input flex items-center bg-white tabular-nums text-slate-600" x-text="`${selected.latitude}, ${selected.longitude}`"></p>
@@ -145,7 +158,10 @@
                                 <span class="block font-medium text-navy-900" x-text="`${labelOf(point.jenis)}${point.kategori ? ' · ' + point.kategori : ''}`"></span>
                                 <span class="block truncate text-xs text-slate-500" x-text="summary(point)"></span>
                             </span>
-                            <span x-show="hasOwnData(point)" class="ml-auto shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">Data sendiri</span>
+                            <span class="ml-auto flex shrink-0 gap-1">
+                                <span x-show="point.fotoUrl" class="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-800">Foto</span>
+                                <span x-show="hasOwnData(point)" class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">Data sendiri</span>
+                            </span>
                         </button>
                         <span class="flex shrink-0 gap-3">
                             <button type="button" @click="select(point.id)" class="text-xs font-semibold text-teal-700 hover:underline">Ubah</button>
@@ -163,11 +179,26 @@
     </form>
 </div>
 <script>
-function ruasJalan(jenisAset, jenisAwal, maxPoints) {
+function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
     const kosong = () => ({ desa_id: '', sumber_dana_id: '', alamat: '', tahun_anggaran: '', tanggal_pasang: '', status: '' });
+    // File foto disimpan di luar state Alpine: FormData menolak File yang dibungkus proxy reaktif.
+    const fotos = new Map();
+
+    /** Foto kamera HP bisa beberapa MB; perkecil ke sisi terpanjang 1600 px (JPEG) agar banyak foto muat dalam satu kiriman. */
+    async function kecilkanFoto(file) {
+        const bitmap = await createImageBitmap(file).catch(() => null);
+        if (!bitmap) return file;
+        const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+        return blob ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+    }
 
     return {
-        jenisAset, maxPoints,
+        jenisAset, maxPoints, maxFoto, fotoBusy: false, fotoError: '',
         jenis: jenisAwal,
         kategori: Object.fromEntries(jenisAset.map((item) => [item.key, ''])),
         form: { desa_id: '', sumber_dana_id: '', alamat: '', tahun_anggaran: '', tanggal_pasang: '', status: 'baik' },
@@ -230,7 +261,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints) {
             }
             this.locationError = '';
             delete this.fieldErrors.titik;
-            const point = { id: this.nextId++, jenis: this.jenis, kategori: this.kategori[this.jenis] || null, latitude: lat.toFixed(6), longitude: lng.toFixed(6), data: kosong() };
+            const point = { id: this.nextId++, jenis: this.jenis, kategori: this.kategori[this.jenis] || null, latitude: lat.toFixed(6), longitude: lng.toFixed(6), data: kosong(), fotoUrl: '' };
             this.points.push(point);
             const marker = window.Leaflet.marker([lat, lng], { icon: this.icon(point, this.points.length), title: this.labelOf(point.jenis), draggable: true }).addTo(this.map);
             marker.on('click', () => this.select(point.id));
@@ -242,11 +273,38 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints) {
             });
             this.markers[point.id] = marker;
         },
+        async setFoto(point, event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            this.fotoError = '';
+            if (!file) return;
+            if (!fotos.has(point.id) && fotos.size >= this.maxFoto) {
+                this.fotoError = `Sudah ${this.maxFoto} foto. Simpan dulu titik yang ada, lalu lanjutkan di ruas yang sama.`;
+                return;
+            }
+            this.fotoBusy = true;
+            const kecil = await kecilkanFoto(file);
+            this.fotoBusy = false;
+            if (kecil.size > 2 * 1024 * 1024) {
+                this.fotoError = 'Foto terlalu besar: maksimal 2 MB (JPG, PNG, atau WEBP).';
+                return;
+            }
+            this.clearFoto(point);
+            fotos.set(point.id, kecil);
+            point.fotoUrl = URL.createObjectURL(kecil);
+        },
+        clearFoto(point) {
+            if (point.fotoUrl) URL.revokeObjectURL(point.fotoUrl);
+            fotos.delete(point.id);
+            point.fotoUrl = '';
+        },
         select(id) {
             this.selectedId = id;
             this.$nextTick(() => this.$refs.editor?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
         },
         remove(id) {
+            const point = this.points.find((item) => item.id === id);
+            if (point) this.clearFoto(point);
             this.markers[id]?.remove();
             delete this.markers[id];
             this.points = this.points.filter((point) => point.id !== id);
@@ -300,9 +358,16 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints) {
             }
             this.saving = true;
             const filled = (object) => Object.fromEntries(Object.entries(object).filter(([, value]) => value !== '' && value !== null));
-            const titik = this.points.map((point) => ({ jenis: point.jenis, kategori: point.kategori, latitude: point.latitude, longitude: point.longitude, ...filled(point.data) }));
+            // Multipart agar foto per titik ikut terkirim: titik[0][alamat], titik[0][foto], dan seterusnya.
+            const body = new FormData();
+            Object.entries(filled(this.form)).forEach(([key, value]) => body.append(key, value));
+            this.points.forEach((point, index) => {
+                const fields = { jenis: point.jenis, kategori: point.kategori, latitude: point.latitude, longitude: point.longitude, ...filled(point.data) };
+                Object.entries(filled(fields)).forEach(([key, value]) => body.append(`titik[${index}][${key}]`, value));
+                if (fotos.has(point.id)) body.append(`titik[${index}][foto]`, fotos.get(point.id));
+            });
             try {
-                const response = await window.axios.post('/assets/ruas-jalan', { ...filled(this.form), titik });
+                const response = await window.axios.post('/assets/ruas-jalan', body);
                 try { sessionStorage.setItem('asset-batch-notice', response.data.message); } catch (e) { /* pesan umum dipakai bila penyimpanan diblokir */ }
                 window.location.href = `/assets/${this.points[0].jenis}?success=batch`;
             } catch (e) {

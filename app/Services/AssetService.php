@@ -102,12 +102,23 @@ class AssetService
      */
     public function createOnRoad(array $titik, User $petugas): Collection
     {
-        return DB::transaction(fn (): Collection => collect($titik)->map(function (array $point) use ($petugas): Model {
-            $data = collect($point)->except(['jenis', 'kategori'])->all();
-            $data[KategoriAset::KOLOM[$point['jenis']]] = $point['kategori'] ?? null;
+        $fotoTersimpan = [];
 
-            return $this->create(config('aset.jenis')[$point['jenis']], $data, null, $petugas);
-        }));
+        try {
+            return DB::transaction(fn (): Collection => collect($titik)->map(function (array $point) use ($petugas, &$fotoTersimpan): Model {
+                $data = collect($point)->except(['jenis', 'kategori', 'foto'])->all();
+                $data[KategoriAset::KOLOM[$point['jenis']]] = $point['kategori'] ?? null;
+
+                $asset = $this->create(config('aset.jenis')[$point['jenis']], $data, $point['foto'] ?? null, $petugas);
+                $fotoTersimpan[] = $asset->foto;
+
+                return $asset;
+            }));
+        } catch (\Throwable $e) {
+            // Data dibatalkan semua, jadi foto yang sudah terunggah ikut dihapus agar tidak jadi file yatim.
+            Storage::disk('public')->delete(array_filter($fotoTersimpan));
+            throw $e;
+        }
     }
 
     /**

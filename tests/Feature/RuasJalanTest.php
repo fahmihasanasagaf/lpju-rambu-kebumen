@@ -10,6 +10,8 @@ use App\Models\Rambu;
 use App\Models\SumberDana;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -62,6 +64,28 @@ class RuasJalanTest extends TestCase
         $this->postJson('/assets/ruas-jalan', ['titik' => [['jenis' => 'lpju', 'kategori' => 'Biasa', 'latitude' => -7.67, 'longitude' => 109.65]]])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['titik.0.desa_id', 'titik.0.sumber_dana_id', 'titik.0.alamat']);
+    }
+
+    public function test_each_point_can_carry_its_own_photo(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create(['role' => 'operator']), 'web');
+        $this->references();
+
+        $this->post('/assets/ruas-jalan', $this->shared([
+            ['jenis' => 'lpju', 'kategori' => 'Biasa', 'latitude' => -7.6701, 'longitude' => 109.6501, 'foto' => UploadedFile::fake()->image('tiang-1.jpg')],
+            ['jenis' => 'apil', 'kategori' => 'Lampu tiga warna', 'latitude' => -7.6702, 'longitude' => 109.6502],
+        ]), ['Accept' => 'application/json'])->assertCreated();
+
+        $foto = Lpju::where('qr_code', 'LPJU-0001')->value('foto');
+        $this->assertStringStartsWith('foto/lpju/', $foto);
+        Storage::disk('public')->assertExists($foto);
+        $this->assertNull(Apil::where('qr_code', 'APIL-0001')->value('foto'));
+
+        $this->post('/assets/ruas-jalan', $this->shared([
+            ['jenis' => 'lpju', 'kategori' => 'Biasa', 'latitude' => -7.67, 'longitude' => 109.65, 'foto' => UploadedFile::fake()->create('dokumen.pdf', 10, 'application/pdf')],
+        ]), ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors(['titik.0.foto']);
+        $this->assertSame(1, Lpju::count());
     }
 
     public function test_one_invalid_point_saves_nothing(): void

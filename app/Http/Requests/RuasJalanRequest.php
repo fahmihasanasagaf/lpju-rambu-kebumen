@@ -18,6 +18,9 @@ class RuasJalanRequest extends FormRequest
     /** Batas titik per simpan agar satu permintaan tetap ringan. */
     public const MAX_TITIK = 100;
 
+    /** Batas foto per simpan: PHP bawaan hanya menerima 20 file per permintaan (max_file_uploads). */
+    public const MAX_FOTO = 20;
+
     /** Kolom aset yang boleh diisi per titik atau lewat data awal. */
     public const KOLOM_DATA = ['desa_id', 'sumber_dana_id', 'alamat', 'tahun_anggaran', 'tanggal_diterima', 'tanggal_pasang', 'status'];
 
@@ -61,6 +64,7 @@ class RuasJalanRequest extends FormRequest
             'titik.*.tanggal_diterima' => ['nullable', 'date'],
             'titik.*.tanggal_pasang' => ['nullable', 'date'],
             'titik.*.status' => ['nullable', 'in:baik,rusak,perbaikan'],
+            'titik.*.foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'titik.*.kategori' => ['nullable', 'string', 'max:255'],
             'titik.*.latitude' => ['required', 'numeric', 'between:-90,90'],
             'titik.*.longitude' => ['required', 'numeric', 'between:-180,180'],
@@ -108,6 +112,7 @@ class RuasJalanRequest extends FormRequest
             'titik.*.tahun_anggaran' => 'tahun anggaran',
             'titik.*.tanggal_pasang' => 'tanggal pasang',
             'titik.*.status' => 'status',
+            'titik.*.foto' => 'foto',
         ];
     }
 
@@ -119,6 +124,7 @@ class RuasJalanRequest extends FormRequest
         return [
             'titik.required' => 'Tandai minimal satu titik aset di peta.',
             'titik.max' => 'Maksimal '.self::MAX_TITIK.' titik sekali simpan.',
+            'titik.*.foto.max' => 'Foto terlalu besar: maksimal 2 MB (JPG, PNG, atau WEBP).',
         ];
     }
 }
