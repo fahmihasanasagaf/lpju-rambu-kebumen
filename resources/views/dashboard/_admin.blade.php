@@ -86,8 +86,8 @@
                     <template x-for="(month, index) in data.aduan_trend" :key="month.bulan">
                         <button type="button" class="admin-column" @mouseenter="activeMonth = index" @mouseleave="activeMonth = null" @focus="activeMonth = index" @blur="activeMonth = null" :aria-label="`${monthLabel(month.bulan, true)}: ${month.masuk} aduan masuk, ${month.selesai} selesai`">
                             <span class="admin-column__bar" :style="`height: ${month.masuk ? Math.max((month.masuk / trendMax) * 100, 3) : 0}%`"></span>
-                            <span x-show="index === data.aduan_trend.length - 1 && activeMonth === null" class="admin-column__value" :style="`bottom: ${(month.masuk / trendMax) * 100}%`" x-text="month.masuk"></span>
-                            <span x-show="activeMonth === index" class="admin-column__tooltip" :style="`bottom: ${(month.masuk / trendMax) * 100}%`">
+                            <span x-show="index === data.aduan_trend.length - 1 && activeMonth === null" class="admin-column__value" :style="{ bottom: `${(month.masuk / trendMax) * 100}%` }" x-text="month.masuk"></span>
+                            <span x-show="activeMonth === index" class="admin-column__tooltip" :style="{ bottom: `${(month.masuk / trendMax) * 100}%` }">
                                 <strong x-text="monthLabel(month.bulan, true)"></strong>
                                 <span x-text="`${month.masuk} masuk`"></span>
                                 <span x-text="`${month.selesai} selesai`"></span>
