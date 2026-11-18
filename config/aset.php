@@ -14,4 +14,11 @@ return [
         'rambu' => Rambu::class,
         'apil' => Apil::class,
     ],
+
+    /* Nama tampilan setiap jenis aset. */
+    'label' => [
+        'lpju' => 'LPJU',
+        'rambu' => 'Rambu',
+        'apil' => 'APIL',
+    ],
 ];

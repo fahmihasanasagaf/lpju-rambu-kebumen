@@ -18,6 +18,7 @@ use App\Http\Controllers\Web\QrCodeController;
 use App\Http\Controllers\Web\RambuController;
 use App\Http\Controllers\Web\ReferensiController;
 use App\Http\Controllers\Web\ReportController;
+use App\Http\Controllers\Web\RuasJalanController;
 use App\Http\Controllers\Web\SumberDanaController;
 use App\Http\Controllers\Web\UserManagementController;
 use Illuminate\Support\Facades\Route;
@@ -58,13 +59,14 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/complaints/{id}/data', [AduanController::class, 'detail'])->whereNumber('id')->name('complaints.detail');
     Route::put('/complaints/{id}/status', [AduanController::class, 'updateStatus'])->whereNumber('id')->name('complaints.update-status');
     Route::get('/assets/map', AssetMapController::class)->name('assets.map');
+    // Tambah beberapa LPJU, rambu, dan APIL di satu ruas jalan sekaligus.
+    Route::get('/assets/ruas-jalan', [RuasJalanController::class, 'create'])->name('assets.ruas-jalan.create');
+    Route::post('/assets/ruas-jalan', [RuasJalanController::class, 'store'])->name('assets.ruas-jalan.store');
     // Aset: halaman dan data halamannya. Hapus khusus admin, sama seperti di API.
     foreach (['lpju' => LpjuController::class, 'rambu' => RambuController::class, 'apil' => ApilController::class] as $jenis => $controller) {
         Route::prefix("assets/{$jenis}")->name("assets.{$jenis}.")->controller($controller)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
-            Route::get('/create-ruas', 'createBatch')->name('create-batch');
-            Route::post('/batch', 'storeBatch')->name('store-batch');
             Route::get('/data', 'list')->name('list');
             Route::post('/', 'store')->name('store');
             Route::get('/{id}', 'show')->whereNumber('id')->name('show');

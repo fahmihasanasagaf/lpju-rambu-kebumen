@@ -198,7 +198,7 @@ APIL memakai kolom dan aturan validasi yang sama dengan LPJU.
 |---|---|---|
 | `GET` | `/api/lpju/{id}`, `/api/rambu/{id}`, `/api/apil/{id}` | Admin, operator |
 | `POST` | `/api/lpju`, `/api/rambu`, `/api/apil` | Admin, operator |
-| `POST` | `/api/lpju/batch`, `/api/rambu/batch`, `/api/apil/batch` | Admin, operator |
+| `POST` | `/api/aset/ruas-jalan` | Admin, operator |
 | `PUT` | `/api/lpju/{id}`, `/api/rambu/{id}`, `/api/apil/{id}` | Admin, operator |
 | `DELETE` | `/api/lpju/{id}`, `/api/rambu/{id}`, `/api/apil/{id}` | Admin |
 
@@ -216,9 +216,11 @@ Field untuk tambah (`POST`):
 | `tanggal_diterima`, `tanggal_pasang` | opsional, tanggal `Y-m-d` |
 | `status` | opsional, `baik` (default) / `rusak` / `perbaikan` |
 
-**`POST /api/{jenis}/batch`** (tambah per ruas jalan): field bersama sama seperti tambah satu aset (tanpa `foto`),
-ditambah `titik`: daftar 1–100 `{ "latitude": ..., "longitude": ... }`. Setiap titik menjadi satu aset dengan kode
-sendiri; bila ada yang tidak valid, tidak ada yang disimpan. Respons `201`: `{ "data": [aset, ...] }`.
+**`POST /api/aset/ruas-jalan`** (tambah per ruas jalan): beberapa LPJU, rambu, dan APIL di satu ruas jalan sekaligus.
+Field bersama: `desa_id`, `sumber_dana_id`, `alamat` (wajib), `tahun_anggaran`, `tanggal_diterima`, `tanggal_pasang`, `status`.
+`titik`: daftar 1–100 `{ "jenis": "lpju" | "rambu" | "apil", "kategori": "Panel surya 3 in 1", "latitude": ..., "longitude": ... }`;
+`kategori` wajib bila jenis aset itu sudah punya kategori. Setiap titik menjadi satu aset dengan kode sendiri; bila ada
+yang tidak valid, tidak ada yang disimpan. Respons `201`: `{ "data": [{ "jenis": "lpju", ...aset }, ...] }`.
 
 Aturan saat edit (`PUT`):
 

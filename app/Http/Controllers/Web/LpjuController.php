@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\AssetBatchRequest;
 use App\Http\Requests\AssetRequest;
 use App\Http\Resources\AssetInternalResource;
 use App\Models\Lpju;
@@ -43,14 +42,6 @@ class LpjuController extends Controller
         return view("{$this->views}.create", ['jenis' => $this->jenis]);
     }
 
-    /**
-     * Halaman "Tambah per ruas jalan": beberapa titik aset di satu ruas jalan sekaligus.
-     */
-    public function createBatch(): View
-    {
-        return view('assets.batch', ['jenis' => $this->jenis]);
-    }
-
     public function show(string $id): View
     {
         return view("{$this->views}.show", ['id' => $id, 'jenis' => $this->jenis]);
@@ -85,15 +76,6 @@ class LpjuController extends Controller
         $asset = $this->assets->create($this->model, app($this->request)->validated(), $request->file('foto'), $request->user());
 
         return response()->json(['id' => $asset->id, 'message' => "{$this->jenis['label']} {$asset->qr_code} berhasil ditambahkan."], 201);
-    }
-
-    public function storeBatch(AssetBatchRequest $batch): JsonResponse
-    {
-        $assets = $this->assets->createMany($this->model, app($this->request)->validated(), $batch->validated('titik'), $batch->user());
-        $codes = $assets->pluck('qr_code');
-        $range = $codes->count() > 1 ? "{$codes->first()} s.d. {$codes->last()}" : $codes->first();
-
-        return response()->json(['count' => $codes->count(), 'codes' => $codes, 'message' => "{$codes->count()} {$this->jenis['label']} berhasil ditambahkan ({$range})."], 201);
     }
 
     public function update(Request $request, string $id): JsonResponse

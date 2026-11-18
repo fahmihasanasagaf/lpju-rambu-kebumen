@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\Api\PublicAssetController;
 use App\Http\Controllers\Api\RambuController;
 use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\RuasJalanController;
 use App\Http\Controllers\Api\SumberDanaController;
 use App\Http\Controllers\Api\SummaryController;
 use App\Http\Controllers\Api\UserManagementController;
@@ -74,10 +75,8 @@ Route::middleware(['auth:sanctum', 'password.changed', 'role:admin,operator'])->
     Route::apiResource('kategori-aset', KategoriAsetController::class)->only(['index']);
 
     // Aset dan aduan.
-    // Beberapa aset di satu ruas jalan sekaligus.
-    Route::post('/lpju/batch', [LpjuController::class, 'storeBatch']);
-    Route::post('/rambu/batch', [RambuController::class, 'storeBatch']);
-    Route::post('/apil/batch', [ApilController::class, 'storeBatch']);
+    // Beberapa aset (LPJU, rambu, APIL) di satu ruas jalan sekaligus.
+    Route::post('/aset/ruas-jalan', RuasJalanController::class);
     Route::apiResource('lpju', LpjuController::class)->only(['show', 'store', 'update']);
     Route::apiResource('rambu', RambuController::class)->only(['show', 'store', 'update']);
     Route::apiResource('apil', ApilController::class)->only(['show', 'store', 'update']);

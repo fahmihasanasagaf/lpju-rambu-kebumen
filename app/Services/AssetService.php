@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Http\Resources\AssetPublicResource;
 use App\Models\Histori;
+use App\Models\KategoriAset;
 use App\Models\Rambu;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -93,20 +94,24 @@ class AssetService
     }
 
     /**
-     * Beberapa aset sejenis di satu ruas jalan: kolom bersama sama untuk semua, koordinat per titik.
-     * Semua tersimpan atau tidak sama sekali.
+     * Beberapa aset di satu ruas jalan: kolom bersama (desa, sumber dana, alamat, dan seterusnya) sama untuk semua,
+     * sedangkan jenis aset, kategori, dan koordinat per titik. Semua tersimpan atau tidak sama sekali.
      *
-     * @param  class-string<Model>  $model
-     * @param  list<array{latitude: mixed, longitude: mixed}>  $titik
+     * @param  list<array{jenis: string, kategori?: ?string, latitude: mixed, longitude: mixed}>  $titik
      * @return Collection<int, Model>
      */
-    public function createMany(string $model, array $data, array $titik, User $petugas): Collection
+    public function createOnRoad(array $data, array $titik, User $petugas): Collection
     {
-        unset($data['latitude'], $data['longitude'], $data['foto']);
+        return DB::transaction(fn (): Collection => collect($titik)->map(function (array $point) use ($data, $petugas): Model {
+            $kolomKategori = KategoriAset::KOLOM[$point['jenis']];
 
-        return DB::transaction(fn (): Collection => collect($titik)->map(
-            fn (array $point): Model => $this->create($model, [...$data, 'latitude' => $point['latitude'], 'longitude' => $point['longitude']], null, $petugas),
-        ));
+            return $this->create(config('aset.jenis')[$point['jenis']], [
+                ...$data,
+                $kolomKategori => $point['kategori'] ?? null,
+                'latitude' => $point['latitude'],
+                'longitude' => $point['longitude'],
+            ], null, $petugas);
+        }));
     }
 
     /**

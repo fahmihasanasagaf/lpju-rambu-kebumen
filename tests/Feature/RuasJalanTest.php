@@ -1,0 +1,108 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Apil;
+use App\Models\Desa;
+use App\Models\Kecamatan;
+use App\Models\Lpju;
+use App\Models\Rambu;
+use App\Models\SumberDana;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * "Tambah per ruas jalan": LPJU, rambu, dan APIL di satu ruas jalan disimpan sekaligus, semua atau tidak sama sekali.
+ */
+class RuasJalanTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_operator_records_lpju_rambu_and_apil_on_one_road_at_once(): void
+    {
+        $operator = User::factory()->create(['role' => 'operator']);
+        [$desa, $sumber] = $this->references();
+        Lpju::create(['desa_id' => $desa->id, 'sumber_dana_id' => $sumber->id, 'alamat' => 'Jl. Lama', 'petugas_id' => $operator->id, 'qr_code' => 'LPJU-0001']);
+
+        $this->actingAs($operator, 'web')->get('/assets/ruas-jalan?jenis=rambu')->assertOk()->assertSee('Tambah aset per ruas jalan')->assertDontSee('/api/', false);
+
+        $this->postJson('/assets/ruas-jalan', $this->shared([
+            ['jenis' => 'lpju', 'kategori' => 'Panel surya 3 in 1', 'latitude' => -7.6701, 'longitude' => 109.6501],
+            ['jenis' => 'lpju', 'kategori' => 'Biasa', 'latitude' => -7.6702, 'longitude' => 109.6502],
+            ['jenis' => 'rambu', 'kategori' => 'Rambu peringatan', 'latitude' => -7.6703, 'longitude' => 109.6503],
+            ['jenis' => 'apil', 'kategori' => 'Lampu satu warna (warning light)', 'latitude' => -7.6704, 'longitude' => 109.6504],
+        ]))->assertCreated()
+            ->assertJsonPath('count', 4)
+            ->assertJsonPath('codes', ['LPJU-0002', 'LPJU-0003', 'RAMBU-0001', 'APIL-0001'])
+            ->assertJsonPath('message', '4 aset berhasil ditambahkan: 2 LPJU (LPJU-0002 s.d. LPJU-0003), 1 Rambu (RAMBU-0001), 1 APIL (APIL-0001).');
+
+        $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0002', 'jenis_lpju' => 'Panel surya 3 in 1', 'alamat' => 'Jl. Pemuda', 'tahun_anggaran' => 2026, 'petugas_id' => $operator->id]);
+        $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0003', 'jenis_lpju' => 'Biasa', 'latitude' => '-7.6702']);
+        $this->assertDatabaseHas('rambu', ['qr_code' => 'RAMBU-0001', 'jenis_rambu' => 'Rambu peringatan', 'alamat' => 'Jl. Pemuda']);
+        $this->assertDatabaseHas('apil', ['qr_code' => 'APIL-0001', 'jenis_apil' => 'Lampu satu warna (warning light)']);
+    }
+
+    public function test_one_invalid_point_saves_nothing(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'operator']), 'web');
+        $this->references();
+
+        $this->postJson('/assets/ruas-jalan', $this->shared([]))->assertUnprocessable()->assertJsonValidationErrors(['titik']);
+        $this->postJson('/assets/ruas-jalan', $this->shared([
+            ['jenis' => 'lpju', 'kategori' => 'Biasa', 'latitude' => -7.67, 'longitude' => 109.65],
+            ['jenis' => 'rambu', 'kategori' => null, 'latitude' => -7.67, 'longitude' => 109.65],
+            ['jenis' => 'lpju', 'kategori' => 'Panel surya', 'latitude' => -7.67, 'longitude' => 109.65],
+            ['jenis' => 'tiang', 'latitude' => -95, 'longitude' => 109.65],
+        ]))->assertUnprocessable()
+            ->assertJsonValidationErrors(['titik.1.kategori', 'titik.2.kategori', 'titik.3.jenis', 'titik.3.latitude'])
+            ->assertJsonPath('errors', fn (array $errors): bool => $errors['titik.1.kategori'] === ['Pilih jenis Rambu untuk titik 2.']);
+
+        $this->assertDatabaseCount('lpju', 0);
+        $this->assertDatabaseCount('rambu', 0);
+        $this->assertDatabaseCount('apil', 0);
+    }
+
+    public function test_api_requires_a_token_and_returns_each_asset_with_its_type(): void
+    {
+        $this->references();
+        $payload = $this->shared([
+            ['jenis' => 'rambu', 'kategori' => 'Rambu larangan', 'latitude' => -7.67, 'longitude' => 109.65],
+            ['jenis' => 'apil', 'kategori' => 'Lampu tiga warna', 'latitude' => -7.68, 'longitude' => 109.66],
+        ]);
+
+        $this->postJson('/api/aset/ruas-jalan', $payload)->assertUnauthorized();
+
+        $this->actingAs(User::factory()->create(['role' => 'operator']), 'sanctum')->postJson('/api/aset/ruas-jalan', $payload)
+            ->assertCreated()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.jenis', 'rambu')
+            ->assertJsonPath('data.0.jenis_rambu', 'Rambu larangan')
+            ->assertJsonPath('data.1.jenis', 'apil')
+            ->assertJsonPath('data.1.qr_code', 'APIL-0001');
+        $this->assertSame(1, Rambu::count());
+        $this->assertSame(1, Apil::count());
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $titik
+     * @return array<string, mixed>
+     */
+    private function shared(array $titik): array
+    {
+        return ['desa_id' => Desa::first()->id, 'sumber_dana_id' => SumberDana::first()->id, 'alamat' => 'Jl. Pemuda', 'tahun_anggaran' => 2026, 'titik' => $titik];
+    }
+
+    /**
+     * @return array{0: Desa, 1: SumberDana}
+     */
+    private function references(): array
+    {
+        Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
+
+        return [
+            Desa::create(['kd_kec' => '01', 'kd_desa' => '001', 'desa' => 'Panjer']),
+            SumberDana::create(['nama_sumber' => 'APBD']),
+        ];
+    }
+}

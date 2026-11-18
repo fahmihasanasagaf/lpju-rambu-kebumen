@@ -6,7 +6,7 @@
 <div x-data="lpjuIndex(@js($jenis))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Inventaris {{ $jenis['nama'] }}" title="Data {{ $jenis['label'] }}">
         <x-asset-type-select :current="$jenis['key']" />
-        <a href="{{ route("assets.{$jenis['key']}.create-batch") }}" class="action-button">+ Per ruas jalan</a>
+        <a href="{{ route('assets.ruas-jalan.create', ['jenis' => $jenis['key']]) }}" class="action-button">+ Per ruas jalan</a>
         <a href="{{ route("assets.{$jenis['key']}.create") }}" class="action-button-primary">+ Tambah {{ $jenis['label'] }}</a>
     </x-page-header>
 

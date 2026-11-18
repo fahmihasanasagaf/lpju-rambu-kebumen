@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\AssetBatchRequest;
 use App\Http\Requests\AssetRequest;
 use App\Http\Resources\AssetInternalResource;
 use App\Models\Lpju;
@@ -44,16 +43,6 @@ class LpjuController extends Controller
         $asset = $this->assets->create($this->model, $this->validated(), $request->file('foto'), $request->user());
 
         return response()->json((new AssetInternalResource($asset))->resolve(), 201);
-    }
-
-    /**
-     * Beberapa aset sejenis di satu ruas jalan sekaligus: kolom bersama + daftar titik koordinat.
-     */
-    public function storeBatch(AssetBatchRequest $batch): JsonResponse
-    {
-        $assets = $this->assets->createMany($this->model, $this->validated(), $batch->validated('titik'), $batch->user());
-
-        return response()->json(['data' => $assets->map(fn ($asset): array => (new AssetInternalResource($asset))->resolve())], 201);
     }
 
     public function show(string $id): JsonResponse

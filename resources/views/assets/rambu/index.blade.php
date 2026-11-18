@@ -5,7 +5,7 @@
 <div x-data="rambuIndex()" x-init="init()" x-cloak>
     <x-page-header eyebrow="Inventaris rambu lalu lintas" title="Data Rambu">
         <x-asset-type-select current="rambu" />
-        <a href="{{ route('assets.rambu.create-batch') }}" class="action-button">+ Per ruas jalan</a>
+        <a href="{{ route('assets.ruas-jalan.create', ['jenis' => 'rambu']) }}" class="action-button">+ Per ruas jalan</a>
         <a href="{{ route('assets.rambu.create') }}" class="action-button-primary">+ Tambah Rambu</a>
     </x-page-header>
 

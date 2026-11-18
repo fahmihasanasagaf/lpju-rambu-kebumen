@@ -7,7 +7,7 @@
 
 @once
     <script>
-        // Pesan hasil "Tambah per ruas jalan" (berisi rentang kode) dibawa lewat sessionStorage, sekali tampil.
+        // Pesan hasil "Tambah per ruas jalan" (berisi jumlah dan rentang kode per jenis aset) dibawa lewat sessionStorage, sekali tampil.
         window.takeBatchNotice = () => {
             try {
                 const message = sessionStorage.getItem('asset-batch-notice');
