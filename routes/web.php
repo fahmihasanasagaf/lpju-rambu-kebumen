@@ -62,6 +62,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::prefix("assets/{$jenis}")->name("assets.{$jenis}.")->controller($controller)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
+            Route::get('/create-ruas', 'createBatch')->name('create-batch');
+            Route::post('/batch', 'storeBatch')->name('store-batch');
             Route::get('/data', 'list')->name('list');
             Route::post('/', 'store')->name('store');
             Route::get('/{id}', 'show')->whereNumber('id')->name('show');

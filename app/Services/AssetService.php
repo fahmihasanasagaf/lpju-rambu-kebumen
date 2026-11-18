@@ -10,6 +10,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -89,6 +90,23 @@ class AssetService
         });
 
         return $asset->load(['desa.kecamatan', 'sumberDana', 'petugas']);
+    }
+
+    /**
+     * Beberapa aset sejenis di satu ruas jalan: kolom bersama sama untuk semua, koordinat per titik.
+     * Semua tersimpan atau tidak sama sekali.
+     *
+     * @param  class-string<Model>  $model
+     * @param  list<array{latitude: mixed, longitude: mixed}>  $titik
+     * @return Collection<int, Model>
+     */
+    public function createMany(string $model, array $data, array $titik, User $petugas): Collection
+    {
+        unset($data['latitude'], $data['longitude'], $data['foto']);
+
+        return DB::transaction(fn (): Collection => collect($titik)->map(
+            fn (array $point): Model => $this->create($model, [...$data, 'latitude' => $point['latitude'], 'longitude' => $point['longitude']], null, $petugas),
+        ));
     }
 
     /**

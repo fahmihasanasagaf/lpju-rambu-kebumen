@@ -72,6 +72,10 @@ Route::middleware(['auth:sanctum', 'password.changed', 'role:admin,operator'])->
     Route::apiResource('sumber-dana', SumberDanaController::class)->only(['store', 'update']);
 
     // Aset dan aduan.
+    // Beberapa aset di satu ruas jalan sekaligus.
+    Route::post('/lpju/batch', [LpjuController::class, 'storeBatch']);
+    Route::post('/rambu/batch', [RambuController::class, 'storeBatch']);
+    Route::post('/apil/batch', [ApilController::class, 'storeBatch']);
     Route::apiResource('lpju', LpjuController::class)->only(['show', 'store', 'update']);
     Route::apiResource('rambu', RambuController::class)->only(['show', 'store', 'update']);
     Route::apiResource('apil', ApilController::class)->only(['show', 'store', 'update']);

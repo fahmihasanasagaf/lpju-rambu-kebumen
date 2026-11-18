@@ -198,6 +198,7 @@ APIL memakai kolom dan aturan validasi yang sama dengan LPJU.
 |---|---|---|
 | `GET` | `/api/lpju/{id}`, `/api/rambu/{id}`, `/api/apil/{id}` | Admin, operator |
 | `POST` | `/api/lpju`, `/api/rambu`, `/api/apil` | Admin, operator |
+| `POST` | `/api/lpju/batch`, `/api/rambu/batch`, `/api/apil/batch` | Admin, operator |
 | `PUT` | `/api/lpju/{id}`, `/api/rambu/{id}`, `/api/apil/{id}` | Admin, operator |
 | `DELETE` | `/api/lpju/{id}`, `/api/rambu/{id}`, `/api/apil/{id}` | Admin |
 
@@ -208,12 +209,17 @@ Field untuk tambah (`POST`):
 | `desa_id` | wajib, id desa |
 | `sumber_dana_id` | wajib, id sumber dana |
 | `jenis_rambu` | wajib untuk rambu, salah satu kategori di `config/rambu-jenis.php` |
+| `jenis_apil` | wajib untuk APIL, salah satu jenis di `config/aset.php` |
 | `alamat` | wajib, maks. 255 |
 | `latitude`, `longitude` | opsional, angka koordinat |
 | `foto` | opsional, gambar maks. 2 MB |
 | `tahun_anggaran` | opsional, angka |
 | `tanggal_diterima`, `tanggal_pasang` | opsional, tanggal `Y-m-d` |
 | `status` | opsional, `baik` (default) / `rusak` / `perbaikan` |
+
+**`POST /api/{jenis}/batch`** (tambah per ruas jalan): field bersama sama seperti tambah satu aset (tanpa `foto`),
+ditambah `titik`: daftar 1–100 `{ "latitude": ..., "longitude": ... }`. Setiap titik menjadi satu aset dengan kode
+sendiri; bila ada yang tidak valid, tidak ada yang disimpan. Respons `201`: `{ "data": [aset, ...] }`.
 
 Aturan saat edit (`PUT`):
 

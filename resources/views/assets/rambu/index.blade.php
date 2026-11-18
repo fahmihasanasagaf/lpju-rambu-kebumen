@@ -5,6 +5,7 @@
 <div x-data="rambuIndex()" x-init="init()" x-cloak>
     <x-page-header eyebrow="Inventaris rambu lalu lintas" title="Data Rambu">
         <x-asset-type-select current="rambu" />
+        <a href="{{ route('assets.rambu.create-batch') }}" class="action-button">+ Per ruas jalan</a>
         <a href="{{ route('assets.rambu.create') }}" class="action-button-primary">+ Tambah Rambu</a>
     </x-page-header>
 
@@ -80,7 +81,7 @@
 function rambuIndex() {
     return {
         assets: [], loading: true, error: '', search: '', filters: { status: '', type: '', year: '' },
-        notice: ({ created: 'Rambu berhasil ditambahkan.', updated: 'Rambu berhasil diperbarui.' })[new URLSearchParams(location.search).get('success')] || '',
+        notice: ({ created: 'Rambu berhasil ditambahkan.', updated: 'Rambu berhasil diperbarui.', batch: window.takeBatchNotice?.() })[new URLSearchParams(location.search).get('success')] || '',
         page: 1, perPage: 15, total: 0, lastPage: 1, current: 1, yearOptions: [], debounce: null,
         get years() {
             const fromPage = this.assets.map((asset) => asset.tahun_anggaran).filter(Boolean);

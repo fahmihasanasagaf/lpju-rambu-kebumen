@@ -5,6 +5,21 @@
 --}}
 @props(['current'])
 
+@once
+    <script>
+        // Pesan hasil "Tambah per ruas jalan" (berisi rentang kode) dibawa lewat sessionStorage, sekali tampil.
+        window.takeBatchNotice = () => {
+            try {
+                const message = sessionStorage.getItem('asset-batch-notice');
+                sessionStorage.removeItem('asset-batch-notice');
+                return message || 'Aset berhasil ditambahkan.';
+            } catch (e) {
+                return 'Aset berhasil ditambahkan.';
+            }
+        };
+    </script>
+@endonce
+
 <div x-data="{ jenisAset: @js($current), pilihanJenis: [{ value: 'lpju', label: 'LPJU' }, { value: 'rambu', label: 'Rambu' }, { value: 'apil', label: 'APIL' }] }"
      x-init="$watch('jenisAset', (jenis) => { if (jenis && jenis !== @js($current)) window.location.href = `/assets/${jenis}`; })"
      class="relative z-30 w-full sm:w-52">

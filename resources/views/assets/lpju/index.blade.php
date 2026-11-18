@@ -6,6 +6,7 @@
 <div x-data="lpjuIndex(@js($jenis))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Inventaris {{ $jenis['nama'] }}" title="Data {{ $jenis['label'] }}">
         <x-asset-type-select :current="$jenis['key']" />
+        <a href="{{ route("assets.{$jenis['key']}.create-batch") }}" class="action-button">+ Per ruas jalan</a>
         <a href="{{ route("assets.{$jenis['key']}.create") }}" class="action-button-primary">+ Tambah {{ $jenis['label'] }}</a>
     </x-page-header>
 
@@ -83,7 +84,7 @@ function lpjuIndex(jenis) {
     return {
         jenis,
         assets: [], loading: true, error: '', search: '', filters: { status: '', year: '' },
-        notice: ({ created: `${jenis.label} berhasil ditambahkan.`, updated: `${jenis.label} berhasil diperbarui.` })[new URLSearchParams(location.search).get('success')] || '',
+        notice: ({ created: `${jenis.label} berhasil ditambahkan.`, updated: `${jenis.label} berhasil diperbarui.`, batch: window.takeBatchNotice?.() })[new URLSearchParams(location.search).get('success')] || '',
         page: 1, perPage: 15, total: 0, lastPage: 1, current: 1, yearOptions: [], debounce: null,
         get years() {
             const fromPage = this.assets.map((asset) => asset.tahun_anggaran).filter(Boolean);
