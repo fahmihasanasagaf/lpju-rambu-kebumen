@@ -54,11 +54,11 @@
     </section>
 
     <x-modal show="modalOpen" close="closeModal()" heading="`${editingId ? 'Ubah' : 'Tambah'} ${tabs[tab].singular}`" class="max-w-lg">
-        <form id="master-data-form" @submit.prevent="save()" class="grid gap-4" novalidate>
+        <form id="master-data-form" @submit.prevent="save()" class="grid grid-cols-1 gap-4" novalidate>
             <x-alert message="formError" />
 
             <template x-if="tab === 'kecamatan'">
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label for="md-kode" class="field-label">Kode kecamatan <span class="text-red-500">*</span></label>
                         <input id="md-kode" x-model="form.kode" maxlength="2" class="field-input" :disabled="editingId && form.jumlah_desa > 0" placeholder="Contoh: 01">
@@ -74,8 +74,8 @@
             </template>
 
             <template x-if="tab === 'desa'">
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <x-searchable-select id="md-desa-kecamatan" label="Kecamatan" model="form.kd_kec" options="kecamatanOptions" placeholder="Cari kecamatan..." required error="fieldErrors.kd_kec" class="z-30 sm:col-span-2" />
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <x-searchable-select id="md-desa-kecamatan" label="Kecamatan" model="form.kd_kec" options="kecamatanOptions" placeholder="Cari kecamatan..." required error="fieldErrors.kd_kec" class="sm:col-span-2" />
                     <div>
                         <label for="md-desa" class="field-label">Nama desa/kelurahan <span class="text-red-500">*</span></label>
                         <input id="md-desa" x-model="form.desa" maxlength="64" class="field-input">
@@ -98,7 +98,7 @@
             </template>
 
             <template x-if="tab === 'kategori'">
-                <div class="grid gap-4">
+                <div class="grid grid-cols-1 gap-4">
                     <div>
                         <label for="md-kategori-jenis" class="field-label">Jenis aset <span class="text-red-500">*</span></label>
                         <select id="md-kategori-jenis" x-model="form.jenis" @change="form.induk_id = ''" class="field-input" :disabled="editingId && form.jumlah_aset > 0">
@@ -130,7 +130,7 @@
                 </div>
             </template>
 
-            <div x-show="['kecamatan', 'desa'].includes(tab)" class="grid gap-4 sm:grid-cols-2">
+            <div x-show="['kecamatan', 'desa'].includes(tab)" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <label for="md-lat" class="field-label">Latitude titik tengah</label>
                     <input id="md-lat" x-model="form.latitude" inputmode="decimal" class="field-input" placeholder="-7.6786">

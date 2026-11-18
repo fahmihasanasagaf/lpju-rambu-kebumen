@@ -15,19 +15,19 @@
     <x-alert message="error" class="mb-5" />
     <x-alert type="warning" message="lookupError" class="mb-5" />
 
-    <form @submit.prevent="submit" class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]" novalidate>
+    <form @submit.prevent="submit" class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]" novalidate>
         <section class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6 xl:order-2 xl:self-start">
             <h3 class="font-semibold text-navy-900">Data awal untuk setiap titik</h3>
             <p class="mt-1 text-xs text-slate-600">Otomatis dipakai semua titik. Kalau ada titik yang berbeda, klik titiknya lalu ubah datanya sendiri.</p>
-            <div class="mt-5 grid gap-4">
-                <x-searchable-select id="ruas-desa" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" class="z-30" />
-                <x-searchable-select id="ruas-sumber" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Cari sumber dana..." required error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" class="z-20" />
+            <div class="mt-5 grid grid-cols-1 gap-4">
+                <x-searchable-select id="ruas-desa" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
+                <x-searchable-select id="ruas-sumber" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Cari sumber dana..." required error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
                 <div>
                     <label for="ruas-alamat" class="field-label">Ruas jalan / alamat <span class="text-red-500">*</span></label>
                     <input id="ruas-alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Terisi otomatis dari titik pertama, atau ketik sendiri" required>
                     <p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label for="ruas-tahun" class="field-label">Tahun anggaran</label>
                         <input id="ruas-tahun" x-model.number="form.tahun_anggaran" type="number" inputmode="numeric" min="1900" max="2100" class="field-input" placeholder="2026">
@@ -93,7 +93,7 @@
                         <button type="button" @click="selectedId = null" class="action-button">Selesai</button>
                     </div>
                     <p class="mt-1 text-xs text-slate-500">Kolom yang dikosongkan ikut data awal.</p>
-                    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         @foreach (config('aset.label') as $key => $label)
                             <template x-if="selected.jenis === '{{ $key }}'">
                                 <div class="sm:col-span-2">
@@ -106,8 +106,8 @@
                             <input id="titik-alamat" x-model="selected.data.alamat" type="text" maxlength="255" class="field-input" :placeholder="form.alamat ? `Ikut data awal: ${form.alamat}` : 'Contoh: Jl. Pemuda depan SD 1'">
                             <x-nama-jalan-hint model="selected.data.alamat" current="selected.data.alamat || form.alamat" jalan="selected.jalan" loading="selected.mencari" />
                         </div>
-                        <x-searchable-select id="titik-desa" label="Desa" model="selected.data.desa_id" options="desaOptions" placeholder="Ikut data awal" empty-text="Desa tidak ditemukan" class="z-30" />
-                        <x-searchable-select id="titik-sumber" label="Sumber dana" model="selected.data.sumber_dana_id" options="sumberOptions" placeholder="Ikut data awal" empty-text="Sumber dana tidak ditemukan" class="z-20" />
+                        <x-searchable-select id="titik-desa" label="Desa" model="selected.data.desa_id" options="desaOptions" placeholder="Ikut data awal" empty-text="Desa tidak ditemukan" />
+                        <x-searchable-select id="titik-sumber" label="Sumber dana" model="selected.data.sumber_dana_id" options="sumberOptions" placeholder="Ikut data awal" empty-text="Sumber dana tidak ditemukan" />
                         <div>
                             <label for="titik-tahun" class="field-label">Tahun anggaran</label>
                             <input id="titik-tahun" x-model.number="selected.data.tahun_anggaran" type="number" inputmode="numeric" min="1900" max="2100" class="field-input" :placeholder="form.tahun_anggaran ? `Ikut data awal: ${form.tahun_anggaran}` : 'Ikut data awal'">

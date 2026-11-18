@@ -13,7 +13,7 @@
     <x-alert type="success" message="notice" class="mb-4" />
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
-        <div class="grid gap-3 md:grid-cols-3">
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div>
                 <label for="search" class="field-label">Cari alamat, kecamatan, atau kode</label>
                 <input id="search" x-model="search" type="search" class="field-input" placeholder="{{ $jenis['label'] }}-0001 atau nama jalan">

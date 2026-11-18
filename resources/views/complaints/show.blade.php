@@ -14,10 +14,10 @@
 
     <x-alert message="error" />
 
-    <div x-show="item" class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div x-show="item" class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div>
             <section class="rounded-2xl border border-border bg-white p-6 shadow-sm">
-                <dl class="grid gap-5 sm:grid-cols-2">
+                <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div><dt class="detail-label">Jenis aset</dt><dd class="detail-value" x-text="type(item)"></dd></div>
                     <div><dt class="detail-label">Status</dt><dd class="detail-value" x-text="statusLabel(item?.status_aduan)"></dd></div>
                     <div><dt class="detail-label">Kategori</dt><dd class="detail-value" x-text="item?.kategori_aduan || '-'"></dd></div>

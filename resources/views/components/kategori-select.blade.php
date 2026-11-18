@@ -53,7 +53,7 @@
 @endonce
 
 @if ($struktur)
-    <div x-data="kategoriSelect(@js($struktur))" x-modelable="value" x-model="{{ $model }}" {{ $attributes->class(['grid gap-4 sm:grid-cols-2']) }}>
+    <div x-data="kategoriSelect(@js($struktur))" x-modelable="value" x-model="{{ $model }}" {{ $attributes->class(['grid grid-cols-1 gap-4 sm:grid-cols-2']) }}>
         <div>
             <label for="{{ $idPrefix }}-{{ $jenis }}" class="field-label">Jenis {{ $label }} <span class="text-red-500">*</span></label>
             <select id="{{ $idPrefix }}-{{ $jenis }}" x-model="induk" @change="pilihInduk()" class="field-input" required>

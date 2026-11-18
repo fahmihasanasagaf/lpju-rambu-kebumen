@@ -11,7 +11,7 @@
 
     <form @submit.prevent="submit()" class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6" novalidate>
         <p class="text-sm text-slate-600">Masuk sebagai <strong class="text-navy-900" x-text="$store.auth.user?.username || '-'"></strong>. Setelah diganti, login di perangkat lain akan diakhiri; perangkat ini tetap masuk.</p>
-        <div class="mt-5 grid gap-4">
+        <div class="mt-5 grid grid-cols-1 gap-4">
             <x-password-input id="current-password" label="Kata sandi saat ini" model="form.current_password" autocomplete="current-password" error="fieldErrors.current_password" />
             <x-password-input id="new-password" label="Kata sandi baru" model="form.password" autocomplete="new-password" hint="Minimal 8 karakter dan berbeda dari kata sandi saat ini." error="fieldErrors.password" />
             <x-password-input id="new-password-confirmation" label="Ulangi kata sandi baru" model="form.password_confirmation" autocomplete="new-password" />

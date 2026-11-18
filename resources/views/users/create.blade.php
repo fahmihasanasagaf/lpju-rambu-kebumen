@@ -10,7 +10,7 @@
     <form @submit.prevent="submit" class="space-y-5" novalidate>
         <section class="rounded-2xl border border-border bg-white p-6 shadow-sm">
             <h3 class="font-semibold text-navy-900">Informasi pengguna internal</h3>
-            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                     <label for="user-name" class="field-label">Nama</label>
                     <input id="user-name" x-model="form.name" @input="error = ''" class="field-input" required>

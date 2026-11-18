@@ -1,5 +1,5 @@
 <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
-    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
         <div class="xl:col-span-2">
             <label for="filter-search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Cari kode / alamat</label>
             <input id="filter-search" type="search" x-model="search" placeholder="LPJU-0001 atau nama jalan" class="h-11 w-full rounded-lg border border-border px-3 text-sm text-navy-900 placeholder:text-slate-400">

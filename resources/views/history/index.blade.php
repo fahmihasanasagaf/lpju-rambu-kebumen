@@ -6,7 +6,7 @@
     <x-page-header eyebrow="Catatan perubahan status aset" title="Histori perubahan" />
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
-        <div class="grid gap-3 md:grid-cols-3">
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div>
                 <label for="history-search" class="field-label">Cari kode aset atau aduan</label>
                 <input id="history-search" x-model="search" type="search" class="field-input">

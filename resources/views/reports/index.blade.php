@@ -11,8 +11,8 @@
     </x-page-header>
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
-        <form @submit.prevent="load()" class="grid gap-3 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_auto_auto] xl:items-end">
-            <x-searchable-select id="report-kecamatan" label="Kecamatan" model="filters.kecamatan" options="kecamatanOptions" placeholder="Semua kecamatan" empty-text="Kecamatan tidak ditemukan" class="z-30" />
+        <form @submit.prevent="load()" class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_auto_auto] xl:items-end">
+            <x-searchable-select id="report-kecamatan" label="Kecamatan" model="filters.kecamatan" options="kecamatanOptions" placeholder="Semua kecamatan" empty-text="Kecamatan tidak ditemukan" />
             <div x-show="!filters.kecamatan">
                 <span class="field-label">Desa</span>
                 <p class="field-input flex items-center bg-slate-50 text-slate-400">Pilih kecamatan dulu</p>
@@ -45,7 +45,7 @@
         <button type="button" @click="load()" class="ml-2 font-semibold underline">Coba lagi</button>
     </x-alert>
 
-    <section x-show="!error" class="mt-5 grid gap-4 sm:grid-cols-2" :class="cards.length === 3 && 'lg:grid-cols-3'">
+    <section x-show="!error" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2" :class="cards.length === 3 && 'lg:grid-cols-3'">
         <template x-for="card in cards" :key="card.label">
             <article class="rounded-2xl border border-border bg-white p-5 shadow-sm">
                 <p class="text-sm font-medium text-slate-500" x-text="card.label"></p>

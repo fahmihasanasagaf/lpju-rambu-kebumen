@@ -9,7 +9,7 @@
 
     <div x-cloak x-show="error" role="alert" class="login-alert mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700" x-text="error"></div>
     <form @submit.prevent="submit" class="login-reveal" style="--d: 2" novalidate>
-        <div class="grid gap-4">
+        <div class="grid grid-cols-1 gap-4">
             <div>
                 <label for="username" class="field-label">Username</label>
                 <input id="username" name="username" type="text" x-model="username" @input="delete fieldErrors.username" autocomplete="username" autocapitalize="none" spellcheck="false" required class="field-input" :class="fieldErrors.username && 'auth-input--invalid'" :aria-invalid="Boolean(fieldErrors.username)" aria-describedby="username-error" placeholder="Username akun petugas">

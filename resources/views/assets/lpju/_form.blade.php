@@ -11,7 +11,7 @@
     <form @submit.prevent="submit" class="space-y-6" novalidate>
         <section class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
             <h3 class="font-semibold text-navy-900">Informasi aset</h3>
-            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
                 <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Cari sumber dana..." required error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
                 {{-- Kategori dari Master data > Kategori aset; muncul dan wajib setelah jenis aset ini punya kategori. --}}
@@ -27,7 +27,7 @@
 
         <section class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
             <h3 class="font-semibold text-navy-900">Lokasi dan pemasangan</h3>
-            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div class="rounded-xl border border-border bg-slate-50 p-3 sm:col-span-2">
                     <p class="text-sm font-semibold text-navy-900">Pilih lokasi dari peta</p>
                     <p class="mt-1 text-xs text-slate-600">Klik lokasi {{ $jenis['label'] }} pada peta untuk mengisi koordinat.</p>
@@ -81,7 +81,7 @@
                 <div class="sm:col-span-2">
                     <label for="foto" class="field-label">Foto aset <span class="font-normal text-slate-500">(JPG, PNG, WEBP maksimal 2 MB)</span></label>
                     <input id="foto" type="file" accept="image/jpeg,image/png,image/webp" @change="form.foto = $event.target.files[0] || null" class="field-input file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-semibold">
-                    <p x-show="currentPhoto" class="mt-2 text-xs text-slate-500">Foto saat ini: <span x-text="currentPhoto"></span></p>
+                    <p x-show="currentPhoto" class="mt-2 break-all text-xs text-slate-500">Foto saat ini: <span x-text="currentPhoto"></span></p>
                     <p x-show="fieldErrors.foto" class="field-error" x-text="fieldErrors.foto"></p>
                 </div>
                 <div x-show="editing" class="sm:col-span-2">

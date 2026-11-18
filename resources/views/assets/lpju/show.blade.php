@@ -17,10 +17,10 @@
     <x-alert message="error" />
     <div x-show="loading" class="rounded-2xl border border-border bg-white p-8 text-sm text-slate-500">Memuat detail...</div>
 
-    <div x-show="item && !loading" class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div x-show="item && !loading" class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section class="rounded-2xl border border-border bg-white p-6 shadow-sm">
             <x-asset-sticker />
-            <div class="grid gap-5 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div><p class="detail-label">Jenis {{ $jenis['label'] }}</p><p class="detail-value" x-text="item?.{{ \App\Models\KategoriAset::KOLOM[$jenis['key']] }} || '-'"></p></div>
                 <div><p class="detail-label">Alamat</p><p class="detail-value" x-text="item?.alamat || '-'"></p></div>
                 <div><p class="detail-label">Status</p><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="statusClass(item?.status)" x-text="item?.status || '-'"></span></div>

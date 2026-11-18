@@ -2,11 +2,24 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 class SearchableComboboxTest extends TestCase
 {
+    public function test_open_combobox_is_raised_above_the_fields_below_it(): void
+    {
+        // Daftar pilihan yang terbuka tidak boleh tertutup kolom berikutnya (misalnya Desa di atas Sumber dana di HP).
+        $component = file_get_contents(resource_path('views/components/searchable-select.blade.php'));
+        $this->assertStringContainsString(":style=\"open ? 'z-index: 45' : ''\"", $component);
+
+        // Tambalan z-index per halaman tidak dipakai lagi; urutan tumpukan diatur komponen.
+        foreach (File::allFiles(resource_path('views')) as $view) {
+            $this->assertDoesNotMatchRegularExpression('/<x-searchable-select [^>]*class="[^"]*\bz-\d+/', $view->getContents(), $view->getRelativePathname());
+        }
+    }
+
     public function test_component_renders_an_accessible_combobox_bound_to_the_parent_model(): void
     {
         $html = (string) $this->blade(
