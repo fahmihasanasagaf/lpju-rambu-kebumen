@@ -295,6 +295,7 @@ Perpindahan yang tidak diizinkan dibalas `422`. Setiap perubahan dicatat di riwa
 | `GET` | `/api/overview/queue/{status}` | Admin, operator | Halaman antrean `baru` / `dikonfirmasi` / `diproses`, 3 per halaman, terbaru di atas |
 | `GET` | `/api/admin/overview` | Admin | Ringkasan dashboard admin: status aset, tren aduan, kecamatan paling banyak aset rusak, aktivitas, jumlah pengguna |
 | `GET` | `/api/summary` | Admin, operator | Angka ringkas: total aset, total aduan, aduan selesai dan yang perlu ditindak, aset baru bulan ini (untuk aplikasi mobile) |
+| `GET` | `/api/nama-jalan?lat=…&lng=…` | Admin, operator | Nama jalan dan desa di koordinat itu dari OpenStreetMap: `{ "nama_jalan": "Jalan Arumbinang", "desa_id": 233, "desa": "Kebumen" }`; `null` bila jalan tak bernama atau layanan gagal. Hasil disimpan 30 hari per ±11 m, 60 permintaan/menit |
 | `GET` | `/api/reports/installation-repair` | Admin, operator | Laporan pemasangan dan perbaikan per wilayah |
 | `GET` | `/api/reports/asset-condition` | Admin, operator | Laporan kondisi aset (baik, rusak, perbaikan) per wilayah |
 | `GET` | `/api/histori` | Admin, operator | Gabungan histori aset dan riwayat aduan |

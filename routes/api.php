@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\HistoriController;
 use App\Http\Controllers\Api\KategoriAsetController;
 use App\Http\Controllers\Api\KecamatanController;
 use App\Http\Controllers\Api\LpjuController;
+use App\Http\Controllers\Api\NamaJalanController;
 use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\Api\PublicAssetController;
 use App\Http\Controllers\Api\RambuController;
@@ -89,6 +90,7 @@ Route::middleware(['auth:sanctum', 'password.changed', 'role:admin,operator'])->
     Route::get('/overview', WorkOverviewController::class);
     Route::get('/overview/queue/{status}', [WorkOverviewController::class, 'queuePage']);
     Route::get('/summary', SummaryController::class);
+    Route::get('/nama-jalan', NamaJalanController::class)->middleware('throttle:60,1');
     Route::get('/reports/installation-repair', ReportController::class);
     Route::get('/reports/asset-condition', [ReportController::class, 'condition']);
     Route::put('/password', PasswordController::class)->name('api.password');

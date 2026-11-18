@@ -148,7 +148,7 @@ class SearchableComboboxTest extends TestCase
             .'if (url === "/referensi/sumber-dana") return '.($sumberFails ? 'Promise.reject(new Error("network"))' : 'Promise.resolve({data:[{id:5,nama_sumber:"APBD"},{id:9,nama_sumber:"APBN"}]})').';'
             .'requested.push(url); return Promise.reject(new Error("unexpected url: " + url));'
             .'};'
-            .'globalThis.window = { axios: { get: (url) => handler(url) } };'."\n"
+            .'globalThis.window = { axios: { get: (url) => handler(url) }, isiAlamatDariPeta: () => ({ jalanTerdeteksi: "", mencariJalan: false }) };'."\n"
             .$match[0]."\n"
             .'const state = '.$type.'Form(false, null);'
             .'state.$watch = () => {};'

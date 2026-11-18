@@ -8,6 +8,23 @@ import { buildXlsx } from './xlsx';
 
 window.axios = axios;
 window.buildXlsx = buildXlsx;
+
+// Nama jalan dan desa dari titik di peta (OpenStreetMap lewat server aplikasi). Gagal atau tanpa internet: null.
+window.cariNamaJalan = (lat, lng) => axios.get('/referensi/nama-jalan', { params: { lat, lng } }).then((response) => response.data).catch(() => null);
+
+// Dipakai form tambah/edit aset: setelah titik dipilih di peta, alamat dan desa yang masih kosong diisi otomatis.
+window.isiAlamatDariPeta = () => ({
+    jalanTerdeteksi: '',
+    mencariJalan: false,
+    async isiDariPeta(lat, lng) {
+        this.mencariJalan = true;
+        const hasil = await window.cariNamaJalan(lat, lng);
+        this.mencariJalan = false;
+        this.jalanTerdeteksi = hasil?.nama_jalan || '';
+        if (hasil?.nama_jalan && !String(this.form.alamat || '').trim()) this.form.alamat = hasil.nama_jalan;
+        if (hasil?.desa_id && !this.form.desa_id) this.form.desa_id = String(hasil.desa_id);
+    },
+});
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 window.axios.defaults.headers.common['Accept'] = 'application/json';
 

@@ -26,7 +26,8 @@
                 </div>
                 <div class="sm:col-span-2">
                     <label for="alamat" class="field-label">Alamat <span class="text-red-500">*</span></label>
-                    <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Jl. ..." required>
+                    <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Jl. ... (terisi otomatis setelah titik dipilih di peta)" required>
+                    <x-nama-jalan-hint />
                     <p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p>
                 </div>
             </div>
@@ -110,6 +111,7 @@
 <script>
 function rambuForm(editing, id, signCategories) {
     return {
+        ...window.isiAlamatDariPeta(),
         // Operator penanggung jawab perbaikan, dipilih saat status diubah menjadi perbaikan.
         officers: [], originalStatus: '',
         editing, id, signCategories: Array.isArray(signCategories) ? signCategories : [], saving: false, error: '', success: '', currentPhoto: '', locationError: '',
@@ -145,7 +147,10 @@ function rambuForm(editing, id, signCategories) {
             if (this.map || !window.Leaflet) return;
             this.map = window.Leaflet.map('rambu-location-map', { center: [-7.6786, 109.6565], zoom: 11, scrollWheelZoom: false, minZoom: 9, maxZoom: 18 });
             window.Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(this.map);
-            this.map.on('click', (event) => this.setLocation(event.latlng.lat, event.latlng.lng));
+            this.map.on('click', (event) => {
+                this.setLocation(event.latlng.lat, event.latlng.lng);
+                this.isiDariPeta(event.latlng.lat, event.latlng.lng);
+            });
             const lat = Number.parseFloat(this.form.latitude);
             const lng = Number.parseFloat(this.form.longitude);
             if (Number.isFinite(lat) && Number.isFinite(lng)) {
@@ -196,7 +201,10 @@ function rambuForm(editing, id, signCategories) {
                 return;
             }
             navigator.geolocation.getCurrentPosition(
-                (position) => this.setLocation(position.coords.latitude, position.coords.longitude, true),
+                (position) => {
+                    this.setLocation(position.coords.latitude, position.coords.longitude, true);
+                    this.isiDariPeta(position.coords.latitude, position.coords.longitude);
+                },
                 () => { this.locationError = 'Izin lokasi ditolak atau lokasi tidak tersedia.'; },
             );
         },

@@ -24,7 +24,7 @@
                 <x-searchable-select id="ruas-sumber" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Cari sumber dana..." required error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" class="z-20" />
                 <div>
                     <label for="ruas-alamat" class="field-label">Ruas jalan / alamat <span class="text-red-500">*</span></label>
-                    <input id="ruas-alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Jl. Pemuda" required>
+                    <input id="ruas-alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Terisi otomatis dari titik pertama, atau ketik sendiri" required>
                     <p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2">
@@ -104,6 +104,7 @@
                         <div class="sm:col-span-2">
                             <label for="titik-alamat" class="field-label">Alamat / patokan titik ini</label>
                             <input id="titik-alamat" x-model="selected.data.alamat" type="text" maxlength="255" class="field-input" :placeholder="form.alamat ? `Ikut data awal: ${form.alamat}` : 'Contoh: Jl. Pemuda depan SD 1'">
+                            <x-nama-jalan-hint model="selected.data.alamat" current="selected.data.alamat || form.alamat" jalan="selected.jalan" loading="selected.mencari" />
                         </div>
                         <x-searchable-select id="titik-desa" label="Desa" model="selected.data.desa_id" options="desaOptions" placeholder="Ikut data awal" empty-text="Desa tidak ditemukan" class="z-30" />
                         <x-searchable-select id="titik-sumber" label="Sumber dana" model="selected.data.sumber_dana_id" options="sumberOptions" placeholder="Ikut data awal" empty-text="Sumber dana tidak ditemukan" class="z-20" />
@@ -204,6 +205,8 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
         form: { desa_id: '', sumber_dana_id: '', alamat: '', tahun_anggaran: '', tanggal_pasang: '', status: 'baik' },
         lookups: { desa: [], sumberDana: [] },
         points: [], markers: {}, nextId: 1, map: null, selectedId: null,
+        // Nilai data awal yang terisi otomatis dari peta; selama belum diubah petugas, titik di jalan/desa lain diberi data sendiri.
+        otomatis: { alamat: '', desa_id: '' },
         saving: false, locating: false, error: '', lookupError: '', locationError: '', fieldErrors: {},
         async init() {
             this.$watch('form.desa_id', (id) => this.focusOnDesa(id));
@@ -261,7 +264,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             }
             this.locationError = '';
             delete this.fieldErrors.titik;
-            const point = { id: this.nextId++, jenis: this.jenis, kategori: this.kategori[this.jenis] || null, latitude: lat.toFixed(6), longitude: lng.toFixed(6), data: kosong(), fotoUrl: '' };
+            const point = { id: this.nextId++, jenis: this.jenis, kategori: this.kategori[this.jenis] || null, latitude: lat.toFixed(6), longitude: lng.toFixed(6), data: kosong(), fotoUrl: '', jalan: '', mencari: false, alamatOtomatis: '', desaOtomatis: '' };
             this.points.push(point);
             const marker = window.Leaflet.marker([lat, lng], { icon: this.icon(point, this.points.length), title: this.labelOf(point.jenis), draggable: true }).addTo(this.map);
             marker.on('click', () => this.select(point.id));
@@ -269,9 +272,41 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             marker.on('dragend', () => {
                 const position = marker.getLatLng();
                 const target = this.points.find((item) => item.id === point.id);
-                if (target) Object.assign(target, { latitude: position.lat.toFixed(6), longitude: position.lng.toFixed(6) });
+                if (target) {
+                    Object.assign(target, { latitude: position.lat.toFixed(6), longitude: position.lng.toFixed(6) });
+                    this.isiDariPeta(target.id);
+                }
             });
             this.markers[point.id] = marker;
+            this.isiDariPeta(point.id);
+        },
+        /** Nama jalan dan desa titik ini dari OpenStreetMap: mengisi data awal yang kosong, atau data titik bila jalannya lain. */
+        async isiDariPeta(id) {
+            let point = this.points.find((item) => item.id === id);
+            if (!point) return;
+            point.mencari = true;
+            const hasil = await window.cariNamaJalan(point.latitude, point.longitude);
+            point = this.points.find((item) => item.id === id);
+            if (!point) return;
+            point.mencari = false;
+            point.jalan = hasil?.nama_jalan || '';
+            this.terapkanOtomatis(point, 'alamat', hasil?.nama_jalan || '');
+            this.terapkanOtomatis(point, 'desa_id', hasil?.desa_id ? String(hasil.desa_id) : '');
+        },
+        terapkanOtomatis(point, field, value) {
+            const tandaTitik = field === 'alamat' ? 'alamatOtomatis' : 'desaOtomatis';
+            // Isian titik yang diketik petugas tidak pernah ditimpa.
+            const titikBolehDiubah = !point.data[field] || point.data[field] === point[tandaTitik];
+            if (!value || !titikBolehDiubah) return;
+            if (!String(this.form[field] ?? '').trim()) {
+                this.form[field] = value;
+                this.otomatis[field] = value;
+                return;
+            }
+            const dataAwalOtomatis = String(this.form[field]) === this.otomatis[field];
+            const nilai = dataAwalOtomatis && value !== String(this.form[field]) ? value : '';
+            point.data[field] = nilai;
+            point[tandaTitik] = nilai;
         },
         async setFoto(point, event) {
             const file = event.target.files?.[0];
