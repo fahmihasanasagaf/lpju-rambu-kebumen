@@ -1,4 +1,4 @@
-<header class="sticky top-0 z-30 flex w-full min-h-20 items-center justify-between border-b border-border bg-white px-4 shadow-sm sm:px-6 lg:px-8">
+<header class="sticky top-0 z-50 flex w-full min-h-20 items-center justify-between border-b border-border bg-white px-4 shadow-sm sm:px-6 lg:px-8">
     <div class="pl-16 xl:pl-0">
         @if (auth()->user()?->role === 'admin')
         <p class="text-xs font-semibold uppercase tracking-widest text-amber-600">Panel admin</p>
