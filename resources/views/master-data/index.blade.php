@@ -97,7 +97,29 @@
                 </div>
             </template>
 
-            <div x-show="tab !== 'sumber'" class="grid gap-4 sm:grid-cols-2">
+            <template x-if="tab === 'kategori'">
+                <div class="grid gap-4">
+                    <div>
+                        <label for="md-kategori-jenis" class="field-label">Jenis aset <span class="text-red-500">*</span></label>
+                        <select id="md-kategori-jenis" x-model="form.jenis" class="field-input" :disabled="editingId && form.jumlah_aset > 0">
+                            <option value="">Pilih jenis aset</option>
+                            <template x-for="[key, label] in assetTypes" :key="key">
+                                <option :value="key" x-text="label" :selected="form.jenis === key"></option>
+                            </template>
+                        </select>
+                        <p x-show="editingId && form.jumlah_aset > 0" class="mt-1 text-xs text-slate-500">Jenis aset tidak bisa diubah karena kategori ini sudah dipakai aset.</p>
+                        <p x-show="fieldErrors.jenis" class="field-error" x-text="fieldErrors.jenis"></p>
+                    </div>
+                    <div>
+                        <label for="md-kategori-nama" class="field-label">Nama kategori <span class="text-red-500">*</span></label>
+                        <input id="md-kategori-nama" x-model="form.nama" maxlength="100" class="field-input" placeholder="Contoh: Rambu bencana alam">
+                        <p class="mt-1 text-xs text-slate-500">Muncul sebagai pilihan "Jenis" di form tambah aset. Mengganti nama ikut mengganti nama pada aset yang sudah memakainya.</p>
+                        <p x-show="fieldErrors.nama" class="field-error" x-text="fieldErrors.nama"></p>
+                    </div>
+                </div>
+            </template>
+
+            <div x-show="['kecamatan', 'desa'].includes(tab)" class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="md-lat" class="field-label">Latitude titik tengah</label>
                     <input id="md-lat" x-model="form.latitude" inputmode="decimal" class="field-input" placeholder="-7.6786">
@@ -154,8 +176,21 @@ function masterData() {
                 label: (row) => `Sumber dana ${row.nama_sumber}`,
                 empty: { nama_sumber: '' },
             },
+            kategori: {
+                title: 'Kategori aset', singular: 'kategori aset', endpoint: '/master-data/kategori-aset',
+                hint: 'Pilihan jenis untuk LPJU, rambu, dan APIL (misalnya Rambu bencana alam). Kategori yang masih dipakai aset tidak dapat dihapus.',
+                columns: [
+                    { label: 'Jenis aset', value: (row) => ({ lpju: 'LPJU', rambu: 'Rambu', apil: 'APIL' })[row.jenis] || row.jenis },
+                    { label: 'Kategori', value: (row) => row.nama, strong: true },
+                    { label: 'Jumlah aset', value: (row) => String(row.jumlah_aset ?? 0) },
+                ],
+                search: (row) => `${row.jenis} ${row.nama}`,
+                label: (row) => `kategori ${row.nama}`,
+                empty: { jenis: '', nama: '' },
+            },
         },
-        lists: { kecamatan: [], desa: [], sumber: [] },
+        assetTypes: [['lpju', 'LPJU'], ['rambu', 'Rambu'], ['apil', 'APIL']],
+        lists: { kecamatan: [], desa: [], sumber: [], kategori: [] },
         loading: true,
         error: '',
         notice: '',
@@ -192,7 +227,7 @@ function masterData() {
             try {
                 // Satu panggilan ke Web\MasterDataController@data: daftar sudah terurut dan berisi jumlah desa.
                 const { data } = await window.axios.get('/master-data/data');
-                this.lists = { kecamatan: data.kecamatan, desa: data.desa, sumber: data.sumber };
+                this.lists = { kecamatan: data.kecamatan, desa: data.desa, sumber: data.sumber, kategori: data.kategori };
                 if (this.page > this.lastPage) this.page = this.lastPage;
             } catch (e) {
                 this.error = e.response?.data?.message || 'Master data gagal dimuat.';
@@ -217,7 +252,7 @@ function masterData() {
         openEdit(row) {
             this.editingId = row.id;
             const fields = Object.keys(this.tabs[this.tab].empty);
-            this.form = { ...Object.fromEntries(fields.map((field) => [field, row[field] ?? ''])), jumlah_desa: row.jumlah_desa };
+            this.form = { ...Object.fromEntries(fields.map((field) => [field, row[field] ?? ''])), jumlah_desa: row.jumlah_desa, jumlah_aset: row.jumlah_aset };
             this.openModal();
         },
         openModal() {

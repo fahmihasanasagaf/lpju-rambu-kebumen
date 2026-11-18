@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Desa;
+use App\Models\KategoriAset;
 use App\Models\Kecamatan;
 use App\Models\Rambu;
 use App\Models\SumberDana;
@@ -36,8 +37,8 @@ class RambuJenisKategoriTest extends TestCase
 
     public function test_rambu_form_offers_only_the_shared_category_list_and_keeps_legacy_value_visible_on_edit(): void
     {
-        $categories = config('rambu-jenis.kategori');
-        $this->assertSame(self::KATEGORI, $categories);
+        // Kategori awal rambu dipindah dari config ke master data kategori aset oleh migrasi.
+        $this->assertSame(self::KATEGORI, KategoriAset::namaUntuk('rambu'));
 
         $operator = User::factory()->create(['role' => 'operator']);
         $legacy = $this->legacyRambu('Rambu Dilarang Parkir');
@@ -78,7 +79,6 @@ class RambuJenisKategoriTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['jenis_rambu']);
 
-        $this->assertSame(self::KATEGORI, config('rambu-jenis.kategori'));
         $this->assertDatabaseCount('rambu', count(self::KATEGORI));
     }
 

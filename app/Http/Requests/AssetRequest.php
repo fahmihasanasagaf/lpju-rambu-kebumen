@@ -2,16 +2,21 @@
 
 namespace App\Http\Requests;
 
+use App\Models\KategoriAset;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Validasi aset LPJU dan APIL, dipakai controller Web dan Api.
+ * Validasi aset LPJU, dipakai controller Web dan Api; RambuRequest dan ApilRequest hanya mengganti jenisnya.
  * POST mewajibkan kolom utama; PUT (termasuk POST dengan _method=PUT untuk unggah foto) boleh sebagian.
+ * Kategori (jenis_lpju, jenis_rambu, jenis_apil) diambil dari master data kategori aset.
  */
 class AssetRequest extends FormRequest
 {
+    /** Kunci jenis aset di config/aset.php. */
+    protected string $jenis = 'lpju';
+
     /**
      * Hak akses dijaga middleware role di rute.
      */
@@ -40,7 +45,30 @@ class AssetRequest extends FormRequest
             'status' => [$this->isCreating() ? 'nullable' : 'sometimes', 'in:baik,rusak,perbaikan'],
             'keterangan_histori' => ['nullable', 'string', 'max:255'],
             'penanggung_jawab_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'operator')],
+            KategoriAset::KOLOM[$this->jenis] => $this->kategoriRules(),
         ];
+    }
+
+    /**
+     * Kategori wajib dipilih dari master data bila jenis aset ini sudah punya kategori.
+     * Saat edit, nilai lama record ini tetap diterima agar data lama bisa disimpan ulang tanpa diubah.
+     *
+     * @return list<mixed>
+     */
+    protected function kategoriRules(): array
+    {
+        $allowed = KategoriAset::namaUntuk($this->jenis);
+        $wajib = $allowed !== [];
+
+        if (! $this->isCreating()) {
+            $id = $this->route($this->jenis) ?? $this->route('id');
+            $current = config('aset.jenis')[$this->jenis]::find($id)?->{KategoriAset::KOLOM[$this->jenis]};
+            if (filled($current)) {
+                $allowed[] = $current;
+            }
+        }
+
+        return [$this->isCreating() ? ($wajib ? 'required' : 'nullable') : 'sometimes', $wajib ? 'string' : 'nullable', 'max:255', Rule::in($allowed)];
     }
 
     /**

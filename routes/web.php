@@ -9,6 +9,7 @@ use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DesaController;
 use App\Http\Controllers\Web\HistoriController;
 use App\Http\Controllers\Web\HomeController;
+use App\Http\Controllers\Web\KategoriAsetController;
 use App\Http\Controllers\Web\KecamatanController;
 use App\Http\Controllers\Web\LpjuController;
 use App\Http\Controllers\Web\MasterDataController;
@@ -97,5 +98,6 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::resource('master-data/kecamatan', KecamatanController::class)->only(['store', 'update', 'destroy'])->names('master-data.kecamatan');
         Route::resource('master-data/desa', DesaController::class)->only(['store', 'update', 'destroy'])->names('master-data.desa');
         Route::resource('master-data/sumber-dana', SumberDanaController::class)->only(['store', 'update', 'destroy'])->names('master-data.sumber-dana');
+        Route::resource('master-data/kategori-aset', KategoriAsetController::class)->only(['store', 'update', 'destroy'])->names('master-data.kategori-aset');
     });
 });

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ComplaintStatusController;
 use App\Http\Controllers\Api\DesaController;
 use App\Http\Controllers\Api\HistoriController;
+use App\Http\Controllers\Api\KategoriAsetController;
 use App\Http\Controllers\Api\KecamatanController;
 use App\Http\Controllers\Api\LpjuController;
 use App\Http\Controllers\Api\PasswordController;
@@ -70,6 +71,7 @@ Route::middleware(['auth:sanctum', 'password.changed', 'role:admin,operator'])->
     Route::apiResource('kecamatan', KecamatanController::class)->only(['index', 'show']);
     Route::apiResource('desa', DesaController::class)->only(['index', 'show']);
     Route::apiResource('sumber-dana', SumberDanaController::class)->only(['store', 'update']);
+    Route::apiResource('kategori-aset', KategoriAsetController::class)->only(['index']);
 
     // Aset dan aduan.
     // Beberapa aset di satu ruas jalan sekaligus.
@@ -100,10 +102,11 @@ Route::middleware(['auth:sanctum', 'password.changed', 'role:admin,operator'])->
 */
 
 Route::middleware(['auth:sanctum', 'password.changed', 'role:admin'])->group(function () {
-    // Master data: tambah, ubah, dan hapus wilayah; hapus sumber dana.
+    // Master data: tambah, ubah, dan hapus wilayah dan kategori aset; hapus sumber dana.
     Route::apiResource('kecamatan', KecamatanController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('desa', DesaController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('sumber-dana', SumberDanaController::class)->only(['destroy']);
+    Route::apiResource('kategori-aset', KategoriAsetController::class)->only(['store', 'update', 'destroy']);
 
     // Hapus aset dan aduan.
     Route::apiResource('lpju', LpjuController::class)->only(['destroy']);

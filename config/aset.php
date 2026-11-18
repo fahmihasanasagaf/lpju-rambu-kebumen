@@ -14,14 +14,4 @@ return [
         'rambu' => Rambu::class,
         'apil' => Apil::class,
     ],
-
-    /*
-    | Jenis APIL menurut jumlah warna lampunya (PM Perhubungan No. 49 Tahun 2014).
-    | Lampu satu warna adalah warning light: hanya kuning berkedip.
-    */
-    'jenis_apil' => [
-        'Lampu tiga warna',
-        'Lampu dua warna',
-        'Lampu satu warna (warning light)',
-    ],
 ];

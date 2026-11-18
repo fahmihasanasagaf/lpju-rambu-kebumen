@@ -1,6 +1,6 @@
 @include('components.location-marker')
 @php($editing = $editing ?? false)
-<div x-data="rambuForm({{ $editing ? 'true' : 'false' }}, @js($id ?? null), @js(config('rambu-jenis.kategori')))" x-init="init()" x-cloak>
+<div x-data="rambuForm({{ $editing ? 'true' : 'false' }}, @js($id ?? null), @js(\App\Models\KategoriAset::namaUntuk('rambu')))" x-init="init()" x-cloak>
     <x-alert message="error" class="mb-5" />
     <x-alert type="success" message="success" class="mb-5" />
     <x-alert type="warning" message="lookupError" class="mb-5" />

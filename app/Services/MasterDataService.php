@@ -3,11 +3,13 @@
 namespace App\Services;
 
 use App\Models\Desa;
+use App\Models\KategoriAset;
 use App\Models\Kecamatan;
 use App\Models\SumberDana;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Aturan bisnis master data (kecamatan, desa, sumber dana) yang dipakai bersama
+ * Aturan bisnis master data (kecamatan, desa, sumber dana, kategori aset) yang dipakai bersama
  * controller Web (halaman panel, login sesi) dan controller Api (aplikasi lain, login token).
  *
  * Pelanggaran aturan dijawab 422 dengan pesan yang bisa langsung ditampilkan ke pengguna.
@@ -76,5 +78,40 @@ class MasterDataService
         abort_if($assetCount > 0, 422, "Sumber dana {$sumberDana->nama_sumber} masih dipakai {$assetCount} aset, sehingga tidak dapat dihapus.");
 
         $sumberDana->delete();
+    }
+
+    public function createKategoriAset(array $data): KategoriAset
+    {
+        return KategoriAset::create($data);
+    }
+
+    /**
+     * Ganti nama kategori sekaligus pada aset yang memakainya, agar data lama ikut nama baru.
+     * Kategori yang sudah dipakai tidak boleh dipindah ke jenis aset lain.
+     */
+    public function updateKategoriAset(KategoriAset $kategori, array $data): KategoriAset
+    {
+        $assetCount = $kategori->assetCount();
+        $pindahJenis = isset($data['jenis']) && $data['jenis'] !== $kategori->jenis;
+        abort_if($pindahJenis && $assetCount > 0, 422, "Kategori {$kategori->nama} sudah dipakai {$assetCount} aset, sehingga jenis asetnya tidak dapat diubah.");
+
+        DB::transaction(function () use ($kategori, $data): void {
+            $namaLama = $kategori->nama;
+            $kategori->update($data);
+
+            if ($kategori->nama !== $namaLama) {
+                config('aset.jenis')[$kategori->jenis]::where(KategoriAset::KOLOM[$kategori->jenis], $namaLama)
+                    ->update([KategoriAset::KOLOM[$kategori->jenis] => $kategori->nama]);
+            }
+        });
+
+        return $kategori;
+    }
+
+    public function deleteKategoriAset(KategoriAset $kategori): void
+    {
+        $assetCount = $kategori->assetCount();
+        abort_if($assetCount > 0, 422, "Kategori {$kategori->nama} masih dipakai {$assetCount} aset, sehingga tidak dapat dihapus.");
+        $kategori->delete();
     }
 }

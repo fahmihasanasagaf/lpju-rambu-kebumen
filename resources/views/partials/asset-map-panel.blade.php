@@ -223,6 +223,7 @@
                 ];
                 if (asset.type === 'rambu') rows.splice(1, 0, ['Jenis rambu', asset.jenis_rambu || '-']);
                 if (asset.type === 'apil') rows.splice(1, 0, ['Jenis APIL', asset.jenis_apil || '-']);
+                if (asset.type === 'lpju' && asset.jenis_lpju) rows.splice(1, 0, ['Jenis LPJU', asset.jenis_lpju]);
                 const photoUrl = this.photoUrl(asset.foto);
                 const cells = rows.map(([label, value]) => `<div><dt>${this.escapeHtml(label)}</dt><dd>${this.escapeHtml(value)}</dd></div>`);
                 if (photoUrl) {

@@ -3,8 +3,9 @@
 @section('page-title', "Tambah {$jenis['label']} per ruas jalan")
 @section('content')
 {{-- Satu ruas jalan, banyak titik: kolom bersama diisi sekali, lalu setiap klik di peta menjadi satu aset. --}}
-@php($pilihanJenis = match ($jenis['key']) { 'rambu' => config('rambu-jenis.kategori'), 'apil' => config('aset.jenis_apil'), default => null })
-<div x-data="assetBatch(@js($jenis), @js(\App\Http\Requests\AssetBatchRequest::MAX_TITIK))" x-init="init()" x-cloak>
+@php($pilihanJenis = \App\Models\KategoriAset::namaUntuk($jenis['key']))
+@php($field = \App\Models\KategoriAset::KOLOM[$jenis['key']])
+<div x-data="assetBatch(@js($jenis), @js(\App\Http\Requests\AssetBatchRequest::MAX_TITIK), @js($field), @js($pilihanJenis !== []))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Catat beberapa {{ $jenis['nama'] }} di satu ruas jalan sekaligus" title="Tambah {{ $jenis['label'] }} per ruas jalan">
         <a href="{{ route("assets.{$jenis['key']}.create") }}" class="action-button">Tambah satu per satu</a>
     </x-page-header>
@@ -19,9 +20,8 @@
                 <x-searchable-select id="batch-desa" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" class="z-30" />
                 <x-searchable-select id="batch-sumber" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Cari sumber dana..." required error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" class="z-20" />
                 @if ($pilihanJenis)
-                    @php($field = $jenis['key'] === 'rambu' ? 'jenis_rambu' : 'jenis_apil')
                     <div>
-                        <label for="batch-jenis" class="field-label">Jenis {{ $jenis['key'] === 'rambu' ? 'rambu' : 'APIL' }} <span class="text-red-500">*</span></label>
+                        <label for="batch-jenis" class="field-label">Jenis {{ $jenis['label'] }} <span class="text-red-500">*</span></label>
                         <select id="batch-jenis" x-model="form.{{ $field }}" class="field-input" required>
                             <option value="">Pilih jenis</option>
                             @foreach ($pilihanJenis as $pilihan)
@@ -97,10 +97,10 @@
     </form>
 </div>
 <script>
-function assetBatch(jenis, maxPoints) {
+function assetBatch(jenis, maxPoints, kolomKategori, wajibKategori) {
     return {
         jenis, maxPoints,
-        form: { desa_id: '', sumber_dana_id: '', jenis_rambu: '', jenis_apil: '', alamat: '', tahun_anggaran: '', tanggal_pasang: '', status: 'baik' },
+        form: { desa_id: '', sumber_dana_id: '', [kolomKategori]: '', alamat: '', tahun_anggaran: '', tanggal_pasang: '', status: 'baik' },
         lookups: { desa: [], sumberDana: [] },
         points: [], markers: {}, nextId: 1, map: null,
         saving: false, locating: false, error: '', lookupError: '', locationError: '', fieldErrors: {},
@@ -171,8 +171,7 @@ function assetBatch(jenis, maxPoints) {
         clientErrors() {
             if (!this.form.desa_id) return { desa_id: 'Desa wajib dipilih.' };
             if (!this.form.sumber_dana_id) return { sumber_dana_id: 'Sumber dana wajib dipilih.' };
-            if (jenis.key === 'rambu' && !this.form.jenis_rambu) return { jenis_rambu: 'Jenis rambu wajib dipilih.' };
-            if (jenis.key === 'apil' && !this.form.jenis_apil) return { jenis_apil: 'Jenis APIL wajib dipilih.' };
+            if (wajibKategori && !this.form[kolomKategori]) return { [kolomKategori]: `Jenis ${jenis.label} wajib dipilih.` };
             if (!String(this.form.alamat).trim()) return { alamat: 'Ruas jalan wajib diisi.' };
             if (!this.points.length) return { titik: 'Tandai minimal satu titik aset di peta.' };
             return null;

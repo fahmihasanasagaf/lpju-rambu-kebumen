@@ -208,8 +208,7 @@ Field untuk tambah (`POST`):
 |---|---|
 | `desa_id` | wajib, id desa |
 | `sumber_dana_id` | wajib, id sumber dana |
-| `jenis_rambu` | wajib untuk rambu, salah satu kategori di `config/rambu-jenis.php` |
-| `jenis_apil` | wajib untuk APIL, salah satu jenis di `config/aset.php` |
+| `jenis_lpju`, `jenis_rambu`, `jenis_apil` | nama kategori dari `GET /api/kategori-aset` untuk jenis aset itu; wajib bila jenis aset tersebut sudah punya kategori |
 | `alamat` | wajib, maks. 255 |
 | `latitude`, `longitude` | opsional, angka koordinat |
 | `foto` | opsional, gambar maks. 2 MB |
@@ -351,18 +350,22 @@ Parameter:
 | `POST` / `PUT` / `DELETE` | `/api/kecamatan`, `/api/desa` | Admin |
 | `POST` / `PUT` | `/api/sumber-dana` | Admin, operator |
 | `DELETE` | `/api/sumber-dana/{id}` | Admin |
+| `GET` | `/api/kategori-aset` (opsional `?jenis=lpju`/`rambu`/`apil`) | Admin, operator |
+| `POST` / `PUT` / `DELETE` | `/api/kategori-aset`, `/api/kategori-aset/{id}` | Admin |
 
 | Data | Field |
 |---|---|
 | Kecamatan | `kode` (wajib, maks. 2, unik), `kecamatan` (wajib), `latitude`, `longitude` |
 | Desa | `kd_kec` (wajib, kode kecamatan), `desa` (wajib, maks. 64), `kd_desa` (maks. 4), `kec_dtks` (maks. 32), `latitude`, `longitude` |
 | Sumber dana | `nama_sumber` (wajib, maks. 255) |
+| Kategori aset | `jenis` (wajib, `lpju` / `rambu` / `apil`), `nama` (wajib, maks. 100, unik per jenis) |
 
 Penolakan `422` untuk menjaga keutuhan data:
 
 - Kecamatan yang masih punya desa tidak bisa dihapus, dan kodenya tidak bisa diubah.
 - Desa yang masih punya aset tidak bisa dihapus.
 - Sumber dana yang masih dipakai aset tidak bisa dihapus.
+- Kategori aset yang masih dipakai aset tidak bisa dihapus atau dipindah jenis. Mengganti namanya ikut mengganti nama pada aset.
 
 ---
 
