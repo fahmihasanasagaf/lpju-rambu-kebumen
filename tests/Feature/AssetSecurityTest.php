@@ -29,10 +29,10 @@ class AssetSecurityTest extends TestCase
     public function test_login_rate_limit(): void
     {
         Http::fake(['google.com/recaptcha/api/siteverify' => Http::response(['success' => true])]);
-        User::factory()->create(['email' => 'rate@example.test']);
+        User::factory()->create(['username' => 'rate']);
         for ($i = 0; $i < 5; $i++) {
-            $this->postJson('/api/login', ['email' => 'rate@example.test', 'password' => 'wrong', 'captcha_token' => 'x']);
-        } $this->postJson('/api/login', ['email' => 'rate@example.test', 'password' => 'wrong', 'captcha_token' => 'x'])->assertStatus(429);
+            $this->postJson('/api/login', ['username' => 'rate', 'password' => 'wrong', 'captcha_token' => 'x']);
+        } $this->postJson('/api/login', ['username' => 'rate', 'password' => 'wrong', 'captcha_token' => 'x'])->assertStatus(429);
     }
 
     public function test_aduan_rate_limit(): void

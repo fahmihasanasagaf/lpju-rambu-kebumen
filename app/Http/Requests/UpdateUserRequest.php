@@ -26,6 +26,7 @@ class UpdateUserRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'string', 'max:255'],
+            'username' => ['sometimes', 'string', 'min:3', 'max:50', 'alpha_dash:ascii', Rule::unique('users', 'username')->ignore($this->route('id'))],
             'email' => ['sometimes', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->route('id'))],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'role' => ['sometimes', Rule::in(['admin', 'operator'])],

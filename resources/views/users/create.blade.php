@@ -16,6 +16,11 @@
                     <input id="user-name" x-model="form.name" @input="error = ''" class="field-input" required>
                 </div>
                 <div>
+                    <label for="user-username" class="field-label">Username</label>
+                    <input id="user-username" x-model="form.username" @input="error = ''" class="field-input" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+                    <p class="mt-1 text-xs text-slate-500">Dipakai untuk login. 3–50 karakter: huruf, angka, - atau _.</p>
+                </div>
+                <div>
                     <label for="user-email" class="field-label">Email</label>
                     <input id="user-email" x-model="form.email" @input="error = ''" type="email" class="field-input" required>
                 </div>
@@ -26,7 +31,6 @@
                         <option value="operator">Operator</option>
                     </select>
                 </div>
-                <div class="hidden sm:block" aria-hidden="true"></div>
                 <x-password-input id="user-password" label="Kata sandi" model="form.password" autocomplete="new-password" hint="Minimal 8 karakter." />
                 <x-password-input id="user-confirm" label="Ulangi kata sandi" model="form.password_confirmation" autocomplete="new-password" />
             </div>
@@ -41,9 +45,10 @@
 function userCreate() {
     return {
         saving: false, error: '',
-        form: { name: '', email: '', password: '', password_confirmation: '', role: 'operator' },
+        form: { name: '', username: '', email: '', password: '', password_confirmation: '', role: 'operator' },
         clientError() {
             if (!this.form.name.trim()) return 'Nama wajib diisi.';
+            if (!/^[A-Za-z0-9_-]{3,50}$/.test(this.form.username)) return 'Username 3–50 karakter: huruf, angka, - atau _.';
             if (!this.form.email.includes('@')) return 'Email tidak valid.';
             if (this.form.password.length < 8) return 'Kata sandi minimal 8 karakter.';
             if (this.form.password !== this.form.password_confirmation) return 'Konfirmasi kata sandi tidak sama.';

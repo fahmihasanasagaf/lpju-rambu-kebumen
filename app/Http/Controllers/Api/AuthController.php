@@ -17,7 +17,7 @@ class AuthController extends Controller
 {
     public function login(LoginRequest $request, AuthService $auth): JsonResponse
     {
-        $user = $auth->attempt($request->validated('email'), $request->validated('password'));
+        $user = $auth->attempt($request->validated('username'), $request->validated('password'));
 
         return response()->json([
             'user' => UserService::output($user),

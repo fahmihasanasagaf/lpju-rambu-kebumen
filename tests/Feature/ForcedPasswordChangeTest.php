@@ -18,7 +18,7 @@ class ForcedPasswordChangeTest extends TestCase
     {
         Http::fake(['google.com/recaptcha/api/siteverify' => Http::response(['success' => true])]);
         $admin = User::factory()->create(['role' => 'admin']);
-        $operator = User::factory()->create(['role' => 'operator', 'email' => 'sari@dishub.test']);
+        $operator = User::factory()->create(['role' => 'operator', 'username' => 'sari']);
 
         $password = $this->actingAs($admin, 'web')->postJson("/users/{$operator->id}/reset-password")->assertOk()->json('password');
         $this->assertTrue($operator->fresh()->must_change_password);
@@ -26,7 +26,7 @@ class ForcedPasswordChangeTest extends TestCase
         $this->postJson('/logout');
         $this->app['auth']->forgetGuards();
 
-        $this->postJson('/login', ['email' => 'sari@dishub.test', 'password' => $password, 'captcha_token' => 'test-token'])
+        $this->postJson('/login', ['username' => 'sari', 'password' => $password, 'captcha_token' => 'test-token'])
             ->assertOk()
             ->assertJsonPath('redirect', route('account.password'))
             ->assertJsonPath('user.must_change_password', true);
@@ -48,7 +48,7 @@ class ForcedPasswordChangeTest extends TestCase
         $operator = User::factory()->create(['role' => 'operator', 'password' => 'lama12345']);
         $operator->forceFill(['must_change_password' => true])->save();
 
-        $token = $this->postJson('/api/login', ['email' => $operator->email, 'password' => 'lama12345', 'captcha_token' => 'test-token'])
+        $token = $this->postJson('/api/login', ['username' => $operator->username, 'password' => 'lama12345', 'captcha_token' => 'test-token'])
             ->assertOk()->assertJsonPath('user.must_change_password', true)->json('token');
         $api = $this->withHeader('Authorization', "Bearer {$token}");
 

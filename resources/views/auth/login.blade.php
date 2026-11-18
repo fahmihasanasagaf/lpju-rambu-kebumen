@@ -11,9 +11,9 @@
     <form @submit.prevent="submit" class="login-reveal" style="--d: 2" novalidate>
         <div class="grid gap-4">
             <div>
-                <label for="email" class="field-label">Email kerja</label>
-                <input id="email" name="email" type="email" x-model="email" @input="delete fieldErrors.email" autocomplete="email" required class="field-input" :class="fieldErrors.email && 'auth-input--invalid'" :aria-invalid="Boolean(fieldErrors.email)" aria-describedby="email-error" placeholder="nama@instansi.go.id">
-                <p id="email-error" x-cloak x-show="fieldErrors.email" class="field-error" x-text="fieldErrors.email"></p>
+                <label for="username" class="field-label">Username</label>
+                <input id="username" name="username" type="text" x-model="username" @input="delete fieldErrors.username" autocomplete="username" autocapitalize="none" spellcheck="false" required class="field-input" :class="fieldErrors.username && 'auth-input--invalid'" :aria-invalid="Boolean(fieldErrors.username)" aria-describedby="username-error" placeholder="Username akun petugas">
+                <p id="username-error" x-cloak x-show="fieldErrors.username" class="field-error" x-text="fieldErrors.username"></p>
             </div>
             <div>
                 <x-password-input id="password" label="Kata sandi" model="password" autocomplete="current-password" error="fieldErrors.password" x-on:input="delete fieldErrors.password" x-on:keydown="detectCapsLock($event)" x-on:keyup="detectCapsLock($event)" x-on:blur="capsLock = false" />
@@ -42,7 +42,7 @@
 
     function loginForm() {
         return {
-            email: '',
+            username: '',
             password: '',
             captchaToken: '',
             loading: false,
@@ -73,7 +73,7 @@
                         return;
                     }
                     const response = await window.axios.post('/login', {
-                        email: String(this.email),
+                        username: String(this.username).trim(),
                         password: String(this.password),
                         captcha_token: this.captchaToken,
                     });

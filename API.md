@@ -71,7 +71,7 @@ dari request `PUT`. Path foto yang dikembalikan relatif terhadap `/storage/`, mi
 
 | Metode | Endpoint | Akses | Keterangan |
 |---|---|---|---|
-| `POST` | `/api/login` | Publik, 5x/menit per email+IP | Masuk dan mendapatkan token |
+| `POST` | `/api/login` | Publik, 5x/menit per username+IP | Masuk dan mendapatkan token |
 | `POST` | `/api/logout` | Login | Mencabut token yang sedang dipakai |
 | `GET` | `/api/user` | Login | Data pengguna yang sedang login |
 | `PUT` | `/api/password` | Admin, operator | Mengganti kata sandi sendiri |
@@ -81,14 +81,14 @@ dari request `PUT`. Path foto yang dikembalikan relatif terhadap `/storage/`, mi
 | Field | Aturan |
 |---|---|
 | `captcha_token` | wajib, token reCAPTCHA v2 dari widget |
-| `email` | wajib, email |
+| `username` | wajib |
 | `password` | wajib |
 
 ```json
-{ "user": { "id": 1, "name": "Admin", "email": "admin@example.com", "role": "admin" }, "token": "1|abc..." }
+{ "user": { "id": 1, "name": "Admin", "username": "admin", "email": "admin@example.com", "role": "admin" }, "token": "1|abc..." }
 ```
 
-Email atau kata sandi yang salah dibalas `422` dengan `errors.email`.
+Username atau kata sandi yang salah dibalas `422` dengan `errors.username`.
 
 **`PUT /api/password`**
 
@@ -350,7 +350,7 @@ Penolakan `422` untuk menjaga keutuhan data:
 |---|---|---|
 | `GET` | `/api/admin/users` | Daftar pengguna |
 | `GET` | `/api/admin/users/{id}` | Detail pengguna |
-| `POST` | `/api/admin/users` | `name`, `email` (unik), `password` + `password_confirmation` (min. 8), `role` (`admin` / `operator`) |
+| `POST` | `/api/admin/users` | `name`, `username` (unik, 3–50 huruf/angka/`-`/`_`), `email` (unik), `password` + `password_confirmation` (min. 8), `role` (`admin` / `operator`) |
 | `PUT` | `/api/admin/users/{id}` | Field yang sama, semuanya opsional |
 | `POST` | `/api/admin/users/{id}/reset-password` | Membuat kata sandi acak yang mudah dibaca |
 | `DELETE` | `/api/admin/users/{id}` | Menghapus pengguna |

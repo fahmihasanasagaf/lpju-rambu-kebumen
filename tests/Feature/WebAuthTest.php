@@ -49,18 +49,25 @@ class WebAuthTest extends TestCase
         ]);
 
         $response = $this->postJson('/login', [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'password123',
             'captcha_token' => 'test-token',
         ]);
 
         $response->assertOk()
             ->assertJsonPath('redirect', route('dashboard'))
-            ->assertJsonPath('user.email', $user->email)
+            ->assertJsonPath('user.username', $user->username)
             ->assertJsonMissingPath('token')
             ->assertJsonMissingPath('user.password');
         $this->assertAuthenticatedAs($user, 'web');
         $this->assertSame(0, $user->tokens()->count());
+
+        // Login hanya dengan username; email tidak lagi diterima.
+        $this->postJson('/logout');
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/login', ['username' => $user->email, 'password' => 'password123', 'captcha_token' => 'test-token'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['username']);
+        $this->postJson('/login', ['username' => $user->username, 'password' => 'password123', 'captcha_token' => 'test-token'])->assertOk();
 
         foreach (['/dashboard', '/history', '/assets/lpju', '/assets/rambu', '/complaints', '/assets/map'] as $uri) {
             $this->get($uri)->assertOk();
@@ -79,13 +86,13 @@ class WebAuthTest extends TestCase
         ]);
 
         $response = $this->postJson('/login', [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'wrong-password',
             'captcha_token' => 'test-token',
         ]);
 
         $response->assertUnprocessable()
-            ->assertJsonValidationErrors(['email']);
+            ->assertJsonValidationErrors(['username']);
         $this->assertGuest('web');
         $this->get('/dashboard')->assertRedirect('/login');
     }
@@ -95,7 +102,7 @@ class WebAuthTest extends TestCase
         Http::fake(['google.com/recaptcha/api/siteverify' => Http::failedConnection()]);
         $user = User::factory()->create(['password' => 'password123', 'role' => 'operator']);
 
-        $this->postJson('/login', ['email' => $user->email, 'password' => 'password123', 'captcha_token' => 'test-token'])
+        $this->postJson('/login', ['username' => $user->username, 'password' => 'password123', 'captcha_token' => 'test-token'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['captcha_token']);
         $this->assertGuest('web');
@@ -112,7 +119,7 @@ class WebAuthTest extends TestCase
         ]);
 
         $response = $this->postJson('/login', [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'password123',
         ]);
 
@@ -141,13 +148,13 @@ class WebAuthTest extends TestCase
         Http::fake(['google.com/recaptcha/api/siteverify' => Http::response(['success' => true])]);
         $user = User::factory()->create(['password' => 'password123', 'role' => 'operator']);
 
-        $token = $this->postJson('/api/login', ['email' => $user->email, 'password' => 'password123', 'captcha_token' => 'test-token'])
+        $token = $this->postJson('/api/login', ['username' => $user->username, 'password' => 'password123', 'captcha_token' => 'test-token'])
             ->assertOk()
             ->assertJsonMissingPath('user.password')
             ->json('token');
         $this->assertGuest('web');
-        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'salah', 'captcha_token' => 'test-token'])
-            ->assertUnprocessable()->assertJsonValidationErrors(['email']);
+        $this->postJson('/api/login', ['username' => $user->username, 'password' => 'salah', 'captcha_token' => 'test-token'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['username']);
 
         $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/api/user')->assertOk()->assertJsonPath('id', $user->id);
         $this->withHeader('Authorization', 'Bearer '.$token)->postJson('/api/logout')->assertOk();

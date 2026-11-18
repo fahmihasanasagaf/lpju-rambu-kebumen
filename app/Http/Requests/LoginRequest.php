@@ -27,7 +27,7 @@ class LoginRequest extends FormRequest
     {
         return [
             'captcha_token' => ['required', 'string', new Recaptcha($this->ip())],
-            'email' => ['required', 'string', 'email'],
+            'username' => ['required', 'string', 'max:50'],
             'password' => ['required', 'string'],
         ];
     }

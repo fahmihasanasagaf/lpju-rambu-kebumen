@@ -7,20 +7,20 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Pencocokan email dan kata sandi petugas. Web\AuthController lalu membuka sesi,
+ * Pencocokan username dan kata sandi petugas. Web\AuthController lalu membuka sesi,
  * sedangkan Api\AuthController membuat token.
  */
 class AuthService
 {
     /**
-     * @throws ValidationException bila email atau kata sandi salah (pesan sama agar email terdaftar tidak bisa ditebak)
+     * @throws ValidationException bila username atau kata sandi salah (pesan sama agar username terdaftar tidak bisa ditebak)
      */
-    public function attempt(string $email, string $password): User
+    public function attempt(string $username, string $password): User
     {
-        $user = User::where('email', $email)->first();
+        $user = User::where('username', $username)->first();
 
         if (! $user || ! Hash::check($password, $user->password)) {
-            throw ValidationException::withMessages(['email' => ['Email atau password salah.']]);
+            throw ValidationException::withMessages(['username' => ['Username atau kata sandi salah.']]);
         }
 
         return $user;

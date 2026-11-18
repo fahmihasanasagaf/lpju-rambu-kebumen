@@ -24,7 +24,7 @@ class AuthController extends Controller
 
     public function store(LoginRequest $request, AuthService $auth): JsonResponse
     {
-        $user = $auth->attempt($request->validated('email'), $request->validated('password'));
+        $user = $auth->attempt($request->validated('username'), $request->validated('password'));
 
         Auth::guard('web')->login($user);
 

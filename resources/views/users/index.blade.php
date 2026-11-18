@@ -18,12 +18,13 @@
         <div class="overflow-x-auto">
             <table class="w-full min-w-[700px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
-                    <tr><th class="px-5 py-3">Nama</th><th class="px-5 py-3">Email</th><th class="px-5 py-3">Role</th><th class="px-5 py-3 text-right">Aksi</th></tr>
+                    <tr><th class="px-5 py-3">Nama</th><th class="px-5 py-3">Username</th><th class="px-5 py-3">Email</th><th class="px-5 py-3">Role</th><th class="px-5 py-3 text-right">Aksi</th></tr>
                 </thead>
                 <tbody class="divide-y divide-border">
                     <template x-for="user in users" :key="user.id">
                         <tr>
                             <td class="px-5 py-4 font-semibold text-navy-900"><span x-text="user.name"></span> <span x-show="isMe(user)" class="ml-1 text-xs font-medium text-slate-500">(Anda)</span></td>
+                            <td class="px-5 py-4 font-medium text-slate-700" x-text="user.username"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="user.email"></td>
                             <td class="px-5 py-4"><span class="rounded-full bg-teal-100 px-2.5 py-1 text-xs font-medium uppercase text-teal-800" x-text="user.role"></span></td>
                             <td class="px-5 py-4 text-right">

@@ -31,11 +31,11 @@ class UserService
     /**
      * Bentuk data pengguna yang boleh keluar: tanpa kata sandi maupun token.
      *
-     * @return array{id: int, name: string, email: string, role: string, must_change_password: bool, created_at: mixed, updated_at: mixed}
+     * @return array{id: int, name: string, username: string, email: string, role: string, must_change_password: bool, created_at: mixed, updated_at: mixed}
      */
     public static function output(User $user): array
     {
-        return [...$user->only(['id', 'name', 'email', 'role', 'created_at', 'updated_at']), 'must_change_password' => (bool) $user->must_change_password];
+        return [...$user->only(['id', 'name', 'username', 'email', 'role', 'created_at', 'updated_at']), 'must_change_password' => (bool) $user->must_change_password];
     }
 
     /**
@@ -47,7 +47,7 @@ class UserService
     }
 
     /**
-     * @param  array{name: string, email: string, password: string, role: string}  $data
+     * @param  array{name: string, username: string, email: string, password: string, role: string}  $data
      */
     public function create(array $data): User
     {

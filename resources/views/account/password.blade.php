@@ -10,7 +10,7 @@
     <x-alert message="error" class="mb-5" />
 
     <form @submit.prevent="submit()" class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6" novalidate>
-        <p class="text-sm text-slate-600">Masuk sebagai <strong class="text-navy-900" x-text="$store.auth.user?.email || '-'"></strong>. Setelah diganti, login di perangkat lain akan diakhiri; perangkat ini tetap masuk.</p>
+        <p class="text-sm text-slate-600">Masuk sebagai <strong class="text-navy-900" x-text="$store.auth.user?.username || '-'"></strong>. Setelah diganti, login di perangkat lain akan diakhiri; perangkat ini tetap masuk.</p>
         <div class="mt-5 grid gap-4">
             <x-password-input id="current-password" label="Kata sandi saat ini" model="form.current_password" autocomplete="current-password" error="fieldErrors.current_password" />
             <x-password-input id="new-password" label="Kata sandi baru" model="form.password" autocomplete="new-password" hint="Minimal 8 karakter dan berbeda dari kata sandi saat ini." error="fieldErrors.password" />

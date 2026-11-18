@@ -24,10 +24,12 @@ class UserAccountWebRoutesTest extends TestCase
         $this->actingAs($admin, 'web');
 
         $this->getJson('/users/data')->assertOk()->assertJsonMissingPath('0.password');
-        $id = $this->postJson('/users', ['name' => 'Budi', 'email' => 'budi@dishub.test', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123', 'role' => 'operator'])
+        $id = $this->postJson('/users', ['name' => 'Budi', 'username' => 'budi', 'email' => 'budi@dishub.test', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123', 'role' => 'operator'])
             ->assertCreated()->assertJsonPath('message', 'Pengguna Budi berhasil ditambahkan.')->json('id');
-        $this->postJson('/users', ['name' => 'Ganda', 'email' => 'budi@dishub.test', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123', 'role' => 'operator'])
-            ->assertUnprocessable()->assertJsonValidationErrors(['email']);
+        $this->postJson('/users', ['name' => 'Ganda', 'username' => 'budi', 'email' => 'budi@dishub.test', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123', 'role' => 'operator'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['username', 'email']);
+        $this->postJson('/users', ['name' => 'Ganda', 'username' => 'ganda dishub', 'email' => 'ganda@dishub.test', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123', 'role' => 'operator'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['username']);
 
         $password = $this->postJson("/users/{$id}/reset-password")->assertOk()->json('password');
         $this->assertTrue(Hash::check($password, User::find($id)->password));
