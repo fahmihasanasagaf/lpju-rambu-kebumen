@@ -1,7 +1,7 @@
 @php($isAdmin = auth()->user()?->role === 'admin')
 <div x-data="{ open: false }" @keydown.escape.window="open = false" @open-mobile-menu.window="open = true">
-<aside id="mobile-sidebar" class="fixed inset-y-0 left-0 z-[90] flex w-72 -translate-x-full flex-col bg-navy-900 text-white transition-transform duration-200 lg:translate-x-0" :class="{ 'translate-x-0': open }" aria-label="Navigasi utama">
-    <div class="flex h-20 items-center gap-3 border-b border-white/10 pl-[4.5rem] pr-6 lg:px-6">
+<aside id="mobile-sidebar" class="fixed inset-y-0 left-0 z-[90] flex w-72 -translate-x-full flex-col bg-navy-900 text-white transition-transform duration-200 xl:translate-x-0" :class="{ 'translate-x-0': open }" aria-label="Navigasi utama">
+    <div class="flex h-20 items-center gap-3 border-b border-white/10 pl-[4.5rem] pr-6 xl:px-6">
         <div class="flex h-10 w-10 items-center justify-center overflow-hidden text-lg font-bold text-navy-950">
             <img src="{{ asset('images/logo-kabupaten-kebumen.png') }}" alt="Logo Kabupaten Kebumen" class="h-full w-full object-contain">
         </div>
@@ -66,8 +66,8 @@
         </button>
     </div>
 </aside>
-<div x-show="open" x-cloak x-transition.opacity @click="open = false" @keydown.escape.window="open = false" class="fixed inset-0 z-[85] bg-navy-950/60 lg:hidden" aria-hidden="true"></div>
-<div class="lg:hidden">
+<div x-show="open" x-cloak x-transition.opacity @click="open = false" @keydown.escape.window="open = false" class="fixed inset-0 z-[85] bg-navy-950/60 xl:hidden" aria-hidden="true"></div>
+<div class="xl:hidden">
     <button type="button" @click="open = !open" class="fixed left-4 top-4 z-[100] flex h-11 w-11 items-center justify-center rounded-lg bg-navy-900 text-white shadow-lg" aria-label="Buka navigasi" :aria-expanded="open.toString()" aria-controls="mobile-sidebar">
         <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
     </button>

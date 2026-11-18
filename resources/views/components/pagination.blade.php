@@ -49,6 +49,14 @@
             </template>
         </span>
     @endif
+    @unless ($compact)
+        {{-- Data ribuan (ratusan halaman): langsung ke nomor halaman tertentu. --}}
+        <label x-show="{{ $last }} > 7" class="pagination__jump">
+            <span>Ke halaman</span>
+            <input type="number" inputmode="numeric" min="1" :max="{{ $last }}" :placeholder="{{ $page }}" class="pagination__jump-input" :disabled="{{ $loading }}"
+                   @keydown.enter.prevent="const target = Math.min(Math.max(parseInt($event.target.value, 10) || {{ $page }}, 1), {{ $last }}); $event.target.value = ''; target !== {{ $page }} && {{ $call('target') }}">
+        </label>
+    @endunless
     <button type="button" class="pagination__step" :disabled="{{ $page }} >= {{ $last }} || {{ $loading }}" @click="{{ $call("{$page} + 1") }}" aria-label="Berikutnya">
         @unless ($compact)<span class="pagination__step-label">Berikutnya</span>@endunless<span aria-hidden="true">›</span>
     </button>

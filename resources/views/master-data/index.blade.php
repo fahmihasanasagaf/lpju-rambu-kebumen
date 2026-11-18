@@ -22,7 +22,7 @@
             <input x-model="search" type="search" class="field-input sm:max-w-xs" :placeholder="`Cari ${tabs[tab].singular}...`" aria-label="Cari master data">
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[640px] text-left text-sm">
+            <table class="data-table w-full min-w-[640px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
                         <template x-for="column in tabs[tab].columns" :key="column.label">

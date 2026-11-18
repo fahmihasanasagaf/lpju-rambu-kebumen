@@ -349,6 +349,19 @@
 .auth-form-mark:has(img) { width: auto; height: auto; padding: 0; overflow: visible; background: transparent; }
 .auth-form-mark img { display: block; width: auto; height: 2.25rem; max-width: none; }
 
+/* Tabel panel: di layar sempit (proyektor, laptop Windows dengan skala 125-150%) tabel digeser ke samping,
+   tetapi kolom pertama (kode/nama) dan kolom terakhir (biasanya Aksi) tetap terlihat. */
+.data-table :is(th, td):is(:first-child, :last-child) { position: sticky; z-index: 1; background-color: #fff; }
+.data-table :is(th, td):first-child { left: 0; }
+.data-table :is(th, td):last-child { right: 0; }
+.data-table :is(thead, tfoot) :is(th, td):is(:first-child, :last-child) { background-color: #f8fafc; }
+.data-table tbody tr:hover > :is(th, td):is(:first-child, :last-child) { background-color: #f8fafc; }
+/* Garis pemisah kolom yang menempel hanya di layar yang tabelnya mungkin perlu digeser. */
+@media (max-width: 1439px) {
+    .data-table :is(th, td):first-child { box-shadow: inset -1px 0 0 #e2e8f0; }
+    .data-table :is(th, td):last-child { box-shadow: inset 1px 0 0 #e2e8f0; }
+}
+
 /* Keep the internal footer at the bottom after short content and below long content.
    On phones the fixed bottom navigation (4rem + 0.25rem padding + 1px border) sits below it. */
 .app-shell { min-height: 100dvh; }
@@ -710,6 +723,9 @@
 .pagination__page.is-current { background: #0f172a; color: #fff; cursor: default; opacity: 1; }
 .pagination__gap { padding: 0 0.25rem; color: #94a3b8; }
 .pagination__summary { color: #64748b; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.pagination__jump { display: none; align-items: center; gap: 0.4rem; color: #64748b; font-size: 0.75rem; white-space: nowrap; }
+.pagination__jump-input { width: 4.25rem; min-height: 2.25rem; padding: 0 0.5rem; border: 1px solid var(--color-border); border-radius: 0.55rem; color: #0f172a; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+@media (min-width: 640px) { .pagination__jump { display: inline-flex; } }
 @media (min-width: 640px) { .pagination__pages { display: flex; } .pagination__summary--mobile { display: none; } }
 .pagination--compact { padding: 0.5rem 0 0; border-top: 0; justify-content: flex-end; gap: 0.5rem; }
 .pagination--compact .pagination__step { min-height: 2rem; padding: 0 0.6rem; }

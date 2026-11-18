@@ -47,7 +47,7 @@
             <p class="mt-1 text-xs text-slate-500" x-text="rangeLabel"></p>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[980px] text-left text-sm">
+            <table class="data-table w-full min-w-[980px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr><th class="px-5 py-3">Kode</th><th class="px-5 py-3">Jenis</th><th class="px-5 py-3">Alamat</th><th class="px-5 py-3">Kecamatan</th><th class="px-5 py-3">Tahun</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Aksi</th></tr>
                 </thead>

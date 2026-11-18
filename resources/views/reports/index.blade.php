@@ -64,7 +64,7 @@
             <p class="text-xs text-slate-500" x-text="periodLabel"></p>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[960px] text-left text-sm">
+            <table class="data-table w-full min-w-[960px] text-left text-sm">
                 <caption class="sr-only" x-text="applied.type === 'kondisi' ? 'Jumlah aset per wilayah menurut kondisi' : 'Jumlah pemasangan dan aktivitas perbaikan aset per wilayah'"></caption>
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr>

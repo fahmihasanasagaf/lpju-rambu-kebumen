@@ -47,7 +47,7 @@
             <span x-show="loading" class="text-xs text-slate-500">Memuat...</span>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[850px] text-left text-sm">
+            <table class="data-table w-full min-w-[850px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr><th class="px-5 py-3">Kode</th>@if ($jenis['key'] === 'apil')<th class="px-5 py-3">Jenis</th>@endif<th class="px-5 py-3">Lokasi</th><th class="px-5 py-3">Kecamatan</th><th class="px-5 py-3">Tahun</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Aksi</th></tr>
                 </thead>

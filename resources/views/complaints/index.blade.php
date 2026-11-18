@@ -24,7 +24,7 @@
             <p class="mt-1 text-xs text-slate-500" x-text="loading ? 'Memuat aduan...' : rangeLabel"></p>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[800px] text-left text-sm">
+            <table class="data-table w-full min-w-[800px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr><th class="px-5 py-3">Kode</th><th class="px-5 py-3">Aset</th><th class="px-5 py-3">Lokasi</th><th class="px-5 py-3">Tanggal</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Aksi</th></tr>
                 </thead>

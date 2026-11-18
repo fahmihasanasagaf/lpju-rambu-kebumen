@@ -16,7 +16,7 @@
             <p class="mt-1 text-xs text-slate-500" x-text="`${users.length} pengguna`"></p>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[700px] text-left text-sm">
+            <table class="data-table w-full min-w-[700px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr><th class="px-5 py-3">Nama</th><th class="px-5 py-3">Username</th><th class="px-5 py-3">Email</th><th class="px-5 py-3">Role</th><th class="px-5 py-3 text-right">Aksi</th></tr>
                 </thead>

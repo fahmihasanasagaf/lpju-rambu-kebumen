@@ -50,7 +50,7 @@
             <p class="mt-1 text-xs text-slate-500" x-text="loading ? 'Memuat...' : rangeLabel"></p>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[850px] text-left text-sm">
+            <table class="data-table w-full min-w-[850px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr><th class="px-5 py-3">Aset</th><th class="px-5 py-3">Perubahan status</th><th class="px-5 py-3">Keterangan</th><th class="px-5 py-3">Petugas</th><th class="px-5 py-3">Tanggal</th></tr>
                 </thead>
