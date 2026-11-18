@@ -314,6 +314,8 @@ function publicAssetDirectory() {
                     zoomControl: false,
                 });
                 window.Leaflet.control.zoom({ position: 'bottomright' }).addTo(map);
+                // Kredit OpenStreetMap wajib tampil (lisensi peta); awalan "Leaflet" tidak wajib, jadi dihapus agar ringkas di HP.
+                map.attributionControl.setPrefix(false);
                 window.Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     maxZoom: 19,
                     attribution: '&copy; OpenStreetMap contributors',

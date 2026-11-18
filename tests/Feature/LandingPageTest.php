@@ -364,7 +364,7 @@ JS;
             .'matchMedia: (q) => ({ matches: REDUCED && q.includes("reduce") }),'
             .'setTimeout: (fn) => fn(),'
             .'requestAnimationFrame: (fn) => { frames += 1; fakeNow += 15; fn(); if (frames === 2) firstFrameLpju = stateRef.display.lpju; },'
-            .'Leaflet: { map: () => ({ setView() {}, fitBounds() {}, invalidateSize() {} }), control: { zoom: () => ({ addTo() {} }) }, tileLayer: () => ({ addTo() { return this; } }), layerGroup: () => ({ clearLayers() {}, addTo() { return this; } }), latLngBounds: (points) => points, marker: () => ({ bindTooltip() { return this; }, bindPopup() { return this; }, addTo() { return this; } }), polygon: (rings, options) => { outsidePolygons.push({ rings, options }); return { addTo() { return this; } }; }, geoJSON: (geojson, options) => { boundaryLines.push({ geojson, options }); return { addTo() { return this; } }; } },'
+            .'Leaflet: { map: () => ({ setView() {}, fitBounds() {}, invalidateSize() {}, attributionControl: { setPrefix() {} } }), control: { zoom: () => ({ addTo() {} }) }, tileLayer: () => ({ addTo() { return this; } }), layerGroup: () => ({ clearLayers() {}, addTo() { return this; } }), latLngBounds: (points) => points, marker: () => ({ bindTooltip() { return this; }, bindPopup() { return this; }, addTo() { return this; } }), polygon: (rings, options) => { outsidePolygons.push({ rings, options }); return { addTo() { return this; } }; }, geoJSON: (geojson, options) => { boundaryLines.push({ geojson, options }); return { addTo() { return this; } }; } },'
             .'axios: { get: (url) => {'
             .'if (FAILS) return Promise.reject(new Error("network"));'
             .'requested.push(url);'
