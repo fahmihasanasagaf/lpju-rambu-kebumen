@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Validasi kategori aset, dipakai Web\KategoriAsetController dan Api\KategoriAsetController.
+ * Sub-kategori hanya satu tingkat: induk harus kategori utama dengan jenis aset yang sama.
  */
 class KategoriAsetRequest extends FormRequest
 {
@@ -27,12 +28,13 @@ class KategoriAsetRequest extends FormRequest
     {
         $required = $this->isMethod('POST') ? 'required' : 'sometimes';
         $current = $this->route('kategori_aset');
-        $currentId = $current instanceof KategoriAset ? $current->id : $current;
-        $jenis = $this->input('jenis', $current instanceof KategoriAset ? $current->jenis : KategoriAset::find($currentId)?->jenis);
+        $current = $current instanceof KategoriAset ? $current : KategoriAset::find($current);
+        $jenis = $this->input('jenis', $current?->jenis);
 
         return [
             'jenis' => [$required, Rule::in(array_keys(KategoriAset::KOLOM))],
-            'nama' => [$required, 'string', 'max:100', Rule::unique('kategori_aset', 'nama')->where('jenis', $jenis)->ignore($currentId)],
+            'induk_id' => ['nullable', 'integer', Rule::exists('kategori_aset', 'id')->where('jenis', $jenis)->whereNull('induk_id'), Rule::notIn(array_filter([$current?->id]))],
+            'nama' => [$required, 'string', 'max:100', Rule::unique('kategori_aset', 'nama')->where('jenis', $jenis)->ignore($current?->id)],
         ];
     }
 
@@ -43,6 +45,8 @@ class KategoriAsetRequest extends FormRequest
     {
         return [
             'nama.unique' => 'Kategori dengan nama ini sudah ada untuk jenis aset tersebut.',
+            'induk_id.exists' => 'Induk harus kategori utama dengan jenis aset yang sama.',
+            'induk_id.not_in' => 'Kategori tidak bisa menjadi induk dirinya sendiri.',
         ];
     }
 }

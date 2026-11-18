@@ -19,18 +19,7 @@
             <div class="mt-5 grid gap-4">
                 <x-searchable-select id="batch-desa" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" class="z-30" />
                 <x-searchable-select id="batch-sumber" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Cari sumber dana..." required error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" class="z-20" />
-                @if ($pilihanJenis)
-                    <div>
-                        <label for="batch-jenis" class="field-label">Jenis {{ $jenis['label'] }} <span class="text-red-500">*</span></label>
-                        <select id="batch-jenis" x-model="form.{{ $field }}" class="field-input" required>
-                            <option value="">Pilih jenis</option>
-                            @foreach ($pilihanJenis as $pilihan)
-                                <option value="{{ $pilihan }}">{{ $pilihan }}</option>
-                            @endforeach
-                        </select>
-                        <p x-show="fieldErrors.{{ $field }}" class="field-error" x-text="fieldErrors.{{ $field }}"></p>
-                    </div>
-                @endif
+                <x-kategori-select :jenis="$jenis['key']" :label="$jenis['label']" model="form.{{ $field }}" error="fieldErrors.{{ $field }}" />
                 <div>
                     <label for="batch-alamat" class="field-label">Ruas jalan / alamat <span class="text-red-500">*</span></label>
                     <input id="batch-alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Jl. Pemuda" required>

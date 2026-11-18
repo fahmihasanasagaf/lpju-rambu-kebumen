@@ -223,7 +223,7 @@ class AssetSecurityTest extends TestCase
 
     private function payload(array $x = []): array
     {
-        return array_merge(['desa_id' => Desa::first()->id, 'sumber_dana_id' => SumberDana::first()->id, 'alamat' => 'Jalan', 'latitude' => -6.2, 'longitude' => 106.8, 'status' => 'baik'], $x);
+        return array_merge(['desa_id' => Desa::first()->id, 'sumber_dana_id' => SumberDana::first()->id, 'alamat' => 'Jalan', 'latitude' => -6.2, 'longitude' => 106.8, 'status' => 'baik', 'jenis_lpju' => 'Biasa'], $x);
     }
 
     private function rambu(array $x = []): Rambu

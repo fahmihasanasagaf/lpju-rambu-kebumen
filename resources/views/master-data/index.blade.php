@@ -101,7 +101,7 @@
                 <div class="grid gap-4">
                     <div>
                         <label for="md-kategori-jenis" class="field-label">Jenis aset <span class="text-red-500">*</span></label>
-                        <select id="md-kategori-jenis" x-model="form.jenis" class="field-input" :disabled="editingId && form.jumlah_aset > 0">
+                        <select id="md-kategori-jenis" x-model="form.jenis" @change="form.induk_id = ''" class="field-input" :disabled="editingId && form.jumlah_aset > 0">
                             <option value="">Pilih jenis aset</option>
                             <template x-for="[key, label] in assetTypes" :key="key">
                                 <option :value="key" x-text="label" :selected="form.jenis === key"></option>
@@ -111,8 +111,19 @@
                         <p x-show="fieldErrors.jenis" class="field-error" x-text="fieldErrors.jenis"></p>
                     </div>
                     <div>
+                        <label for="md-kategori-induk" class="field-label">Termasuk kategori (opsional)</label>
+                        <select id="md-kategori-induk" x-model="form.induk_id" class="field-input" :disabled="!form.jenis">
+                            <option value="">Tidak ada — kategori utama</option>
+                            <template x-for="row in indukOptions" :key="row.id">
+                                <option :value="String(row.id)" x-text="row.nama" :selected="String(row.id) === String(form.induk_id)"></option>
+                            </template>
+                        </select>
+                        <p class="mt-1 text-xs text-slate-500">Isi untuk membuat sub-kategori, misalnya "3 in 1" di dalam "Panel surya". Di form aset, sub-kategori muncul setelah kategori utamanya dipilih.</p>
+                        <p x-show="fieldErrors.induk_id" class="field-error" x-text="fieldErrors.induk_id"></p>
+                    </div>
+                    <div>
                         <label for="md-kategori-nama" class="field-label">Nama kategori <span class="text-red-500">*</span></label>
-                        <input id="md-kategori-nama" x-model="form.nama" maxlength="100" class="field-input" placeholder="Contoh: Rambu bencana alam">
+                        <input id="md-kategori-nama" x-model="form.nama" maxlength="100" class="field-input" placeholder="Contoh: Rambu bencana alam atau 3 in 1">
                         <p class="mt-1 text-xs text-slate-500">Muncul sebagai pilihan "Jenis" di form tambah aset. Mengganti nama ikut mengganti nama pada aset yang sudah memakainya.</p>
                         <p x-show="fieldErrors.nama" class="field-error" x-text="fieldErrors.nama"></p>
                     </div>
@@ -181,12 +192,13 @@ function masterData() {
                 hint: 'Pilihan jenis untuk LPJU, rambu, dan APIL (misalnya Rambu bencana alam). Kategori yang masih dipakai aset tidak dapat dihapus.',
                 columns: [
                     { label: 'Jenis aset', value: (row) => ({ lpju: 'LPJU', rambu: 'Rambu', apil: 'APIL' })[row.jenis] || row.jenis },
-                    { label: 'Kategori', value: (row) => row.nama, strong: true },
+                    { label: 'Kategori', value: (row) => (row.induk ? `↳ ${row.nama}` : row.nama), strong: true },
+                    { label: 'Termasuk', value: (row) => row.induk },
                     { label: 'Jumlah aset', value: (row) => String(row.jumlah_aset ?? 0) },
                 ],
-                search: (row) => `${row.jenis} ${row.nama}`,
-                label: (row) => `kategori ${row.nama}`,
-                empty: { jenis: '', nama: '' },
+                search: (row) => `${row.jenis} ${row.induk || ''} ${row.nama}`,
+                label: (row) => `kategori ${row.induk ? `${row.induk} ${row.nama}` : row.nama}`,
+                empty: { jenis: '', induk_id: '', nama: '' },
             },
         },
         assetTypes: [['lpju', 'LPJU'], ['rambu', 'Rambu'], ['apil', 'APIL']],
@@ -214,6 +226,8 @@ function masterData() {
         get lastPage() { return Math.max(1, Math.ceil(this.filtered.length / this.perPage)); },
         get pageRows() { return this.filtered.slice((this.page - 1) * this.perPage, this.page * this.perPage); },
         get tabOptions() { return Object.entries(this.tabs).map(([key, config]) => ({ value: key, label: `${config.title} (${this.lists[key].length})` })); },
+        // Induk sub-kategori: kategori utama dengan jenis aset yang sama, selain kategori yang sedang diubah.
+        get indukOptions() { return this.lists.kategori.filter((row) => row.jenis === this.form.jenis && !row.induk_id && row.id !== this.editingId); },
         get kecamatanOptions() { return this.lists.kecamatan.map((row) => ({ value: row.kode, label: row.kecamatan })); },
         async init() {
             const tab = new URLSearchParams(location.search).get('tab');

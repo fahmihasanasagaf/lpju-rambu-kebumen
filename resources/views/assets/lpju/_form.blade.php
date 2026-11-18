@@ -15,19 +15,7 @@
                 <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
                 <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Cari sumber dana..." required error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
                 {{-- Kategori dari Master data > Kategori aset; muncul dan wajib setelah jenis aset ini punya kategori. --}}
-                @if ($kategori)
-                    <div class="sm:col-span-2">
-                        <label for="{{ $kolomKategori }}" class="field-label">Jenis {{ $jenis['label'] }} <span class="text-red-500">*</span></label>
-                        <select id="{{ $kolomKategori }}" x-model="form.{{ $kolomKategori }}" class="field-input" required>
-                            <option value="">Pilih jenis {{ $jenis['label'] }}</option>
-                            @foreach ($kategori as $namaKategori)
-                                <option value="{{ $namaKategori }}">{{ $namaKategori }}</option>
-                            @endforeach
-                            <option x-show="form.{{ $kolomKategori }} && !@js($kategori).includes(form.{{ $kolomKategori }})" :value="form.{{ $kolomKategori }}" x-text="`${form.{{ $kolomKategori }}} (nilai lama)`"></option>
-                        </select>
-                        <p x-show="fieldErrors.{{ $kolomKategori }}" class="field-error" x-text="fieldErrors.{{ $kolomKategori }}"></p>
-                    </div>
-                @endif
+                <x-kategori-select :jenis="$jenis['key']" :label="$jenis['label']" model="form.{{ $kolomKategori }}" error="fieldErrors.{{ $kolomKategori }}" class="sm:col-span-2" />
                 <div class="sm:col-span-2">
                     <label for="alamat" class="field-label">Alamat <span class="text-red-500">*</span></label>
                     <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Jl. ..." required>

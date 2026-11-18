@@ -86,22 +86,26 @@ class MasterDataService
     }
 
     /**
-     * Ganti nama kategori sekaligus pada aset yang memakainya, agar data lama ikut nama baru.
-     * Kategori yang sudah dipakai tidak boleh dipindah ke jenis aset lain.
+     * Ganti nama atau induk kategori sekaligus pada aset yang memakainya, agar data lama ikut nama baru.
+     * Kategori yang sudah dipakai tidak boleh dipindah jenis, dan kategori yang punya sub-kategori tidak boleh dijadikan sub-kategori.
      */
     public function updateKategoriAset(KategoriAset $kategori, array $data): KategoriAset
     {
         $assetCount = $kategori->assetCount();
         $pindahJenis = isset($data['jenis']) && $data['jenis'] !== $kategori->jenis;
-        abort_if($pindahJenis && $assetCount > 0, 422, "Kategori {$kategori->nama} sudah dipakai {$assetCount} aset, sehingga jenis asetnya tidak dapat diubah.");
+        abort_if($pindahJenis && ($assetCount > 0 || $kategori->anak()->exists()), 422, "Kategori {$kategori->nama} sudah dipakai aset atau punya sub-kategori, sehingga jenis asetnya tidak dapat diubah.");
+        abort_if(! empty($data['induk_id']) && $kategori->anak()->exists(), 422, "Kategori {$kategori->nama} punya sub-kategori, sehingga tidak bisa dijadikan sub-kategori.");
 
         DB::transaction(function () use ($kategori, $data): void {
-            $namaLama = $kategori->nama;
+            $namaLama = $kategori->namaDipakai();
             $kategori->update($data);
+            $namaBaru = $kategori->refresh()->namaDipakai();
 
-            if ($kategori->nama !== $namaLama) {
-                config('aset.jenis')[$kategori->jenis]::where(KategoriAset::KOLOM[$kategori->jenis], $namaLama)
-                    ->update([KategoriAset::KOLOM[$kategori->jenis] => $kategori->nama]);
+            $kolom = KategoriAset::KOLOM[$kategori->jenis];
+            foreach ($namaLama as $urutan => $lama) {
+                if ($lama !== $namaBaru[$urutan]) {
+                    config('aset.jenis')[$kategori->jenis]::where($kolom, $lama)->update([$kolom => $namaBaru[$urutan]]);
+                }
             }
         });
 
@@ -110,8 +114,10 @@ class MasterDataService
 
     public function deleteKategoriAset(KategoriAset $kategori): void
     {
+        $jumlahAnak = $kategori->anak()->count();
+        abort_if($jumlahAnak > 0, 422, "Kategori {$kategori->nama} masih punya {$jumlahAnak} sub-kategori. Hapus sub-kategorinya dulu.");
         $assetCount = $kategori->assetCount();
-        abort_if($assetCount > 0, 422, "Kategori {$kategori->nama} masih dipakai {$assetCount} aset, sehingga tidak dapat dihapus.");
+        abort_if($assetCount > 0, 422, "Kategori {$kategori->namaLengkap()} masih dipakai {$assetCount} aset, sehingga tidak dapat dihapus.");
         $kategori->delete();
     }
 }

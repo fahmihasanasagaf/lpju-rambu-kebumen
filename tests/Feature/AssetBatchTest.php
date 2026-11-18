@@ -27,14 +27,14 @@ class AssetBatchTest extends TestCase
         $this->actingAs($operator, 'web')->get('/assets/lpju/create-ruas')->assertOk()->assertSee('Tambah LPJU per ruas jalan')->assertDontSee('/api/', false);
 
         $this->postJson('/assets/lpju/batch', [
-            'desa_id' => $desa->id, 'sumber_dana_id' => $sumber->id, 'alamat' => 'Jl. Pemuda', 'tahun_anggaran' => 2026,
+            'desa_id' => $desa->id, 'sumber_dana_id' => $sumber->id, 'alamat' => 'Jl. Pemuda', 'tahun_anggaran' => 2026, 'jenis_lpju' => 'Panel surya 2 in 1',
             'titik' => [['latitude' => -7.6701, 'longitude' => 109.6501], ['latitude' => -7.6702, 'longitude' => 109.6502], ['latitude' => -7.6703, 'longitude' => 109.6503]],
         ])->assertCreated()
             ->assertJsonPath('count', 3)
             ->assertJsonPath('codes', ['LPJU-0002', 'LPJU-0003', 'LPJU-0004'])
             ->assertJsonPath('message', '3 LPJU berhasil ditambahkan (LPJU-0002 s.d. LPJU-0004).');
 
-        $this->assertSame(3, Lpju::where('alamat', 'Jl. Pemuda')->where('tahun_anggaran', 2026)->where('status', 'baik')->where('petugas_id', $operator->id)->count());
+        $this->assertSame(3, Lpju::where('alamat', 'Jl. Pemuda')->where('jenis_lpju', 'Panel surya 2 in 1')->where('tahun_anggaran', 2026)->where('status', 'baik')->where('petugas_id', $operator->id)->count());
         $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0003', 'latitude' => '-7.6702', 'longitude' => '109.6502']);
     }
 

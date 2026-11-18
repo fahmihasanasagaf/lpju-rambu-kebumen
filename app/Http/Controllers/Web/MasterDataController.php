@@ -30,7 +30,10 @@ class MasterDataController extends Controller
             'kecamatan' => Kecamatan::withCount('desa as jumlah_desa')->orderBy('kode')->get(),
             'desa' => Desa::with('kecamatan')->orderBy('desa')->get(),
             'sumber' => SumberDana::orderBy('nama_sumber')->get(),
-            'kategori' => KategoriAset::orderBy('jenis')->orderBy('id')->get()->map(fn (KategoriAset $kategori): array => [...$kategori->toArray(), 'jumlah_aset' => $kategori->assetCount()]),
+            'kategori' => KategoriAset::whereNull('induk_id')->with('anak.induk')->orderBy('jenis')->orderBy('id')->get()
+                ->flatMap(fn (KategoriAset $utama) => [$utama, ...$utama->anak])
+                ->map(fn (KategoriAset $kategori): array => [...$kategori->only(['id', 'jenis', 'induk_id', 'nama']), 'induk' => $kategori->induk?->nama, 'jumlah_aset' => $kategori->assetCount()])
+                ->values(),
         ]);
     }
 }

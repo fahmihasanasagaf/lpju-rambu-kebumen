@@ -208,7 +208,7 @@ Field untuk tambah (`POST`):
 |---|---|
 | `desa_id` | wajib, id desa |
 | `sumber_dana_id` | wajib, id sumber dana |
-| `jenis_lpju`, `jenis_rambu`, `jenis_apil` | nama kategori dari `GET /api/kategori-aset` untuk jenis aset itu; wajib bila jenis aset tersebut sudah punya kategori |
+| `jenis_lpju`, `jenis_rambu`, `jenis_apil` | nama kategori dari `GET /api/kategori-aset` untuk jenis aset itu; sub-kategori ditulis lengkap dengan induknya, misalnya `Panel surya 3 in 1`; wajib bila jenis aset tersebut sudah punya kategori |
 | `alamat` | wajib, maks. 255 |
 | `latitude`, `longitude` | opsional, angka koordinat |
 | `foto` | opsional, gambar maks. 2 MB |
@@ -358,7 +358,7 @@ Parameter:
 | Kecamatan | `kode` (wajib, maks. 2, unik), `kecamatan` (wajib), `latitude`, `longitude` |
 | Desa | `kd_kec` (wajib, kode kecamatan), `desa` (wajib, maks. 64), `kd_desa` (maks. 4), `kec_dtks` (maks. 32), `latitude`, `longitude` |
 | Sumber dana | `nama_sumber` (wajib, maks. 255) |
-| Kategori aset | `jenis` (wajib, `lpju` / `rambu` / `apil`), `nama` (wajib, maks. 100, unik per jenis) |
+| Kategori aset | `jenis` (wajib, `lpju` / `rambu` / `apil`), `induk_id` (opsional, kategori utama dengan jenis sama, untuk sub-kategori), `nama` (wajib, maks. 100, unik per jenis) |
 
 Penolakan `422` untuk menjaga keutuhan data:
 

@@ -23,7 +23,7 @@ class KategoriAsetController extends Controller
             $query->where('jenis', $request->input('jenis'));
         }
 
-        return response()->json($query->get(['id', 'jenis', 'nama']));
+        return response()->json($query->get(['id', 'jenis', 'induk_id', 'nama']));
     }
 
     public function store(KategoriAsetRequest $request): JsonResponse
