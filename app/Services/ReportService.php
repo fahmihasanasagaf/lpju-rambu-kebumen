@@ -3,15 +3,19 @@
 namespace App\Services;
 
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Laporan pemasangan dan perbaikan aset, dipakai Web\ReportController dan Api\ReportController.
+ * Laporan pemasangan dan perbaikan aset, serta kondisi aset saat ini; dipakai Web\ReportController dan Api\ReportController.
  * Tanpa filter wilayah, baris laporan per kecamatan; bila kecamatan dipilih, baris laporan per desa
  * di kecamatan tersebut (bisa dipersempit ke satu desa).
  */
 class ReportService
 {
+    /** Status aset yang dihitung di laporan kondisi. */
+    private const KONDISI = ['baik', 'rusak', 'perbaikan'];
+
     /**
      * @param  array{from?: ?string, to?: ?string, kecamatan?: ?string, desa?: mixed}  $filters  hasil ReportRequest
      * @return array{level: string, filters: array<string, mixed>, totals: array<string, array<string, int>>, data: mixed}
@@ -22,34 +26,12 @@ class ReportService
         $to = $filters['to'] ?? null;
         $kecamatan = $filters['kecamatan'] ?? null;
         $desa = isset($filters['desa']) ? (int) $filters['desa'] : null;
-
-        // Kunci pengelompokan: kode kecamatan, atau id desa saat kecamatan dipilih.
-        $groupColumn = $kecamatan === null ? 'desa.kd_kec' : 'desa.id';
-        $scope = function (Builder $query) use ($kecamatan, $desa): void {
-            if ($kecamatan !== null) {
-                $query->where('desa.kd_kec', $kecamatan);
-            }
-            if ($desa !== null) {
-                $query->where('desa.id', $desa);
-            }
-        };
+        [$groupColumn, $scope] = $this->areaGrouping($kecamatan, $desa);
 
         $installations = $this->installationCounts($groupColumn, $scope, $from, $to);
         $repairs = $this->repairCounts($groupColumn, $scope, $from, $to);
 
-        $areas = $kecamatan === null
-            ? DB::table('kecamatan')
-                ->select('kode', 'kecamatan as nama', 'kecamatan')
-                ->orderBy('kecamatan')
-                ->get()
-            : DB::table('desa')
-                ->join('kecamatan', 'kecamatan.kode', '=', 'desa.kd_kec')
-                ->select('desa.id as kode', 'desa.desa as nama', 'kecamatan.kecamatan')
-                ->tap($scope)
-                ->orderBy('desa.desa')
-                ->get();
-
-        $rows = $areas
+        $rows = $this->areas($kecamatan, $scope)
             ->map(fn (object $area): array => [
                 'kode' => (string) $area->kode,
                 'nama' => $area->nama ?: 'Nama wilayah tidak tersedia',
@@ -72,6 +54,112 @@ class ReportService
             ])->all(),
             'data' => $rows,
         ];
+    }
+
+    /**
+     * Jumlah aset per wilayah menurut status saat ini (baik, rusak, perbaikan), per jenis aset dan semua aset.
+     *
+     * @param  array{kecamatan?: ?string, desa?: mixed}  $filters  hasil ReportRequest; rentang tanggal diabaikan
+     * @return array{level: string, filters: array<string, mixed>, totals: array<string, array<string, int>>, data: mixed}
+     */
+    public function assetCondition(array $filters): array
+    {
+        $kecamatan = $filters['kecamatan'] ?? null;
+        $desa = isset($filters['desa']) ? (int) $filters['desa'] : null;
+        [$groupColumn, $scope] = $this->areaGrouping($kecamatan, $desa);
+
+        $counts = [];
+        foreach (array_keys(config('aset.jenis')) as $table) {
+            $query = DB::table($table)
+                ->join('desa', 'desa.id', '=', "{$table}.desa_id")
+                ->select("{$groupColumn} as kode", "{$table}.status")
+                ->selectRaw('COUNT(*) as total')
+                ->tap($scope)
+                ->groupBy($groupColumn, "{$table}.status");
+
+            foreach ($query->get() as $row) {
+                $counts[$row->kode][$table][$row->status] = (int) $row->total;
+            }
+        }
+
+        $groups = [...array_keys(config('aset.jenis')), 'semua'];
+        $rows = $this->areas($kecamatan, $scope)
+            ->map(function (object $area) use ($counts): array {
+                $perJenis = collect(config('aset.jenis'))->map(fn (string $model, string $jenis): array => $this->conditionCounts($counts[$area->kode][$jenis] ?? []));
+
+                return [
+                    'kode' => (string) $area->kode,
+                    'nama' => $area->nama ?: 'Nama wilayah tidak tersedia',
+                    'kecamatan' => $area->kecamatan ?: 'Nama kecamatan tidak tersedia',
+                    ...$perJenis->all(),
+                    'semua' => collect(self::KONDISI)->push('total')->mapWithKeys(fn (string $key): array => [$key => $perJenis->sum($key)])->all(),
+                ];
+            })
+            ->values();
+
+        return [
+            'level' => $kecamatan === null ? 'kecamatan' : 'desa',
+            'filters' => ['kecamatan' => $kecamatan, 'desa' => $desa],
+            'totals' => collect($groups)->mapWithKeys(fn (string $group): array => [
+                $group => collect(self::KONDISI)->push('total')->mapWithKeys(fn (string $key): array => [$key => $rows->sum("{$group}.{$key}")])->all(),
+            ])->all(),
+            'data' => $rows,
+        ];
+    }
+
+    /**
+     * @param  array<string, int>  $perStatus
+     * @return array<string, int>
+     */
+    private function conditionCounts(array $perStatus): array
+    {
+        $counts = [];
+        foreach (self::KONDISI as $status) {
+            $counts[$status] = $perStatus[$status] ?? 0;
+        }
+
+        // Total memuat semua aset, termasuk status lama di luar tiga status di atas.
+        return [...$counts, 'total' => array_sum($perStatus)];
+    }
+
+    /**
+     * Kunci pengelompokan (kode kecamatan, atau id desa saat kecamatan dipilih) dan filter wilayahnya.
+     *
+     * @return array{0: string, 1: callable(Builder): void}
+     */
+    private function areaGrouping(?string $kecamatan, ?int $desa): array
+    {
+        $scope = function (Builder $query) use ($kecamatan, $desa): void {
+            if ($kecamatan !== null) {
+                $query->where('desa.kd_kec', $kecamatan);
+            }
+            if ($desa !== null) {
+                $query->where('desa.id', $desa);
+            }
+        };
+
+        return [$kecamatan === null ? 'desa.kd_kec' : 'desa.id', $scope];
+    }
+
+    /**
+     * Baris laporan: semua kecamatan, atau desa di kecamatan terpilih.
+     *
+     * @param  callable(Builder): void  $scope
+     * @return Collection<int, object>
+     */
+    private function areas(?string $kecamatan, callable $scope): Collection
+    {
+        return $kecamatan === null
+            ? DB::table('kecamatan')
+                ->select('kode', 'kecamatan as nama', 'kecamatan')
+                ->orderBy('kecamatan')
+                ->get()
+            : DB::table('desa')
+                ->join('kecamatan', 'kecamatan.kode', '=', 'desa.kd_kec')
+                ->select('desa.id as kode', 'desa.desa as nama', 'kecamatan.kecamatan')
+                ->tap($scope)
+                ->orderBy('desa.desa')
+                ->get();
     }
 
     /**

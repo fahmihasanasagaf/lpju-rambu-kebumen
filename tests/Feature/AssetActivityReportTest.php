@@ -48,6 +48,35 @@ class AssetActivityReportTest extends TestCase
             ->assertJsonPath('data.1.perbaikan.lpju', 1);
     }
 
+    public function test_condition_report_counts_current_asset_status_per_type_and_area(): void
+    {
+        [$kebumen, $bumiayu, $desaKebumen, $desaBumiayu, $operator] = $this->references();
+        $this->lpju($desaKebumen, $operator);
+        $this->lpju($desaKebumen, $operator, ['status' => 'rusak']);
+        $this->lpju($desaBumiayu, $operator, ['status' => 'perbaikan', 'tanggal_pasang' => '2020-01-01']);
+        $this->rambu($desaKebumen, $operator, ['status' => 'rusak']);
+        $this->apil($desaBumiayu, $operator);
+
+        $this->actingAs($operator, 'sanctum')->getJson('/api/reports/asset-condition?from=2026-01-01&to=2026-01-31')
+            ->assertOk()
+            ->assertJsonPath('level', 'kecamatan')
+            ->assertJsonPath('totals.lpju', ['baik' => 1, 'rusak' => 1, 'perbaikan' => 1, 'total' => 3])
+            ->assertJsonPath('totals.semua', ['baik' => 2, 'rusak' => 2, 'perbaikan' => 1, 'total' => 5])
+            ->assertJsonPath('data.0.kode', $bumiayu->kode)
+            ->assertJsonPath('data.0.apil.baik', 1)
+            ->assertJsonPath('data.1.kode', $kebumen->kode)
+            ->assertJsonPath('data.1.rambu.rusak', 1)
+            ->assertJsonPath('data.1.semua.total', 3);
+
+        // Halaman web memakai rute laporan yang sama dengan jenis_laporan=kondisi, dirinci per desa.
+        $this->actingAs($operator, 'web')->getJson("/reports/data?jenis_laporan=kondisi&kecamatan={$kebumen->kode}")
+            ->assertOk()
+            ->assertJsonPath('level', 'desa')
+            ->assertJsonPath('data.0.lpju.rusak', 1)
+            ->assertJsonPath('totals.semua.total', 3);
+        $this->getJson('/reports/data?jenis_laporan=lain')->assertUnprocessable()->assertJsonValidationErrors(['jenis_laporan']);
+    }
+
     public function test_report_applies_date_range_to_installations_and_repairs_and_includes_zero_districts(): void
     {
         [$kebumen, $bumiayu, $desaKebumen, $desaBumiayu, $operator] = $this->references();
@@ -161,12 +190,25 @@ class AssetActivityReportTest extends TestCase
             .'];'
             .'report.totals = { pemasangan: { lpju: 4, rambu: 1, apil: 3, total: 8 }, perbaikan: { lpju: 0, rambu: 2, apil: 1, total: 3 } };'
             .'const bytes = buildXlsx(report.sheet(new Date("2026-11-04T10:00:00")));'
-            .'process.stdout.write(Buffer.from(bytes).toString("base64") + "|||" + report.fileName);';
+            .'const fileName = report.fileName;'
+            .'report.applied = { kecamatan: "", desa: "", from: "", to: "", type: "kondisi" };'
+            .'report.level = "kecamatan";'
+            .'report.rows = [{ nama: "Kebumen", lpju: { baik: 2, rusak: 1, perbaikan: 0, total: 3 }, rambu: { baik: 1, rusak: 0, perbaikan: 0, total: 1 }, apil: { baik: 0, rusak: 0, perbaikan: 1, total: 1 }, semua: { baik: 3, rusak: 1, perbaikan: 1, total: 5 } }];'
+            .'report.totals = { lpju: report.rows[0].lpju, rambu: report.rows[0].rambu, apil: report.rows[0].apil, semua: report.rows[0].semua };'
+            .'const kondisi = report.sheet(new Date("2026-11-04T10:00:00"));'
+            .'process.stdout.write(Buffer.from(bytes).toString("base64") + "|||" + fileName + "|||" + JSON.stringify({ merges: kondisi.merges, title: kondisi.rows[0][0].value, header: kondisi.rows[6].map((cell) => cell.value), first: kondisi.rows[8].map((cell) => cell.value) }));';
 
         $process = new Process(['node', '--input-type=module', '-e', $script]);
         $process->run();
         $this->assertSame(0, $process->getExitCode(), $process->getErrorOutput());
-        [$xlsx, $fileName] = explode('|||', $process->getOutput());
+        [$xlsx, $fileName, $kondisi] = explode('|||', $process->getOutput());
+
+        // Laporan kondisi: kelompok kolom per jenis aset, masing-masing Baik, Rusak, Perbaikan, Total.
+        $kondisi = json_decode($kondisi, true);
+        $this->assertSame('LAPORAN KONDISI ASET LPJU, RAMBU, DAN APIL', $kondisi['title']);
+        $this->assertSame(['A7:A8', 'B7:E7', 'F7:I7', 'J7:M7', 'N7:Q7'], $kondisi['merges']);
+        $this->assertSame(['Kecamatan', 'LPJU', '', '', '', 'Rambu', '', '', '', 'APIL', '', '', '', 'Semua aset', '', '', ''], $kondisi['header']);
+        $this->assertSame(['Kebumen', 2, 1, 0, 3, 1, 0, 0, 1, 0, 0, 1, 1, 3, 1, 1, 5], $kondisi['first']);
 
         $path = tempnam(sys_get_temp_dir(), 'laporan');
         file_put_contents($path, base64_decode($xlsx));

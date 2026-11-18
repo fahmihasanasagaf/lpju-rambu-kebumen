@@ -287,6 +287,7 @@ Perpindahan yang tidak diizinkan dibalas `422`. Setiap perubahan dicatat di riwa
 | `GET` | `/api/admin/overview` | Admin | Ringkasan dashboard admin: status aset, tren aduan, kecamatan paling banyak aset rusak, aktivitas, jumlah pengguna |
 | `GET` | `/api/summary` | Admin, operator | Angka ringkas: total aset, total aduan, aduan selesai dan yang perlu ditindak, aset baru bulan ini (untuk aplikasi mobile) |
 | `GET` | `/api/reports/installation-repair` | Admin, operator | Laporan pemasangan dan perbaikan per wilayah |
+| `GET` | `/api/reports/asset-condition` | Admin, operator | Laporan kondisi aset (baik, rusak, perbaikan) per wilayah |
 | `GET` | `/api/histori` | Admin, operator | Gabungan histori aset dan riwayat aduan |
 | `GET` | `/api/histori/{id}` | Admin, operator | Satu histori aset |
 
@@ -306,6 +307,21 @@ Tanpa `kecamatan`, baris laporan dikelompokkan per kecamatan (`level: "kecamatan
   "level": "desa", "filters": { "from": "2026-01-01", "to": "2026-10-31", "kecamatan": "01", "desa": null },
   "data": [{ "kode": "12", "nama": "Argopeni", "kecamatan": "Ayah",
              "pemasangan": { "lpju": 2, "rambu": 1, "apil": 0, "total": 3 }, "perbaikan": { "lpju": 1, "rambu": 0, "apil": 0, "total": 1 } }]
+}
+```
+
+**`GET /api/reports/asset-condition`**
+
+Jumlah aset menurut status saat ini. Parameter `kecamatan` dan `desa` sama seperti laporan di atas;
+rentang tanggal tidak dipakai. `total` per jenis memuat semua aset jenis itu, dan `semua` menjumlahkan semua jenis.
+
+```json
+{
+  "level": "kecamatan", "filters": { "kecamatan": null, "desa": null },
+  "data": [{ "kode": "01", "nama": "Ayah", "kecamatan": "Ayah",
+             "lpju": { "baik": 10, "rusak": 2, "perbaikan": 1, "total": 13 }, "rambu": { "baik": 4, "rusak": 0, "perbaikan": 0, "total": 4 },
+             "apil": { "baik": 1, "rusak": 0, "perbaikan": 0, "total": 1 }, "semua": { "baik": 15, "rusak": 2, "perbaikan": 1, "total": 18 } }],
+  "totals": { "lpju": { "baik": 10, "rusak": 2, "perbaikan": 1, "total": 13 }, "...": {} }
 }
 ```
 

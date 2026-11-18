@@ -3,7 +3,10 @@
 @section('page-title', 'Laporan')
 @section('content')
 <div x-data="assetReport()" x-init="init()" x-cloak>
-    <x-page-header eyebrow="Aktivitas pemasangan dan perbaikan aset" title="Laporan per wilayah">
+    <x-page-header eyebrow="Aktivitas dan kondisi aset LPJU, rambu, dan APIL" title="Laporan per wilayah">
+        <div class="relative z-40 w-full sm:w-64">
+            <x-searchable-select id="report-type" label="Jenis laporan" model="type" options="reportTypes" placeholder="Pilih jenis laporan..." :clearable="false" />
+        </div>
         <button type="button" @click="downloadXlsx()" :disabled="loading || !rows.length" class="action-button disabled:cursor-not-allowed disabled:opacity-50">Unduh Excel</button>
     </x-page-header>
 
@@ -17,35 +20,39 @@
             <template x-if="filters.kecamatan">
                 <x-searchable-select id="report-desa" label="Desa" model="filters.desa" options="desaOptions" placeholder="Semua desa" empty-text="Desa tidak ditemukan" />
             </template>
-            <div>
+            <div x-show="type === 'kondisi'" class="md:col-span-2">
+                <span class="field-label">Periode</span>
+                <p class="field-input flex items-center bg-slate-50 text-slate-500">Kondisi aset saat ini, tanpa periode</p>
+            </div>
+            <div x-show="type !== 'kondisi'">
                 <label for="report-from" class="field-label">Dari tanggal</label>
                 <input id="report-from" x-model="filters.from" type="date" class="field-input">
             </div>
-            <div>
+            <div x-show="type !== 'kondisi'">
                 <label for="report-to" class="field-label">Sampai tanggal</label>
                 <input id="report-to" x-model="filters.to" type="date" class="field-input">
             </div>
             <button type="submit" :disabled="loading" class="action-button-primary disabled:opacity-60">Terapkan</button>
             <button type="button" @click="reset()" :disabled="loading || !hasFilters" class="action-button disabled:opacity-50">Reset</button>
         </form>
-        <p class="mt-3 text-xs text-slate-500">Tanpa memilih kecamatan, laporan dirinci per kecamatan. Setelah kecamatan dipilih, laporan dirinci per desa. Pemasangan dihitung dari tanggal pasang; perbaikan dihitung setiap kali status aset berubah menjadi “perbaikan”.</p>
+        <p class="mt-3 text-xs text-slate-500">Tanpa memilih kecamatan, laporan dirinci per kecamatan. Setelah kecamatan dipilih, laporan dirinci per desa.
+            <span x-show="type !== 'kondisi'">Pemasangan dihitung dari tanggal pasang; perbaikan dihitung setiap kali status aset berubah menjadi “perbaikan”.</span>
+            <span x-show="type === 'kondisi'">Kondisi dihitung dari status setiap aset saat ini: baik, rusak, atau sedang diperbaiki.</span>
+        </p>
     </section>
 
     <x-alert message="error" class="mt-5">
         <button type="button" @click="load()" class="ml-2 font-semibold underline">Coba lagi</button>
     </x-alert>
 
-    <section x-show="!error" class="mt-5 grid gap-4 sm:grid-cols-2">
-        <article class="rounded-2xl border border-border bg-white p-5 shadow-sm">
-            <p class="text-sm font-medium text-slate-500">Pemasangan pada periode</p>
-            <p class="mt-2 text-3xl font-semibold tabular-nums text-navy-900" x-text="totals.pemasangan.total">0</p>
-            <p class="mt-1 text-sm text-slate-500" x-text="breakdown('pemasangan')"></p>
-        </article>
-        <article class="rounded-2xl border border-border bg-white p-5 shadow-sm">
-            <p class="text-sm font-medium text-slate-500">Aktivitas perbaikan pada periode</p>
-            <p class="mt-2 text-3xl font-semibold tabular-nums text-navy-900" x-text="totals.perbaikan.total">0</p>
-            <p class="mt-1 text-sm text-slate-500" x-text="breakdown('perbaikan')"></p>
-        </article>
+    <section x-show="!error" class="mt-5 grid gap-4 sm:grid-cols-2" :class="cards.length === 3 && 'lg:grid-cols-3'">
+        <template x-for="card in cards" :key="card.label">
+            <article class="rounded-2xl border border-border bg-white p-5 shadow-sm">
+                <p class="text-sm font-medium text-slate-500" x-text="card.label"></p>
+                <p class="mt-2 text-3xl font-semibold tabular-nums text-navy-900" x-text="card.value">0</p>
+                <p class="mt-1 text-sm text-slate-500" x-text="card.detail"></p>
+            </article>
+        </template>
     </section>
 
     <section class="mt-5 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
@@ -58,12 +65,13 @@
         </div>
         <div class="overflow-x-auto">
             <table class="w-full min-w-[960px] text-left text-sm">
-                <caption class="sr-only">Jumlah pemasangan dan aktivitas perbaikan aset per wilayah</caption>
+                <caption class="sr-only" x-text="applied.type === 'kondisi' ? 'Jumlah aset per wilayah menurut kondisi' : 'Jumlah pemasangan dan aktivitas perbaikan aset per wilayah'"></caption>
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
                         <th scope="col" rowspan="2" class="px-5 py-3" x-text="areaLabel">Kecamatan</th>
-                        <th scope="colgroup" :colspan="assetColumns.length + 1" class="px-5 py-2 text-center">Pemasangan</th>
-                        <th scope="colgroup" :colspan="assetColumns.length + 1" class="px-5 py-2 text-center">Perbaikan</th>
+                        <template x-for="[group, title] in groups" :key="group">
+                            <th scope="colgroup" :colspan="subColumns.length" class="px-5 py-2 text-center" x-text="title"></th>
+                        </template>
                     </tr>
                     <tr>
                         <template x-for="column in valueColumns" :key="column.id">
@@ -76,7 +84,7 @@
                         <tr class="hover:bg-slate-50">
                             <th scope="row" class="px-5 py-4 font-medium text-navy-900" x-text="row.nama"></th>
                             <template x-for="column in valueColumns" :key="column.id">
-                                <td class="px-4 py-4 text-right tabular-nums" :class="column.key === 'total' ? 'font-semibold text-navy-900' : 'text-slate-600'" x-text="row[column.group][column.key]"></td>
+                                <td class="px-4 py-4 text-right tabular-nums" :class="column.key === 'total' ? 'font-semibold text-navy-900' : 'text-slate-600'" x-text="row[column.group]?.[column.key] ?? 0"></td>
                             </template>
                         </tr>
                     </template>
@@ -86,7 +94,7 @@
                     <tr>
                         <th scope="row" class="px-5 py-4">Total</th>
                         <template x-for="column in valueColumns" :key="column.id">
-                            <td class="px-4 py-4 text-right tabular-nums" x-text="totals[column.group][column.key]"></td>
+                            <td class="px-4 py-4 text-right tabular-nums" x-text="totals[column.group]?.[column.key] ?? 0"></td>
                         </template>
                     </tr>
                 </tfoot>
@@ -104,12 +112,12 @@ function assetReport() {
         kecamatanList: [],
         desaList: [],
         filters: { kecamatan: '', desa: '', from: '', to: '' },
-        // Filter yang benar-benar dipakai untuk data yang sedang tampil (judul tabel dan file Excel mengikuti ini).
-        applied: { kecamatan: '', desa: '', from: '', to: '' },
-        totals: {
-            pemasangan: { lpju: 0, rambu: 0, apil: 0, total: 0 },
-            perbaikan: { lpju: 0, rambu: 0, apil: 0, total: 0 },
-        },
+        // aktivitas = pemasangan dan perbaikan pada periode; kondisi = jumlah aset baik/rusak/perbaikan saat ini.
+        type: 'aktivitas',
+        reportTypes: [{ value: 'aktivitas', label: 'Pemasangan & perbaikan' }, { value: 'kondisi', label: 'Kondisi aset' }],
+        // Filter yang benar-benar dipakai untuk data yang sedang tampil (kolom tabel, judul, dan file Excel mengikuti ini).
+        applied: { kecamatan: '', desa: '', from: '', to: '', type: 'aktivitas' },
+        totals: {},
         get kecamatanOptions() {
             return this.kecamatanList.map((item) => ({ value: item.kode, label: item.kecamatan }));
         },
@@ -119,13 +127,35 @@ function assetReport() {
                 .map((item) => ({ value: item.id, label: item.desa }));
         },
         get hasFilters() { return Object.values(this.filters).some(Boolean); },
-        // Kolom angka laporan: satu per jenis aset, lalu Total, untuk Pemasangan dan Perbaikan.
         assetColumns: [['lpju', 'LPJU'], ['rambu', 'Rambu'], ['apil', 'APIL']],
-        get valueColumns() {
-            return ['pemasangan', 'perbaikan'].flatMap((group) => [...this.assetColumns, ['total', 'Total']]
-                .map(([key, label]) => ({ id: `${group}.${key}`, group, key, label })));
+        // Aktivitas: kelompok Pemasangan dan Perbaikan, kolom per jenis aset. Kondisi: kelompok per jenis aset, kolom per status.
+        get groups() {
+            return this.applied.type === 'kondisi'
+                ? [...this.assetColumns, ['semua', 'Semua aset']]
+                : [['pemasangan', 'Pemasangan'], ['perbaikan', 'Perbaikan']];
         },
-        breakdown(group) { return this.assetColumns.map(([key, label]) => `${this.totals[group][key] ?? 0} ${label}`).join(' · '); },
+        get subColumns() {
+            return this.applied.type === 'kondisi'
+                ? [['baik', 'Baik'], ['rusak', 'Rusak'], ['perbaikan', 'Perbaikan'], ['total', 'Total']]
+                : [...this.assetColumns, ['total', 'Total']];
+        },
+        get valueColumns() {
+            return this.groups.flatMap(([group]) => this.subColumns.map(([key, label]) => ({ id: `${group}.${key}`, group, key, label })));
+        },
+        count(group, key) { return this.totals[group]?.[key] ?? 0; },
+        breakdown(key, group = null) { return this.assetColumns.map(([jenis, label]) => `${group ? this.count(group, jenis) : this.count(jenis, key)} ${label}`).join(' · '); },
+        get cards() {
+            return this.applied.type === 'kondisi'
+                ? [
+                    { label: 'Jumlah aset', value: this.count('semua', 'total'), detail: this.breakdown('total') },
+                    { label: 'Aset rusak', value: this.count('semua', 'rusak'), detail: this.breakdown('rusak') },
+                    { label: 'Sedang diperbaiki', value: this.count('semua', 'perbaikan'), detail: this.breakdown('perbaikan') },
+                ]
+                : [
+                    { label: 'Pemasangan pada periode', value: this.count('pemasangan', 'total'), detail: this.breakdown(null, 'pemasangan') },
+                    { label: 'Aktivitas perbaikan pada periode', value: this.count('perbaikan', 'total'), detail: this.breakdown(null, 'perbaikan') },
+                ];
+        },
         get areaLabel() { return this.level === 'desa' ? 'Desa' : 'Kecamatan'; },
         kecamatanName(kode) { return this.kecamatanList.find((item) => String(item.kode) === String(kode))?.kecamatan || ''; },
         desaName(id) { return this.desaList.find((item) => String(item.id) === String(id))?.desa || ''; },
@@ -138,6 +168,7 @@ function assetReport() {
             return this.level === 'desa' ? `Ringkasan per desa, ${this.regionLabel}` : 'Ringkasan per kecamatan';
         },
         get periodLabel() {
+            if (this.applied.type === 'kondisi') return 'Kondisi saat ini';
             const { from, to } = this.applied;
             if (!from && !to) return 'Semua tanggal';
             const format = (date) => new Date(`${date}T00:00:00`).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -146,6 +177,12 @@ function assetReport() {
         async init() {
             // Desa yang dipilih harus berada di kecamatan terpilih: ganti kecamatan = kosongkan desa.
             this.$watch('filters.kecamatan', () => { this.filters.desa = ''; });
+            if (new URLSearchParams(location.search).get('jenis') === 'kondisi') this.type = 'kondisi';
+            this.$watch('type', (type) => {
+                if (!type) return;
+                history.replaceState(null, '', type === 'kondisi' ? '?jenis=kondisi' : location.pathname);
+                this.load();
+            });
             const [districts, villages] = await Promise.all([
                 window.axios.get('/referensi/kecamatan').catch(() => null),
                 window.axios.get('/referensi/desa').catch(() => null),
@@ -155,22 +192,26 @@ function assetReport() {
             await this.load();
         },
         async load() {
+            const type = this.type;
             this.loading = true;
             this.error = '';
             try {
                 const response = await window.axios.get('/reports/data', {
                     params: {
+                        jenis_laporan: type,
                         kecamatan: this.filters.kecamatan || undefined,
                         desa: this.filters.desa || undefined,
-                        from: this.filters.from || undefined,
-                        to: this.filters.to || undefined,
+                        from: (type === 'aktivitas' && this.filters.from) || undefined,
+                        to: (type === 'aktivitas' && this.filters.to) || undefined,
                     },
                 });
+                // Jenis laporan diganti saat permintaan ini berjalan: biarkan permintaan terbaru yang mengisi tabel.
+                if (type !== this.type) return;
                 const body = response.data;
                 this.rows = Array.isArray(body?.data) ? body.data : [];
-                this.totals = body?.totals || this.totals;
+                this.totals = body?.totals || {};
                 this.level = body?.level || 'kecamatan';
-                this.applied = { ...this.filters };
+                this.applied = { ...this.filters, type };
             } catch (error) {
                 this.error = error.response?.status === 401
                     ? 'Sesi login tidak ditemukan.'
@@ -189,25 +230,26 @@ function assetReport() {
             const downloaded = downloadedAt.toLocaleString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
             const label = (value) => ({ value, style: 'bold' });
             const header = (value) => ({ value, style: 'header' });
-            const counts = (item, style) => this.valueColumns.map((column) => ({ value: item[column.group][column.key] ?? 0, style }));
+            const counts = (item, style) => this.valueColumns.map((column) => ({ value: item[column.group]?.[column.key] ?? 0, style }));
             const names = [this.areaLabel, 'Total', ...this.rows.map((row) => String(row.nama ?? ''))];
-            // Satu kelompok = kolom per jenis aset + Total; kelompok Pemasangan mulai di kolom B.
-            const span = this.assetColumns.length + 1;
+            // Kelompok pertama mulai di kolom B; tiap kelompok selebar subColumns.
+            const span = this.subColumns.length;
             const column = (index) => String.fromCharCode(66 + index);
             const groupHeader = (title) => [header(title), ...Array(span - 1).fill(header(''))];
+            const kondisi = this.applied.type === 'kondisi';
 
             return {
                 sheetName: 'Laporan',
                 widths: [Math.min(Math.max(...names.map((name) => name.length)) + 4, 45), ...this.valueColumns.map(() => 11)],
-                merges: ['A7:A8', `B7:${column(span - 1)}7`, `${column(span)}7:${column(2 * span - 1)}7`],
+                merges: ['A7:A8', ...this.groups.map((group, index) => `${column(index * span)}7:${column(index * span + span - 1)}7`)],
                 rows: [
-                    [{ value: 'LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU, RAMBU, DAN APIL', style: 'title' }],
+                    [{ value: kondisi ? 'LAPORAN KONDISI ASET LPJU, RAMBU, DAN APIL' : 'LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU, RAMBU, DAN APIL', style: 'title' }],
                     ['Dinas Perhubungan Kabupaten Kebumen'],
                     [label('Wilayah'), this.regionLabel],
-                    [label('Periode'), this.periodLabel],
+                    [label('Periode'), kondisi ? `Kondisi per ${downloaded}` : this.periodLabel],
                     [label('Diunduh'), downloaded],
                     [],
-                    [{ value: this.areaLabel, style: 'headerLeft' }, ...groupHeader('Pemasangan'), ...groupHeader('Perbaikan')],
+                    [{ value: this.areaLabel, style: 'headerLeft' }, ...this.groups.flatMap(([, title]) => groupHeader(title))],
                     [{ value: '', style: 'headerLeft' }, ...this.valueColumns.map((item) => header(item.label))],
                     ...this.rows.map((row) => [{ value: row.nama, style: 'text' }, ...counts(row, 'number')]),
                     [{ value: 'Total', style: 'totalLabel' }, ...counts(this.totals, 'totalNumber')],
@@ -217,7 +259,7 @@ function assetReport() {
         get fileName() {
             const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
             const region = this.applied.kecamatan ? `-${slug(this.regionLabel.replace(/^Kecamatan /, ''))}` : '';
-            return `laporan-pemasangan-perbaikan${region}.xlsx`;
+            return `laporan-${this.applied.type === 'kondisi' ? 'kondisi-aset' : 'pemasangan-perbaikan'}${region}.xlsx`;
         },
         downloadXlsx() {
             const blob = new Blob([window.buildXlsx(this.sheet())], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });

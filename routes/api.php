@@ -85,6 +85,7 @@ Route::middleware(['auth:sanctum', 'password.changed', 'role:admin,operator'])->
     Route::get('/overview/queue/{status}', [WorkOverviewController::class, 'queuePage']);
     Route::get('/summary', SummaryController::class);
     Route::get('/reports/installation-repair', ReportController::class);
+    Route::get('/reports/asset-condition', [ReportController::class, 'condition']);
     Route::put('/password', PasswordController::class)->name('api.password');
 });
 

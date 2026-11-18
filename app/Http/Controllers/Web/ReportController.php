@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 /**
- * Halaman laporan pemasangan dan perbaikan per wilayah (login sesi), beserta datanya untuk halaman itu.
+ * Halaman laporan per wilayah: aktivitas pemasangan-perbaikan atau kondisi aset (login sesi), beserta datanya untuk halaman itu.
  */
 class ReportController extends Controller
 {
@@ -20,6 +20,8 @@ class ReportController extends Controller
 
     public function data(ReportRequest $request, ReportService $laporan): JsonResponse
     {
-        return response()->json($laporan->installationRepair($request->validated()));
+        $filters = $request->validated();
+
+        return response()->json($request->validated('jenis_laporan') === 'kondisi' ? $laporan->assetCondition($filters) : $laporan->installationRepair($filters));
     }
 }
