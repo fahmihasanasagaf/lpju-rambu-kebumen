@@ -26,16 +26,12 @@
             <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z" /></svg>
             Dashboard
         </a>
-        <div x-data="{ open: {{ request()->is('assets/*') ? 'true' : 'false' }} }">
-            <button type="button" @click="open = !open" class="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 hover:bg-navy-800 hover:text-white">
-                <span class="flex items-center gap-3"><span aria-hidden="true">▦</span>Data Aset</span><span :class="open ? 'rotate-180' : ''" class="transition-transform">⌄</span>
-            </button>
-            <div x-show="open" x-cloak class="ml-8 space-y-1 border-l border-white/10 py-1 pl-3">
-                <a href="{{ route('assets.lpju.index') }}" class="block rounded px-3 py-2 text-sm text-slate-300 hover:bg-navy-800 hover:text-white">LPJU</a>
-                <a href="{{ route('assets.rambu.index') }}" class="block rounded px-3 py-2 text-sm text-slate-300 hover:bg-navy-800 hover:text-white">Rambu</a>
-                <a href="{{ route('assets.apil.index') }}" class="block rounded px-3 py-2 text-sm text-slate-300 hover:bg-navy-800 hover:text-white">APIL</a>
-            </div>
-        </div>
+        @php($onAssetList = request()->is('assets/lpju*', 'assets/rambu*', 'assets/apil*'))
+        {{-- Satu menu Data Aset; jenis LPJU, rambu, atau APIL dipilih di halamannya. --}}
+        <a href="{{ route('assets.lpju.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 px-3 text-sm transition-colors hover:bg-navy-800 hover:text-white {{ $onAssetList ? 'border-amber-400 bg-navy-800 text-white' : 'border-transparent text-slate-300' }}" aria-current="{{ $onAssetList ? 'page' : 'false' }}">
+            <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16M8 6v12" /></svg>
+            Data Aset
+        </a>
         <a x-show="['admin', 'operator'].includes($store.auth.role)" href="{{ route('complaints.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 transition-colors hover:bg-navy-800 hover:text-white"><span aria-hidden="true">!</span>Aduan</a>
         @if (! $isAdmin)
         <a href="{{ route('reports.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 transition-colors hover:bg-navy-800 hover:text-white">

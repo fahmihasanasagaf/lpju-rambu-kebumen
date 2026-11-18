@@ -4,17 +4,11 @@
 @section('content')
 <div x-data="masterData()" x-init="init()" x-cloak>
     <x-page-header eyebrow="Data acuan yang dipakai saat mengisi data aset" title="Master data">
+        <div x-data="{ pilihan: tab }" x-effect="pilihan = tab" x-init="$watch('pilihan', (key) => { if (key && key !== tab) switchTab(key); })" class="relative z-30 w-full sm:w-60">
+            <x-searchable-select id="jenis-master-data" label="Jenis master data" model="pilihan" options="tabOptions" placeholder="Pilih master data..." :clearable="false" />
+        </div>
         <button type="button" @click="openCreate()" class="action-button-primary" x-text="`+ Tambah ${tabs[tab].singular}`">+ Tambah</button>
     </x-page-header>
-
-    <div class="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Jenis master data">
-        <template x-for="(config, key) in tabs" :key="key">
-            <button type="button" role="tab" @click="switchTab(key)" :aria-selected="(tab === key).toString()" class="inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors" :class="tab === key ? 'border-navy-900 bg-navy-900 text-white' : 'border-border bg-white text-slate-700 hover:bg-slate-50'">
-                <span x-text="config.title"></span>
-                <span class="rounded-full px-2 text-xs" :class="tab === key ? 'bg-white/15' : 'bg-slate-100 text-slate-500'" x-text="lists[key].length"></span>
-            </button>
-        </template>
-    </div>
 
     <x-alert type="success" message="notice" class="mb-4" />
     <x-alert message="error" class="mb-4" />
@@ -184,6 +178,7 @@ function masterData() {
         },
         get lastPage() { return Math.max(1, Math.ceil(this.filtered.length / this.perPage)); },
         get pageRows() { return this.filtered.slice((this.page - 1) * this.perPage, this.page * this.perPage); },
+        get tabOptions() { return Object.entries(this.tabs).map(([key, config]) => ({ value: key, label: `${config.title} (${this.lists[key].length})` })); },
         get kecamatanOptions() { return this.lists.kecamatan.map((row) => ({ value: row.kode, label: row.kecamatan })); },
         async init() {
             const tab = new URLSearchParams(location.search).get('tab');

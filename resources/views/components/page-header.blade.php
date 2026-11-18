@@ -16,6 +16,6 @@
         <h2 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl">{{ $title }}</h2>
     </div>
     @if (trim($slot) !== '')
-        <div class="flex flex-wrap gap-2">{{ $slot }}</div>
+        <div class="flex flex-wrap items-end gap-2">{{ $slot }}</div>
     @endif
 </div>

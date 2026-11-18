@@ -5,6 +5,7 @@
 {{-- Dipakai LPJU dan APIL: $jenis berisi key, label, dan nama dari controller Web. --}}
 <div x-data="lpjuIndex(@js($jenis))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Inventaris {{ $jenis['nama'] }}" title="Data {{ $jenis['label'] }}">
+        <x-asset-type-select :current="$jenis['key']" />
         <a href="{{ route("assets.{$jenis['key']}.create") }}" class="action-button-primary">+ Tambah {{ $jenis['label'] }}</a>
     </x-page-header>
 
