@@ -9,13 +9,17 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
- * "Tambah per ruas jalan": kolom bersama untuk semua titik, lalu setiap titik punya jenis aset
- * (LPJU, rambu, APIL), kategori, dan koordinatnya sendiri. Dipakai Web\RuasJalanController dan Api\RuasJalanController.
+ * "Tambah per ruas jalan": setiap titik adalah satu aset dengan jenis (LPJU, rambu, APIL), kategori, koordinat,
+ * dan datanya sendiri. Kolom di luar `titik` adalah data awal: dipakai untuk titik yang tidak mengisi kolom itu.
+ * Dipakai Web\RuasJalanController dan Api\RuasJalanController.
  */
 class RuasJalanRequest extends FormRequest
 {
     /** Batas titik per simpan agar satu permintaan tetap ringan. */
     public const MAX_TITIK = 100;
+
+    /** Kolom aset yang boleh diisi per titik atau lewat data awal. */
+    public const KOLOM_DATA = ['desa_id', 'sumber_dana_id', 'alamat', 'tahun_anggaran', 'tanggal_diterima', 'tanggal_pasang', 'status'];
 
     /**
      * Hak akses dijaga middleware role di rute.
@@ -26,20 +30,37 @@ class RuasJalanRequest extends FormRequest
     }
 
     /**
+     * Isi kolom yang kosong pada setiap titik dengan data awal, lalu yang divalidasi adalah data lengkap per titik.
+     */
+    protected function prepareForValidation(): void
+    {
+        $dataAwal = array_filter($this->only(self::KOLOM_DATA), 'filled');
+        $titik = $this->input('titik');
+        if (! is_array($titik)) {
+            return;
+        }
+
+        $this->merge(['titik' => array_map(
+            fn ($point) => is_array($point) ? [...$dataAwal, ...array_filter($point, 'filled')] : $point,
+            $titik,
+        )]);
+    }
+
+    /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'desa_id' => ['required', 'integer', 'exists:desa,id'],
-            'sumber_dana_id' => ['required', 'integer', 'exists:sumber_dana,id'],
-            'alamat' => ['required', 'string', 'max:255'],
-            'tahun_anggaran' => ['nullable', 'integer'],
-            'tanggal_diterima' => ['nullable', 'date'],
-            'tanggal_pasang' => ['nullable', 'date'],
-            'status' => ['nullable', 'in:baik,rusak,perbaikan'],
             'titik' => ['required', 'array', 'min:1', 'max:'.self::MAX_TITIK],
             'titik.*.jenis' => ['required', Rule::in(array_keys(KategoriAset::KOLOM))],
+            'titik.*.desa_id' => ['required', 'integer', 'exists:desa,id'],
+            'titik.*.sumber_dana_id' => ['required', 'integer', 'exists:sumber_dana,id'],
+            'titik.*.alamat' => ['required', 'string', 'max:255'],
+            'titik.*.tahun_anggaran' => ['nullable', 'integer'],
+            'titik.*.tanggal_diterima' => ['nullable', 'date'],
+            'titik.*.tanggal_pasang' => ['nullable', 'date'],
+            'titik.*.status' => ['nullable', 'in:baik,rusak,perbaikan'],
             'titik.*.kategori' => ['nullable', 'string', 'max:255'],
             'titik.*.latitude' => ['required', 'numeric', 'between:-90,90'],
             'titik.*.longitude' => ['required', 'numeric', 'between:-180,180'],
@@ -72,6 +93,22 @@ class RuasJalanRequest extends FormRequest
                 }
             }
         }];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'titik.*.jenis' => 'jenis aset',
+            'titik.*.desa_id' => 'desa',
+            'titik.*.sumber_dana_id' => 'sumber dana',
+            'titik.*.alamat' => 'alamat',
+            'titik.*.tahun_anggaran' => 'tahun anggaran',
+            'titik.*.tanggal_pasang' => 'tanggal pasang',
+            'titik.*.status' => 'status',
+        ];
     }
 
     /**

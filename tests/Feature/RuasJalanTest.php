@@ -43,6 +43,27 @@ class RuasJalanTest extends TestCase
         $this->assertDatabaseHas('apil', ['qr_code' => 'APIL-0001', 'jenis_apil' => 'Lampu satu warna (warning light)']);
     }
 
+    public function test_each_point_can_override_the_starting_data(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'operator']), 'web');
+        [$desa, $sumber] = $this->references();
+        $desaLain = Desa::create(['kd_kec' => '01', 'kd_desa' => '002', 'desa' => 'Bumirejo']);
+
+        $this->postJson('/assets/ruas-jalan', $this->shared([
+            ['jenis' => 'lpju', 'kategori' => 'Biasa', 'latitude' => -7.6701, 'longitude' => 109.6501],
+            ['jenis' => 'lpju', 'kategori' => 'Biasa', 'latitude' => -7.6702, 'longitude' => 109.6502,
+                'alamat' => 'Jl. Pemuda depan SD 1', 'status' => 'rusak', 'tahun_anggaran' => 2024, 'desa_id' => $desaLain->id, 'tanggal_pasang' => '2024-03-01'],
+        ]) + ['status' => 'baik'])->assertCreated();
+
+        $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0001', 'alamat' => 'Jl. Pemuda', 'status' => 'baik', 'tahun_anggaran' => 2026, 'desa_id' => $desa->id]);
+        $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0002', 'alamat' => 'Jl. Pemuda depan SD 1', 'status' => 'rusak', 'tahun_anggaran' => 2024, 'desa_id' => $desaLain->id, 'sumber_dana_id' => $sumber->id]);
+
+        // Tanpa data awal, setiap titik wajib membawa datanya sendiri; pesan menyebut nama kolom, bukan kunci teknis.
+        $this->postJson('/assets/ruas-jalan', ['titik' => [['jenis' => 'lpju', 'kategori' => 'Biasa', 'latitude' => -7.67, 'longitude' => 109.65]]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['titik.0.desa_id', 'titik.0.sumber_dana_id', 'titik.0.alamat']);
+    }
+
     public function test_one_invalid_point_saves_nothing(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'operator']), 'web');

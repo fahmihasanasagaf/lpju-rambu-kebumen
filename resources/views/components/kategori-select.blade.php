@@ -3,10 +3,11 @@
     Nilai yang tersimpan di model adalah nama lengkapnya ("Biasa" atau "Panel surya 3 in 1").
 
     <x-kategori-select jenis="lpju" label="LPJU" model="form.jenis_lpju" error="fieldErrors.jenis_lpju" />
+    id-prefix: awalan id elemen bila komponen untuk jenis yang sama dipakai lebih dari sekali di satu halaman.
 
     Tidak tampil apa pun bila jenis aset ini belum punya kategori di Master data.
 --}}
-@props(['jenis', 'label', 'model', 'error' => null])
+@props(['jenis', 'label', 'model', 'error' => null, 'idPrefix' => 'kategori'])
 
 @php($struktur = \App\Models\KategoriAset::strukturUntuk($jenis))
 
@@ -54,8 +55,8 @@
 @if ($struktur)
     <div x-data="kategoriSelect(@js($struktur))" x-modelable="value" x-model="{{ $model }}" {{ $attributes->class(['grid gap-4 sm:grid-cols-2']) }}>
         <div>
-            <label for="kategori-{{ $jenis }}" class="field-label">Jenis {{ $label }} <span class="text-red-500">*</span></label>
-            <select id="kategori-{{ $jenis }}" x-model="induk" @change="pilihInduk()" class="field-input" required>
+            <label for="{{ $idPrefix }}-{{ $jenis }}" class="field-label">Jenis {{ $label }} <span class="text-red-500">*</span></label>
+            <select id="{{ $idPrefix }}-{{ $jenis }}" x-model="induk" @change="pilihInduk()" class="field-input" required>
                 <option value="">Pilih jenis {{ $label }}</option>
                 @foreach ($struktur as $kategori)
                     <option value="{{ $kategori['nama'] }}">{{ $kategori['nama'] }}</option>
@@ -67,8 +68,8 @@
             @endif
         </div>
         <div x-show="pilihanAnak.length" x-cloak>
-            <label for="kategori-{{ $jenis }}-tipe" class="field-label">Tipe <span x-text="induk.toLowerCase()"></span> <span class="text-red-500">*</span></label>
-            <select id="kategori-{{ $jenis }}-tipe" x-model="anak" @change="pilihAnak()" class="field-input">
+            <label for="{{ $idPrefix }}-{{ $jenis }}-tipe" class="field-label">Tipe <span x-text="induk.toLowerCase()"></span> <span class="text-red-500">*</span></label>
+            <select id="{{ $idPrefix }}-{{ $jenis }}-tipe" x-model="anak" @change="pilihAnak()" class="field-input">
                 <option value="">Pilih tipe</option>
                 <template x-for="nama in pilihanAnak" :key="nama">
                     <option :value="nama" x-text="nama" :selected="nama === anak"></option>

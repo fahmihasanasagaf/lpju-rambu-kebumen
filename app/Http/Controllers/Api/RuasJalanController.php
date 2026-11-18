@@ -15,7 +15,7 @@ class RuasJalanController extends Controller
 {
     public function __invoke(RuasJalanRequest $request, AssetService $assets): JsonResponse
     {
-        $created = $assets->createOnRoad($request->safe()->except('titik'), $request->validated('titik'), $request->user());
+        $created = $assets->createOnRoad($request->validated('titik'), $request->user());
 
         return response()->json(['data' => $created->map(fn ($asset): array => [
             'jenis' => array_search($asset::class, config('aset.jenis'), true),

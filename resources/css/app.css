@@ -365,6 +365,7 @@
 /* "Tambah per ruas jalan": nomor titik (daftar dan penanda peta), warnanya per jenis aset (bukan warna status). */
 .ruas-badge { display: inline-flex; flex: none; min-width: 1.75rem; height: 1.75rem; align-items: center; justify-content: center; border-radius: 999px; background: #0f172a; color: #fff; font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ruas-badge--map { border: 2px solid #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35); }
+.ruas-badge--selected { outline: 3px solid #fbbf24; outline-offset: 1px; }
 .ruas-dot { display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 999px; box-shadow: 0 0 0 2px #fff; }
 .ruas-badge--lpju, .ruas-dot--lpju { background: #2563eb; }
 .ruas-badge--rambu, .ruas-dot--rambu { background: #9333ea; }

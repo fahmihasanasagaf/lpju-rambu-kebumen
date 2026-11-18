@@ -94,23 +94,19 @@ class AssetService
     }
 
     /**
-     * Beberapa aset di satu ruas jalan: kolom bersama (desa, sumber dana, alamat, dan seterusnya) sama untuk semua,
-     * sedangkan jenis aset, kategori, dan koordinat per titik. Semua tersimpan atau tidak sama sekali.
+     * Beberapa aset di satu ruas jalan; setiap titik membawa jenis aset, kategori, koordinat, dan datanya sendiri.
+     * Semua tersimpan atau tidak sama sekali.
      *
-     * @param  list<array{jenis: string, kategori?: ?string, latitude: mixed, longitude: mixed}>  $titik
+     * @param  list<array<string, mixed>>  $titik  hasil RuasJalanRequest (data awal sudah digabung per titik)
      * @return Collection<int, Model>
      */
-    public function createOnRoad(array $data, array $titik, User $petugas): Collection
+    public function createOnRoad(array $titik, User $petugas): Collection
     {
-        return DB::transaction(fn (): Collection => collect($titik)->map(function (array $point) use ($data, $petugas): Model {
-            $kolomKategori = KategoriAset::KOLOM[$point['jenis']];
+        return DB::transaction(fn (): Collection => collect($titik)->map(function (array $point) use ($petugas): Model {
+            $data = collect($point)->except(['jenis', 'kategori'])->all();
+            $data[KategoriAset::KOLOM[$point['jenis']]] = $point['kategori'] ?? null;
 
-            return $this->create(config('aset.jenis')[$point['jenis']], [
-                ...$data,
-                $kolomKategori => $point['kategori'] ?? null,
-                'latitude' => $point['latitude'],
-                'longitude' => $point['longitude'],
-            ], null, $petugas);
+            return $this->create(config('aset.jenis')[$point['jenis']], $data, null, $petugas);
         }));
     }
 

@@ -25,8 +25,7 @@ class RuasJalanController extends Controller
 
     public function store(RuasJalanRequest $request): JsonResponse
     {
-        $data = $request->safe()->except('titik');
-        $assets = $this->assets->createOnRoad($data, $request->validated('titik'), $request->user());
+        $assets = $this->assets->createOnRoad($request->validated('titik'), $request->user());
 
         // Ringkasan per jenis aset: "3 LPJU (LPJU-0014 s.d. LPJU-0016), 1 Rambu (RAMBU-0009)".
         $ringkasan = $assets->groupBy(fn ($asset): string => array_search($asset::class, config('aset.jenis'), true))
