@@ -42,6 +42,7 @@ class AssetInternalResource extends JsonResource
             'tanggal_diterima' => $this->tanggal_diterima,
             'tanggal_pasang' => $this->tanggal_pasang,
             'jenis_rambu' => $this->whenLoadedAttribute('jenis_rambu'),
+            'jenis_apil' => $this->whenLoadedAttribute('jenis_apil'),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'desa' => $this->whenLoaded('desa', fn () => new DesaResource($this->resource->getRelationValue('desa'))),

@@ -12,6 +12,18 @@
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
                 <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
                 <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Cari sumber dana..." required error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
+                @if ($jenis['key'] === 'apil')
+                    <div class="sm:col-span-2">
+                        <label for="jenis_apil" class="field-label">Jenis APIL <span class="text-red-500">*</span></label>
+                        <select id="jenis_apil" x-model="form.jenis_apil" class="field-input" required>
+                            <option value="">Pilih jenis APIL</option>
+                            @foreach (config('aset.jenis_apil') as $jenisApil)
+                                <option value="{{ $jenisApil }}">{{ $jenisApil }}</option>
+                            @endforeach
+                        </select>
+                        <p x-show="fieldErrors.jenis_apil" class="field-error" x-text="fieldErrors.jenis_apil"></p>
+                    </div>
+                @endif
                 <div class="sm:col-span-2">
                     <label for="alamat" class="field-label">Alamat <span class="text-red-500">*</span></label>
                     <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Jl. ..." required>
@@ -102,7 +114,7 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }) {
         officers: [], originalStatus: '',
         editing, id, jenis, saving: false, error: '', success: '', currentPhoto: '', locationError: '',
         map: null, locationMarker: null, lookups: { desa: [], sumberDana: [] }, lookupError: '', fieldErrors: {},
-        form: { desa_id: '', sumber_dana_id: '', alamat: '', latitude: '', longitude: '', tahun_anggaran: '', tanggal_diterima: '', tanggal_pasang: '', status: 'baik', foto: null, keterangan_histori: '', penanggung_jawab_id: window.authUser?.role === 'operator' ? String(window.authUser.id) : '' },
+        form: { desa_id: '', sumber_dana_id: '', jenis_apil: '', alamat: '', latitude: '', longitude: '', tahun_anggaran: '', tanggal_diterima: '', tanggal_pasang: '', status: 'baik', foto: null, keterangan_histori: '', penanggung_jawab_id: window.authUser?.role === 'operator' ? String(window.authUser.id) : '' },
         async init() {
             this.$watch('form.desa_id', (id) => this.focusOnDesa(this.lookups.desa.find((desa) => String(desa.id) === String(id))));
             try {
@@ -188,7 +200,7 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }) {
             );
         },
         fill(item) {
-            this.form = { ...this.form, ...item, desa_id: String(item.desa_id || ''), sumber_dana_id: String(item.sumber_dana_id || ''), foto: null };
+            this.form = { ...this.form, ...item, desa_id: String(item.desa_id || ''), sumber_dana_id: String(item.sumber_dana_id || ''), jenis_apil: item.jenis_apil || '', foto: null };
             this.currentPhoto = item.foto || '';
             this.originalStatus = item.status || '';
             window.axios.get('/referensi/petugas').then((response) => { this.officers = response.data || []; }).catch(() => {});
@@ -200,6 +212,7 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }) {
             const lat = Number.parseFloat(this.form.latitude);
             const lng = Number.parseFloat(this.form.longitude);
             if (!this.form.desa_id) return { desa_id: 'Desa wajib dipilih.' };
+            if (jenis.key === 'apil' && !this.form.jenis_apil) return { jenis_apil: 'Jenis APIL wajib dipilih.' };
             if (!String(this.form.alamat || '').trim()) return { alamat: 'Alamat wajib diisi.' };
             if (!Number.isFinite(lat) || lat < -90 || lat > 90) return { latitude: 'Latitude wajib berupa angka antara -90 dan 90.' };
             if (!Number.isFinite(lng) || lng < -180 || lng > 180) return { longitude: 'Longitude wajib berupa angka antara -180 dan 180.' };
@@ -209,7 +222,7 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }) {
         async submit() {
             this.error = '';
             this.fieldErrors = this.clientErrors() || {};
-            if (this.fieldErrors.desa_id || this.fieldErrors.alamat) this.error = 'Lengkapi field wajib sebelum menyimpan.';
+            if (this.fieldErrors.desa_id || this.fieldErrors.jenis_apil || this.fieldErrors.alamat) this.error = 'Lengkapi field wajib sebelum menyimpan.';
             if (Object.keys(this.fieldErrors).length) return;
 
             this.saving = true;

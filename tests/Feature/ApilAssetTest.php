@@ -24,13 +24,18 @@ class ApilAssetTest extends TestCase
         $operator = User::factory()->create(['role' => 'operator']);
         [$desa, $sumber] = $this->references();
 
-        $created = $this->actingAs($operator, 'sanctum')->postJson('/api/apil', [
+        $payload = [
             'desa_id' => $desa->id, 'sumber_dana_id' => $sumber->id, 'alamat' => 'Simpang Tugu Lawet',
             'latitude' => -7.6786, 'longitude' => 109.6565,
-        ])->assertCreated()->assertJsonPath('qr_code', 'APIL-0001');
+        ];
+        $this->actingAs($operator, 'sanctum')->postJson('/api/apil', $payload)->assertUnprocessable()->assertJsonValidationErrors(['jenis_apil']);
+        $this->postJson('/api/apil', $payload + ['jenis_apil' => 'Lampu kedip'])->assertUnprocessable()->assertJsonValidationErrors(['jenis_apil']);
+
+        $created = $this->postJson('/api/apil', $payload + ['jenis_apil' => 'Lampu satu warna (warning light)'])
+            ->assertCreated()->assertJsonPath('qr_code', 'APIL-0001');
 
         $id = $created->json('id');
-        $this->assertDatabaseHas('apil', ['id' => $id, 'alamat' => 'Simpang Tugu Lawet']);
+        $this->assertDatabaseHas('apil', ['id' => $id, 'alamat' => 'Simpang Tugu Lawet', 'jenis_apil' => 'Lampu satu warna (warning light)']);
         $this->assertDatabaseCount('lpju', 0);
 
         $this->putJson("/api/apil/{$id}", ['status' => 'rusak'])->assertOk()->assertJsonPath('status', 'rusak');
@@ -38,7 +43,8 @@ class ApilAssetTest extends TestCase
 
         $this->getJson('/api/apil')->assertOk()->assertJsonPath('data.0.qr_code', 'APIL-0001');
         $this->getJson('/api/assets/map')->assertJsonPath('total_apil', 1)->assertJsonPath('data.0.jenis', 'apil');
-        $this->get("/assets/apil/{$id}")->assertOk()->assertSee('Detail APIL');
+        $this->get("/assets/apil/{$id}")->assertOk()->assertSee('Detail APIL')->assertSee('Jenis APIL');
+        $this->getJson("/api/apil/{$id}")->assertJsonPath('jenis_apil', 'Lampu satu warna (warning light)');
 
         // Hapus aset khusus admin.
         $this->deleteJson("/api/apil/{$id}")->assertForbidden();

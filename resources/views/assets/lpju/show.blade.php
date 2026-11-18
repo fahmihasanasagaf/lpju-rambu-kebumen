@@ -21,6 +21,9 @@
         <section class="rounded-2xl border border-border bg-white p-6 shadow-sm">
             <x-asset-sticker />
             <div class="grid gap-5 sm:grid-cols-2">
+                @if ($jenis['key'] === 'apil')
+                    <div><p class="detail-label">Jenis APIL</p><p class="detail-value" x-text="item?.jenis_apil || '-'"></p></div>
+                @endif
                 <div><p class="detail-label">Alamat</p><p class="detail-value" x-text="item?.alamat || '-'"></p></div>
                 <div><p class="detail-label">Status</p><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="statusClass(item?.status)" x-text="item?.status || '-'"></span></div>
                 <div><p class="detail-label">Desa / Kecamatan</p><p class="detail-value" x-text="`${item?.desa?.desa || '-'} / ${item?.desa?.kecamatan?.kecamatan || item?.desa?.kec_dtks || '-'}`"></p></div>

@@ -45,6 +45,7 @@ class AssetMapService
                     'jenis' => $key,
                     'qr_code' => $asset->qr_code,
                     'jenis_rambu' => $asset->jenis_rambu ?? null,
+                    'jenis_apil' => $asset->jenis_apil ?? null,
                     'alamat' => $asset->alamat,
                     'latitude' => $asset->latitude,
                     'longitude' => $asset->longitude,

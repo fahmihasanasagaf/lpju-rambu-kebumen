@@ -48,12 +48,15 @@
         <div class="overflow-x-auto">
             <table class="w-full min-w-[850px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
-                    <tr><th class="px-5 py-3">Kode</th><th class="px-5 py-3">Lokasi</th><th class="px-5 py-3">Kecamatan</th><th class="px-5 py-3">Tahun</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Aksi</th></tr>
+                    <tr><th class="px-5 py-3">Kode</th>@if ($jenis['key'] === 'apil')<th class="px-5 py-3">Jenis</th>@endif<th class="px-5 py-3">Lokasi</th><th class="px-5 py-3">Kecamatan</th><th class="px-5 py-3">Tahun</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Aksi</th></tr>
                 </thead>
                 <tbody class="divide-y divide-border">
                     <template x-for="item in assets" :key="item.id">
                         <tr class="hover:bg-slate-50">
                             <td class="px-5 py-4 font-semibold text-navy-900" x-text="code(item)"></td>
+                            @if ($jenis['key'] === 'apil')
+                                <td class="px-5 py-4 text-slate-600" x-text="item.jenis_apil || '-'"></td>
+                            @endif
                             <td class="max-w-xs px-5 py-4 text-slate-600" x-text="item.alamat || '-'"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.desa?.kecamatan?.kecamatan || item.desa?.kec_dtks || '-'"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.tahun_anggaran || '-'"></td>

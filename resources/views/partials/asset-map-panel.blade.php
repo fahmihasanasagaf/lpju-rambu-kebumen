@@ -222,6 +222,7 @@
                     ['Tahun anggaran', asset.tahun_anggaran ?? '-'],
                 ];
                 if (asset.type === 'rambu') rows.splice(1, 0, ['Jenis rambu', asset.jenis_rambu || '-']);
+                if (asset.type === 'apil') rows.splice(1, 0, ['Jenis APIL', asset.jenis_apil || '-']);
                 const photoUrl = this.photoUrl(asset.foto);
                 const cells = rows.map(([label, value]) => `<div><dt>${this.escapeHtml(label)}</dt><dd>${this.escapeHtml(value)}</dd></div>`);
                 if (photoUrl) {
