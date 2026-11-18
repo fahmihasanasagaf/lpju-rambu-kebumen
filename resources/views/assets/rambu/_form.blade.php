@@ -16,7 +16,10 @@
                     <select id="jenis_rambu" x-model="form.jenis_rambu" class="field-input" required>
                         <option value="">Pilih kategori rambu</option>
                         <template x-for="category in signCategories" :key="category"><option :value="category" x-text="category"></option></template>
-                        <option x-show="form.jenis_rambu && !signCategories.includes(form.jenis_rambu)" :value="form.jenis_rambu" x-text="form.jenis_rambu"></option>
+                        {{-- Safari tetap menampilkan <option> yang disembunyikan, jadi pilihan nilai lama hanya dibuat bila ada. --}}
+                        <template x-if="form.jenis_rambu && !signCategories.includes(form.jenis_rambu)">
+                            <option :value="form.jenis_rambu" selected x-text="form.jenis_rambu"></option>
+                        </template>
                     </select>
                     <p x-show="legacySignCategory" class="mt-1 text-xs text-amber-700">Nilai lama dipertahankan apa adanya. Pilih kategori baru hanya jika memang ingin mengubahnya.</p>
                     <p x-show="fieldErrors.jenis_rambu" class="field-error" x-text="fieldErrors.jenis_rambu"></p>

@@ -12,10 +12,12 @@
     // Marker anak wajib membawa data asetnya lewat opsi `asset`.
     window.assetClusterLayer = function () {
         const severity = { baik: 0, perbaikan: 1, rusak: 2 };
-        return window.Leaflet.markerClusterGroup({
+        const layer = window.Leaflet.markerClusterGroup({
             chunkedLoading: true,
             showCoverageOnHover: false,
-            spiderfyOnMaxZoom: true,
+            // Klik angka ditangani sendiri di bawah; kipas (spiderfy) bawaan hanya membuka satu kelompok sekaligus.
+            zoomToBoundsOnClick: false,
+            spiderfyOnMaxZoom: false,
             disableClusteringAtZoom: 17,
             // Ikon tiang setinggi ±70 px; radius lebih kecil membuat ikon tetangga menumpuk di atas angka cluster.
             maxClusterRadius: 72,
@@ -38,6 +40,23 @@
                 });
             },
         });
+
+        // Klik angka: perbesar peta sampai aset di dalamnya terpisah. Kipas hanya dipakai bila peta sudah
+        // di zoom maksimum (aset di titik yang hampir sama persis).
+        layer.on('clusterclick clusterkeypress', (event) => {
+            if (event.type === 'clusterkeypress' && event.originalEvent?.key !== 'Enter') return;
+            const map = layer._map;
+            const cluster = event.layer;
+            if (!map) return;
+            if (map.getZoom() >= map.getMaxZoom()) {
+                cluster.spiderfy();
+                return;
+            }
+            const fit = map.getBoundsZoom(cluster.getBounds(), false, window.Leaflet.point(80, 80));
+            map.setView(cluster.getLatLng(), Math.min(map.getMaxZoom(), Math.max(map.getZoom() + 1, fit)));
+        });
+
+        return layer;
     };
 
     window.assetMarkerIcon = function (asset) {

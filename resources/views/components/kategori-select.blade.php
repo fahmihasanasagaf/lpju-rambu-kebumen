@@ -61,7 +61,10 @@
                 @foreach ($struktur as $kategori)
                     <option value="{{ $kategori['nama'] }}">{{ $kategori['nama'] }}</option>
                 @endforeach
-                <option x-show="lama" value="__lama__" x-text="`${lama} (nilai lama)`"></option>
+                {{-- Safari tetap menampilkan <option> yang disembunyikan, jadi pilihan nilai lama hanya dibuat bila ada. --}}
+                <template x-if="lama">
+                    <option value="__lama__" :selected="induk === '__lama__'" x-text="`${lama} (nilai lama, tidak ada di daftar)`"></option>
+                </template>
             </select>
             @if ($error)
                 <p x-show="{{ $error }}" class="field-error" x-text="{{ $error }}"></p>
