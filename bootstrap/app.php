@@ -25,6 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
+
+        // Tunnel HTTPS (ngrok) berjalan di laptop yang sama: percayai header X-Forwarded-* hanya dari mesin ini,
+        // agar link dan file CSS/JS memakai https. Proxy hosting lain didaftarkan di sini bila diperlukan.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
