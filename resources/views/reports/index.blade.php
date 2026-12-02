@@ -2,7 +2,7 @@
 @section('title', 'Laporan')
 @section('page-title', 'Laporan')
 @section('content')
-<div x-data="assetReport()" x-init="init()" x-cloak>
+<div x-data="assetReport(@js(\App\Models\JenisAset::orderBy('nama')->get()->map(fn ($jenis) => ["lain-{$jenis->id}", $jenis->nama])))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Aktivitas dan kondisi aset LPJU, rambu, dan APIL" title="Laporan per wilayah">
         <div class="relative z-40 w-full sm:w-64">
             <x-searchable-select id="report-type" label="Jenis laporan" model="type" options="reportTypes" placeholder="Pilih jenis laporan..." :clearable="false" />
@@ -103,7 +103,7 @@
     </section>
 </div>
 <script>
-function assetReport() {
+function assetReport(extraColumns = []) {
     return {
         loading: false,
         error: '',
@@ -128,10 +128,12 @@ function assetReport() {
         },
         get hasFilters() { return Object.values(this.filters).some(Boolean); },
         assetColumns: [['lpju', 'LPJU'], ['rambu', 'Rambu'], ['apil', 'APIL']],
+        // Jenis aset tambahan Master data: hanya di laporan kondisi (tidak punya histori pemasangan/perbaikan).
+        extraColumns,
         // Aktivitas: kelompok Pemasangan dan Perbaikan, kolom per jenis aset. Kondisi: kelompok per jenis aset, kolom per status.
         get groups() {
             return this.applied.type === 'kondisi'
-                ? [...this.assetColumns, ['semua', 'Semua aset']]
+                ? [...this.assetColumns, ...this.extraColumns, ['semua', 'Semua aset']]
                 : [['pemasangan', 'Pemasangan'], ['perbaikan', 'Perbaikan']];
         },
         get subColumns() {
@@ -143,7 +145,7 @@ function assetReport() {
             return this.groups.flatMap(([group]) => this.subColumns.map(([key, label]) => ({ id: `${group}.${key}`, group, key, label })));
         },
         count(group, key) { return this.totals[group]?.[key] ?? 0; },
-        breakdown(key, group = null) { return this.assetColumns.map(([jenis, label]) => `${group ? this.count(group, jenis) : this.count(jenis, key)} ${label}`).join(' · '); },
+        breakdown(key, group = null) { return (group ? this.assetColumns : [...this.assetColumns, ...this.extraColumns]).map(([jenis, label]) => `${group ? this.count(group, jenis) : this.count(jenis, key)} ${label}`).join(' · '); },
         get cards() {
             return this.applied.type === 'kondisi'
                 ? [

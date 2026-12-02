@@ -20,6 +20,14 @@ class PetaController extends Controller
     }
 
     /**
+     * Aset jenis tambahan untuk peta panel (khusus petugas yang login).
+     */
+    public function otherMarkers(): JsonResponse
+    {
+        return response()->json(['data' => $this->peta->otherMarkers()]);
+    }
+
+    /**
      * Aset yang dibuka dari QR stiker, bila belum termuat di data peta.
      */
     public function asset(string $jenis, string $id): JsonResponse

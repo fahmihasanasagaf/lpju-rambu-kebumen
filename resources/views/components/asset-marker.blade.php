@@ -122,6 +122,22 @@
             });
         }
 
+        if (String(asset.type || '').startsWith('lain-')) {
+            // Jenis aset tambahan (Master data): pin bulat berisi huruf awal nama jenisnya.
+            const initial = String(asset.jenis_aset || '?').trim().charAt(0).toUpperCase().replace(/[^A-Z0-9]/, '?');
+            return window.Leaflet.divIcon({
+                className: 'asset-marker-icon', iconSize: [44, 56], iconAnchor: [22, 54], popupAnchor: [0, -50],
+                html: `<div class="asset-marker asset-marker--lain asset-marker--${status}">
+                    <svg width="44" height="56" viewBox="0 0 44 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <ellipse cx="22" cy="52" rx="10" ry="3" fill="#0f172a" opacity=".24"/>
+                        <path d="M22 51 C13 38 5 30 5 20 A17 17 0 0 1 39 20 C39 30 31 38 22 51 Z" fill="${colors.accent}" stroke="${colors.body}" stroke-width="3"/>
+                        <circle cx="22" cy="20" r="11" fill="#ffffff"/>
+                        <text x="22" y="25" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="${colors.body}">${initial}</text>
+                    </svg>
+                </div>`,
+            });
+        }
+
         const kind = window.assetSignKind(asset.jenis_rambu);
 
         // Rambu: papan persegi panjang (portrait) di atas tiang pendek.

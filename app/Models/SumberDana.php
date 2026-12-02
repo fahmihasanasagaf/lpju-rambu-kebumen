@@ -26,11 +26,16 @@ class SumberDana extends Model
         return $this->hasMany(Apil::class);
     }
 
+    public function asetLain(): HasMany
+    {
+        return $this->hasMany(AsetLain::class);
+    }
+
     /**
      * Jumlah LPJU, rambu, dan APIL yang memakai sumber dana ini; yang masih dipakai tidak boleh dihapus.
      */
     public function assetCount(): int
     {
-        return $this->lpju()->count() + $this->rambu()->count() + $this->apil()->count();
+        return $this->lpju()->count() + $this->rambu()->count() + $this->apil()->count() + $this->asetLain()->count();
     }
 }

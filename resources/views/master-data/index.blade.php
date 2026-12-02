@@ -97,6 +97,15 @@
                 </div>
             </template>
 
+            <template x-if="tab === 'jenis'">
+                <div>
+                    <label for="md-jenis" class="field-label">Nama jenis aset <span class="text-red-500">*</span></label>
+                    <input id="md-jenis" x-model="form.nama" maxlength="100" class="field-input" placeholder="Contoh: Marka jalan">
+                    <p class="mt-1 text-xs text-slate-500">Jenis aset baru berisi data dan titik di peta, tanpa kode QR dan tanpa aduan warga.</p>
+                    <p x-show="fieldErrors.nama" class="field-error" x-text="fieldErrors.nama"></p>
+                </div>
+            </template>
+
             <template x-if="tab === 'kategori'">
                 <div class="grid grid-cols-1 gap-4">
                     <div>
@@ -187,6 +196,17 @@ function masterData() {
                 label: (row) => `Sumber dana ${row.nama_sumber}`,
                 empty: { nama_sumber: '' },
             },
+            jenis: {
+                title: 'Jenis aset', singular: 'jenis aset', endpoint: '/master-data/jenis-aset',
+                hint: 'Jenis aset tambahan selain LPJU, rambu, dan APIL (misalnya marka jalan). Datanya ada di menu Data Aset. Jenis yang masih punya aset tidak dapat dihapus.',
+                columns: [
+                    { label: 'Jenis aset', value: (row) => row.nama, strong: true },
+                    { label: 'Jumlah aset', value: (row) => String(row.jumlah_aset ?? 0) },
+                ],
+                search: (row) => row.nama,
+                label: (row) => `jenis aset ${row.nama}`,
+                empty: { nama: '' },
+            },
             kategori: {
                 title: 'Kategori aset', singular: 'kategori aset', endpoint: '/master-data/kategori-aset',
                 hint: 'Pilihan jenis untuk LPJU, rambu, dan APIL (misalnya Rambu bencana alam). Kategori yang masih dipakai aset tidak dapat dihapus.',
@@ -202,7 +222,7 @@ function masterData() {
             },
         },
         assetTypes: [['lpju', 'LPJU'], ['rambu', 'Rambu'], ['apil', 'APIL']],
-        lists: { kecamatan: [], desa: [], sumber: [], kategori: [] },
+        lists: { kecamatan: [], desa: [], sumber: [], jenis: [], kategori: [] },
         loading: true,
         error: '',
         notice: '',
@@ -241,7 +261,7 @@ function masterData() {
             try {
                 // Satu panggilan ke Web\MasterDataController@data: daftar sudah terurut dan berisi jumlah desa.
                 const { data } = await window.axios.get('/master-data/data');
-                this.lists = { kecamatan: data.kecamatan, desa: data.desa, sumber: data.sumber, kategori: data.kategori };
+                this.lists = { kecamatan: data.kecamatan, desa: data.desa, sumber: data.sumber, jenis: data.jenis, kategori: data.kategori };
                 if (this.page > this.lastPage) this.page = this.lastPage;
             } catch (e) {
                 this.error = e.response?.data?.message || 'Master data gagal dimuat.';

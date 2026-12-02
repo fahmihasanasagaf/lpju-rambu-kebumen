@@ -29,7 +29,7 @@
             <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z" /></svg>
             Dashboard
         </a>
-        @php($onAssetList = request()->is('assets/lpju*', 'assets/rambu*', 'assets/apil*'))
+        @php($onAssetList = request()->is('assets/lpju*', 'assets/rambu*', 'assets/apil*', 'assets/lain/*'))
         {{-- Satu menu Data Aset; jenis LPJU, rambu, atau APIL dipilih di halamannya. --}}
         <a href="{{ route('assets.lpju.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 px-3 text-sm transition-colors hover:bg-navy-800 hover:text-white {{ $onAssetList ? 'border-amber-400 bg-navy-800 text-white' : 'border-transparent text-slate-300' }}" aria-current="{{ $onAssetList ? 'page' : 'false' }}">
             <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16M8 6v12" /></svg>
@@ -51,7 +51,7 @@
         </a>
         @include('partials.sidebar-dropdown', ['label' => 'Master data', 'url' => route('master-data.index'), 'param' => 'tab', 'default' => 'kecamatan', 'active' => request()->routeIs('master-data.*'),
             'icon' => 'M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
-            'links' => [['Kecamatan', 'kecamatan'], ['Desa', 'desa'], ['Sumber dana', 'sumber'], ['Kategori aset', 'kategori']]])
+            'links' => [['Kecamatan', 'kecamatan'], ['Desa', 'desa'], ['Sumber dana', 'sumber'], ['Jenis aset', 'jenis'], ['Kategori aset', 'kategori']]])
         @include('partials.sidebar-dropdown', $reportMenu)
         @endif
     </nav>

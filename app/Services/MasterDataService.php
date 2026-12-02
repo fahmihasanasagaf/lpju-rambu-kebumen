@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Desa;
+use App\Models\JenisAset;
 use App\Models\KategoriAset;
 use App\Models\Kecamatan;
 use App\Models\SumberDana;
@@ -78,6 +79,14 @@ class MasterDataService
         abort_if($assetCount > 0, 422, "Sumber dana {$sumberDana->nama_sumber} masih dipakai {$assetCount} aset, sehingga tidak dapat dihapus.");
 
         $sumberDana->delete();
+    }
+
+    public function deleteJenisAset(JenisAset $jenisAset): void
+    {
+        $assetCount = $jenisAset->aset()->count();
+        abort_if($assetCount > 0, 422, "Jenis aset {$jenisAset->nama} masih punya {$assetCount} aset, sehingga tidak dapat dihapus.");
+
+        $jenisAset->delete();
     }
 
     public function createKategoriAset(array $data): KategoriAset

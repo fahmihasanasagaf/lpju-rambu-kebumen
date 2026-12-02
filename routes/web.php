@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AduanController;
 use App\Http\Controllers\Web\ApilController;
+use App\Http\Controllers\Web\AsetLainController;
 use App\Http\Controllers\Web\AssetImportController;
 use App\Http\Controllers\Web\AssetMapController;
 use App\Http\Controllers\Web\AuthController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DesaController;
 use App\Http\Controllers\Web\HistoriController;
 use App\Http\Controllers\Web\HomeController;
+use App\Http\Controllers\Web\JenisAsetController;
 use App\Http\Controllers\Web\KategoriAsetController;
 use App\Http\Controllers\Web\KecamatanController;
 use App\Http\Controllers\Web\LpjuController;
@@ -60,6 +62,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/complaints/{id}/data', [AduanController::class, 'detail'])->whereNumber('id')->name('complaints.detail');
     Route::put('/complaints/{id}/status', [AduanController::class, 'updateStatus'])->whereNumber('id')->name('complaints.update-status');
     Route::get('/assets/map', AssetMapController::class)->name('assets.map');
+    Route::get('/peta/lain', [PetaController::class, 'otherMarkers'])->name('peta.lain');
     // Tambah beberapa LPJU, rambu, dan APIL di satu ruas jalan sekaligus.
     Route::get('/assets/ruas-jalan', [RuasJalanController::class, 'create'])->name('assets.ruas-jalan.create');
     Route::post('/assets/ruas-jalan', [RuasJalanController::class, 'store'])->name('assets.ruas-jalan.store');
@@ -80,6 +83,16 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             Route::delete('/{id}', 'destroy')->whereNumber('id')->middleware('role:admin')->name('destroy');
         });
     }
+    // Aset dari jenis tambahan Master data (misalnya marka jalan). Hapus khusus admin.
+    Route::prefix('assets/lain/{jenisAset}')->name('assets.lain.')->controller(AsetLainController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/data', 'list')->name('list');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{aset}/edit', 'edit')->name('edit');
+        Route::put('/{aset}', 'update')->name('update');
+        Route::delete('/{aset}', 'destroy')->middleware('role:admin')->name('destroy');
+    });
     Route::get('/referensi/petugas', [ReferensiController::class, 'petugas'])->name('referensi.petugas');
     Route::get('/referensi/kecamatan', [ReferensiController::class, 'kecamatan'])->name('referensi.kecamatan');
     Route::get('/referensi/desa', [ReferensiController::class, 'desa'])->name('referensi.desa');
@@ -105,6 +118,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::resource('master-data/kecamatan', KecamatanController::class)->only(['store', 'update', 'destroy'])->names('master-data.kecamatan');
         Route::resource('master-data/desa', DesaController::class)->only(['store', 'update', 'destroy'])->names('master-data.desa');
         Route::resource('master-data/sumber-dana', SumberDanaController::class)->only(['store', 'update', 'destroy'])->names('master-data.sumber-dana');
+        Route::resource('master-data/jenis-aset', JenisAsetController::class)->only(['store', 'update', 'destroy'])->names('master-data.jenis-aset')->parameters(['jenis-aset' => 'jenisAset']);
         Route::resource('master-data/kategori-aset', KategoriAsetController::class)->only(['store', 'update', 'destroy'])->names('master-data.kategori-aset');
     });
 });

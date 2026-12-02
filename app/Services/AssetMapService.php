@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Http\Resources\AssetPublicResource;
 use App\Models\Apil;
+use App\Models\AsetLain;
 use App\Models\Lpju;
 use App\Models\Rambu;
 
@@ -74,6 +75,33 @@ class AssetMapService
             'total_apil' => Apil::count(),
             'truncated' => count($markers) < $totalBerkoordinat,
         ];
+    }
+
+    /**
+     * Aset dari jenis tambahan Master data yang berkoordinat, untuk peta panel petugas saja (tidak untuk peta publik,
+     * karena jenis ini tidak bisa diadukan warga).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function otherMarkers(): array
+    {
+        return AsetLain::with(['jenisAset', 'desa.kecamatan'])->whereNotNull('latitude')->whereNotNull('longitude')
+            ->orderBy('id')->take(self::MAX_MARKERS)->get()
+            ->map(fn (AsetLain $asset): array => [
+                'id' => $asset->id,
+                'jenis' => "lain-{$asset->jenis_aset_id}",
+                'jenis_aset' => $asset->jenisAset->nama,
+                'kode' => $asset->kode(),
+                'alamat' => $asset->alamat,
+                'latitude' => $asset->latitude,
+                'longitude' => $asset->longitude,
+                'status' => $asset->status,
+                'tahun_anggaran' => $asset->tahun_anggaran,
+                'aduan_terbuka' => 0,
+                'aduan_baru' => 0,
+                'desa' => ['kd_kec' => $asset->desa?->kd_kec, 'desa' => $asset->desa?->desa, 'kecamatan' => $asset->desa?->kecamatan?->kecamatan],
+            ])
+            ->all();
     }
 
     /**

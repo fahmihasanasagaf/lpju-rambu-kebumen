@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\JenisAset;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -82,10 +83,22 @@ class ReportService
             }
         }
 
-        $groups = [...array_keys(config('aset.jenis')), 'semua'];
+        // Jenis aset tambahan dari Master data, berkunci "lain-{id}".
+        $lain = DB::table('aset_lain')
+            ->join('desa', 'desa.id', '=', 'aset_lain.desa_id')
+            ->select("{$groupColumn} as kode", 'aset_lain.jenis_aset_id', 'aset_lain.status')
+            ->selectRaw('COUNT(*) as total')
+            ->tap($scope)
+            ->groupBy($groupColumn, 'aset_lain.jenis_aset_id', 'aset_lain.status');
+        foreach ($lain->get() as $row) {
+            $counts[$row->kode]["lain-{$row->jenis_aset_id}"][$row->status] = (int) $row->total;
+        }
+
+        $jenisKeys = [...array_keys(config('aset.jenis')), ...JenisAset::orderBy('nama')->pluck('id')->map(fn (int $id): string => "lain-{$id}")];
+        $groups = [...$jenisKeys, 'semua'];
         $rows = $this->areas($kecamatan, $scope)
-            ->map(function (object $area) use ($counts): array {
-                $perJenis = collect(config('aset.jenis'))->map(fn (string $model, string $jenis): array => $this->conditionCounts($counts[$area->kode][$jenis] ?? []));
+            ->map(function (object $area) use ($counts, $jenisKeys): array {
+                $perJenis = collect($jenisKeys)->mapWithKeys(fn (string $jenis): array => [$jenis => $this->conditionCounts($counts[$area->kode][$jenis] ?? [])]);
 
                 return [
                     'kode' => (string) $area->kode,

@@ -173,7 +173,9 @@
                     let body = assetsRes.data;
                     while (body && body.data && !Array.isArray(body.data)) body = body.data;
                     const assets = Array.isArray(body?.data) ? body.data : [];
-                    this.assets = assets.map((item) => ({ ...item, type: item.jenis, kode: item.qr_code || `${item.jenis.toUpperCase()}-${String(item.id).padStart(4, '0')}` }));
+                    // Jenis aset tambahan (Master data) hanya untuk petugas: dimuat terpisah dari data peta publik.
+                    const lain = await window.axios.get('/peta/lain').then((response) => response.data?.data || []).catch(() => []);
+                    this.assets = [...assets, ...lain].map((item) => ({ ...item, type: item.jenis, kode: item.kode || item.qr_code || `${item.jenis.toUpperCase()}-${String(item.id).padStart(4, '0')}` }));
                     this.kecamatanList = kecamatanRes.data || [];
                     this.renderMarkers();
                     this.fitToAssetsOrKebumen();
@@ -246,7 +248,7 @@
                     complaintSection = `<div class="asset-popup__section"><p class="asset-popup__section-title">Aduan warga belum selesai (${openCount})</p>${body}</div>`;
                 }
                 return `<div class="asset-popup">
-                    <p class="asset-popup__type">${this.escapeHtml({ lpju: 'LPJU', rambu: 'Rambu', apil: 'APIL' }[asset.type] || '-')}</p>
+                    <p class="asset-popup__type">${this.escapeHtml({ lpju: 'LPJU', rambu: 'Rambu', apil: 'APIL' }[asset.type] || asset.jenis_aset || '-')}</p>
                     <p class="asset-popup__code">${this.escapeHtml(asset.kode)}</p>
                     <dl>${cells.join('')}</dl>
                     ${complaintSection}
