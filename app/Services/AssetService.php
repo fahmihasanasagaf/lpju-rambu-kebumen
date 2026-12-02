@@ -74,23 +74,32 @@ class AssetService
      */
     public function create(string $model, array $data, ?UploadedFile $foto, User $petugas): Model
     {
+        if ($foto) {
+            $data['foto'] = $foto->store('foto/'.$this->jenis($model), 'public');
+        }
+
+        return $this->store($model, $data, $petugas)->load(['desa.kecamatan', 'sumberDana', 'petugas']);
+    }
+
+    /**
+     * Menyimpan satu aset beserta kode QR-nya, tanpa foto dan tanpa memuat relasi (dipakai juga oleh import Excel).
+     *
+     * @param  class-string<Model>  $model
+     */
+    public function store(string $model, array $data, User $petugas): Model
+    {
         $jenis = $this->jenis($model);
         $data['petugas_id'] = $petugas->id;
         $data['status'] ??= 'baik';
-        if ($foto) {
-            $data['foto'] = $foto->store("foto/{$jenis}", 'public');
-        }
 
         // Kode QR diturunkan dari id hasil insert, bukan max(id) + 1,
         // agar request bersamaan tidak menghasilkan kode yang bentrok.
-        $asset = DB::transaction(function () use ($model, $data, $jenis): Model {
+        return DB::transaction(function () use ($model, $data, $jenis): Model {
             $asset = $model::create($data);
             $asset->update(['qr_code' => strtoupper($jenis).'-'.str_pad((string) $asset->id, 4, '0', STR_PAD_LEFT)]);
 
             return $asset;
         });
-
-        return $asset->load(['desa.kecamatan', 'sumberDana', 'petugas']);
     }
 
     /**

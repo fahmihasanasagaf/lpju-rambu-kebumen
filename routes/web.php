@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AduanController;
 use App\Http\Controllers\Web\ApilController;
+use App\Http\Controllers\Web\AssetImportController;
 use App\Http\Controllers\Web\AssetMapController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
@@ -62,6 +63,9 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     // Tambah beberapa LPJU, rambu, dan APIL di satu ruas jalan sekaligus.
     Route::get('/assets/ruas-jalan', [RuasJalanController::class, 'create'])->name('assets.ruas-jalan.create');
     Route::post('/assets/ruas-jalan', [RuasJalanController::class, 'store'])->name('assets.ruas-jalan.store');
+    // Import banyak aset dari file Excel sesuai template.
+    Route::get('/assets/import', [AssetImportController::class, 'create'])->name('assets.import.create');
+    Route::post('/assets/import', [AssetImportController::class, 'store'])->name('assets.import.store');
     // Aset: halaman dan data halamannya. Hapus khusus admin, sama seperti di API.
     foreach (['lpju' => LpjuController::class, 'rambu' => RambuController::class, 'apil' => ApilController::class] as $jenis => $controller) {
         Route::prefix("assets/{$jenis}")->name("assets.{$jenis}.")->controller($controller)->group(function () {
