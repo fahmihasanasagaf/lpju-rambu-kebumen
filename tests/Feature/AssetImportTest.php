@@ -34,7 +34,7 @@ class AssetImportTest extends TestCase
 
         $this->post('/assets/import', ['file' => $this->xlsx([
             AssetImportService::KOLOM,
-            ['LPJU', 'panel surya 3 in 1', 'KEBUMEN', 'panjer', 'Jl. Pemuda', '-7.6701', '109.6501', 'apbd kabupaten', '2025', 45853, '15/07/2025', 'Rusak'],
+            ['LPJU', 'tenaga surya', 'KEBUMEN', 'panjer', 'Jl. Pemuda', '-7.6701', '109.6501', 'apbd kabupaten', '2025', 45853, '15/07/2025', 'Rusak'],
             [],
             ['Rambu', 'Rambu peringatan', 'Kebumen', 'Panjer', 'Jl. Pahlawan', '', '', '', '', '', '', ''],
             ['apil', 'Lampu satu warna (warning light)', 'Kebumen', 'Panjer', 'Simpang Tugu', '-7,6703', '109,6503', 'APBD Kabupaten', '', '2025-01-02', '', 'perbaikan'],
@@ -44,7 +44,7 @@ class AssetImportTest extends TestCase
             ->assertJsonPath('message', '3 aset berhasil diimport (1 LPJU, 1 Rambu, 1 APIL).')
             ->assertJsonPath('redirect', route('assets.lpju.index', ['success' => 'batch']));
 
-        $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0001', 'jenis_lpju' => 'Panel surya 3 in 1', 'status' => 'rusak', 'tahun_anggaran' => 2025,
+        $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0001', 'jenis_lpju' => 'Tenaga Surya', 'status' => 'rusak', 'tahun_anggaran' => 2025,
             'tanggal_diterima' => '2025-07-15', 'tanggal_pasang' => '2025-07-15', 'latitude' => '-7.6701']);
         $this->assertDatabaseHas('rambu', ['qr_code' => 'RAMBU-0001', 'status' => 'baik', 'latitude' => null, 'sumber_dana_id' => null]);
         $this->assertDatabaseHas('apil', ['qr_code' => 'APIL-0001', 'status' => 'perbaikan', 'latitude' => '-7.6703', 'tanggal_diterima' => '2025-01-02']);

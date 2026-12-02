@@ -42,7 +42,7 @@ class KategoriAsetTest extends TestCase
 
     public function test_lpju_type_becomes_required_once_lpju_categories_exist(): void
     {
-        $this->assertSame(['Biasa', 'Panel surya 2 in 1', 'Panel surya 3 in 1'], KategoriAset::namaUntuk('lpju'));
+        $this->assertSame(['Biasa', 'Tenaga Surya', 'LED', 'LHE'], KategoriAset::namaUntuk('lpju'));
         KategoriAset::where('jenis', 'lpju')->whereNotNull('induk_id')->delete();
         KategoriAset::where('jenis', 'lpju')->delete();
         $operator = User::factory()->create(['role' => 'operator']);
@@ -80,29 +80,31 @@ class KategoriAsetTest extends TestCase
 
     public function test_solar_panel_lpju_has_sub_types_stored_with_their_full_name(): void
     {
-        $panelSurya = KategoriAset::where('jenis', 'lpju')->where('nama', 'Panel surya')->firstOrFail();
+        $panelSurya = KategoriAset::where('jenis', 'lpju')->where('nama', 'Tenaga Surya')->firstOrFail();
+        KategoriAset::create(['jenis' => 'lpju', 'induk_id' => $panelSurya->id, 'nama' => '2 in 1']);
+        KategoriAset::create(['jenis' => 'lpju', 'induk_id' => $panelSurya->id, 'nama' => '3 in 1']);
         $operator = User::factory()->create(['role' => 'operator']);
 
         // Kategori utama yang punya sub-kategori tidak bisa dipilih langsung; harus tipe lengkapnya.
-        $this->actingAs($operator, 'sanctum')->postJson('/api/lpju', $this->payload(['jenis_lpju' => 'Panel surya']))->assertUnprocessable()->assertJsonValidationErrors(['jenis_lpju']);
-        $this->postJson('/api/lpju', $this->payload(['jenis_lpju' => 'Panel surya 3 in 1']))->assertCreated();
+        $this->actingAs($operator, 'sanctum')->postJson('/api/lpju', $this->payload(['jenis_lpju' => 'Tenaga Surya']))->assertUnprocessable()->assertJsonValidationErrors(['jenis_lpju']);
+        $this->postJson('/api/lpju', $this->payload(['jenis_lpju' => 'Tenaga Surya 3 in 1']))->assertCreated();
         $this->postJson('/api/lpju', $this->payload(['jenis_lpju' => 'Biasa']))->assertCreated();
-        $this->actingAs($operator, 'web')->get('/assets/lpju/create')->assertOk()->assertSee('kategoriSelect', false)->assertSee('Panel surya');
+        $this->actingAs($operator, 'web')->get('/assets/lpju/create')->assertOk()->assertSee('kategoriSelect', false)->assertSee('Tenaga Surya');
 
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin, 'web')->postJson('/master-data/kategori-aset', ['jenis' => 'lpju', 'induk_id' => $panelSurya->id, 'nama' => '4 in 1'])->assertCreated();
-        $this->assertSame(['Biasa', 'Panel surya 2 in 1', 'Panel surya 3 in 1', 'Panel surya 4 in 1'], KategoriAset::namaUntuk('lpju'));
+        $this->assertSame(['Biasa', 'Tenaga Surya 2 in 1', 'Tenaga Surya 3 in 1', 'Tenaga Surya 4 in 1', 'LED', 'LHE'], KategoriAset::namaUntuk('lpju'));
         // Sub-kategori hanya satu tingkat dan induknya harus jenis aset yang sama.
         $anak = KategoriAset::where('nama', '4 in 1')->firstOrFail();
         $this->postJson('/master-data/kategori-aset', ['jenis' => 'lpju', 'induk_id' => $anak->id, 'nama' => 'Mini'])->assertUnprocessable()->assertJsonValidationErrors(['induk_id']);
         $this->postJson('/master-data/kategori-aset', ['jenis' => 'rambu', 'induk_id' => $panelSurya->id, 'nama' => 'Mini'])->assertUnprocessable()->assertJsonValidationErrors(['induk_id']);
 
         // Ganti nama induk ikut mengganti nama lengkap pada aset; induk yang punya sub-kategori tidak bisa dihapus.
-        $this->putJson("/master-data/kategori-aset/{$panelSurya->id}", ['nama' => 'Tenaga surya'])->assertOk();
-        $this->assertSame(1, Lpju::where('jenis_lpju', 'Tenaga surya 3 in 1')->count());
-        $this->getJson('/master-data/data')->assertJsonFragment(['nama' => '3 in 1', 'induk' => 'Tenaga surya', 'jumlah_aset' => 1]);
+        $this->putJson("/master-data/kategori-aset/{$panelSurya->id}", ['nama' => 'Panel surya'])->assertOk();
+        $this->assertSame(1, Lpju::where('jenis_lpju', 'Panel surya 3 in 1')->count());
+        $this->getJson('/master-data/data')->assertJsonFragment(['nama' => '3 in 1', 'induk' => 'Panel surya', 'jumlah_aset' => 1]);
         $this->deleteJson("/master-data/kategori-aset/{$panelSurya->id}")
-            ->assertUnprocessable()->assertJsonPath('message', 'Kategori Tenaga surya masih punya 3 sub-kategori. Hapus sub-kategorinya dulu.');
+            ->assertUnprocessable()->assertJsonPath('message', 'Kategori Panel surya masih punya 3 sub-kategori. Hapus sub-kategorinya dulu.');
     }
 
     /**

@@ -30,7 +30,7 @@ class RuasJalanTest extends TestCase
         $this->actingAs($operator, 'web')->get('/assets/ruas-jalan?jenis=rambu')->assertOk()->assertSee('Tambah aset per ruas jalan')->assertDontSee('/api/', false);
 
         $this->postJson('/assets/ruas-jalan', $this->shared([
-            ['jenis' => 'lpju', 'kategori' => 'Panel surya 3 in 1', 'latitude' => -7.6701, 'longitude' => 109.6501],
+            ['jenis' => 'lpju', 'kategori' => 'Tenaga Surya', 'latitude' => -7.6701, 'longitude' => 109.6501],
             ['jenis' => 'lpju', 'kategori' => 'Biasa', 'latitude' => -7.6702, 'longitude' => 109.6502],
             ['jenis' => 'rambu', 'kategori' => 'Rambu peringatan', 'latitude' => -7.6703, 'longitude' => 109.6503],
             ['jenis' => 'apil', 'kategori' => 'Lampu satu warna (warning light)', 'latitude' => -7.6704, 'longitude' => 109.6504],
@@ -39,7 +39,7 @@ class RuasJalanTest extends TestCase
             ->assertJsonPath('codes', ['LPJU-0002', 'LPJU-0003', 'RAMBU-0001', 'APIL-0001'])
             ->assertJsonPath('message', '4 aset berhasil ditambahkan: 2 LPJU (LPJU-0002 s.d. LPJU-0003), 1 Rambu (RAMBU-0001), 1 APIL (APIL-0001).');
 
-        $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0002', 'jenis_lpju' => 'Panel surya 3 in 1', 'alamat' => 'Jl. Pemuda', 'tahun_anggaran' => 2026, 'petugas_id' => $operator->id]);
+        $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0002', 'jenis_lpju' => 'Tenaga Surya', 'alamat' => 'Jl. Pemuda', 'tahun_anggaran' => 2026, 'petugas_id' => $operator->id]);
         $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0003', 'jenis_lpju' => 'Biasa', 'latitude' => '-7.6702']);
         $this->assertDatabaseHas('rambu', ['qr_code' => 'RAMBU-0001', 'jenis_rambu' => 'Rambu peringatan', 'alamat' => 'Jl. Pemuda']);
         $this->assertDatabaseHas('apil', ['qr_code' => 'APIL-0001', 'jenis_apil' => 'Lampu satu warna (warning light)']);
