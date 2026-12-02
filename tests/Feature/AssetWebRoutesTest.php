@@ -47,6 +47,8 @@ class AssetWebRoutesTest extends TestCase
         ])->assertCreated()->assertJsonPath('message', 'Rambu RAMBU-0001 berhasil ditambahkan.')->json('id');
 
         $this->getJson('/assets/rambu/data?search=Pemuda')->assertOk()->assertJsonPath('total', 1);
+        $this->getJson('/assets/rambu/data?titik=kosong')->assertOk()->assertJsonPath('total', 1);
+        $this->getJson('/assets/rambu/data?titik=ada')->assertOk()->assertJsonPath('total', 0);
         $this->getJson('/assets/rambu/data?distinct=tahun_anggaran')->assertOk()->assertJsonPath('data', []);
 
         // Form edit mengirim POST dengan _method=PUT agar foto ikut terbaca.

@@ -13,7 +13,7 @@
     <x-alert type="success" message="notice" class="mb-4" />
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-3 xl:grid-cols-5">
             <div>
                 <label for="rambu-search" class="field-label">Cari kode, alamat, kecamatan, jenis</label>
                 <input id="rambu-search" x-model="search" type="search" class="field-input">
@@ -36,6 +36,14 @@
                 <select id="rambu-year" x-model="filters.year" class="field-input">
                     <option value="">Semua tahun</option>
                     <template x-for="year in years" :key="year"><option :value="String(year)" x-text="year"></option></template>
+                </select>
+            </div>
+            <div>
+                <label for="point-filter" class="field-label">Titik di peta</label>
+                <select id="point-filter" x-model="filters.titik" class="field-input">
+                    <option value="">Semua</option>
+                    <option value="kosong">Belum ada titik</option>
+                    <option value="ada">Sudah ada titik</option>
                 </select>
             </div>
         </div>
@@ -81,7 +89,7 @@
 <script>
 function rambuIndex() {
     return {
-        assets: [], loading: true, error: '', search: '', filters: { status: '', type: '', year: '' },
+        assets: [], loading: true, error: '', search: '', filters: { status: '', type: '', year: '', titik: '' },
         notice: ({ created: 'Rambu berhasil ditambahkan.', updated: 'Rambu berhasil diperbarui.', batch: window.takeBatchNotice?.() })[new URLSearchParams(location.search).get('success')] || '',
         page: 1, perPage: 15, total: 0, lastPage: 1, current: 1, yearOptions: [], debounce: null,
         get years() {
@@ -126,6 +134,7 @@ function rambuIndex() {
                     status: this.filters.status || undefined,
                     tahun_anggaran: this.filters.year || undefined,
                     jenis_rambu: this.filters.type || undefined,
+                    titik: this.filters.titik || undefined,
                 } });
                 const body = response.data;
                 this.assets = Array.isArray(body?.data) ? body.data : (Array.isArray(body) ? body : []);

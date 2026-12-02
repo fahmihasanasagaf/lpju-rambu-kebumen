@@ -61,7 +61,7 @@ class LpjuController extends Controller
             return response()->json(['data' => $this->assets->budgetYears($this->model)]);
         }
 
-        $filters = $request->only(['search', 'status', 'tahun_anggaran', 'jenis_rambu']);
+        $filters = $request->only(['search', 'status', 'tahun_anggaran', 'jenis_rambu', 'titik']);
 
         return response()->json($this->assets->paginate($this->model, $filters, $request->integer('per_page', 15)));
     }
