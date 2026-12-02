@@ -18,6 +18,8 @@
             // Klik angka ditangani sendiri di bawah; kipas (spiderfy) bawaan hanya membuka satu kelompok sekaligus.
             zoomToBoundsOnClick: false,
             spiderfyOnMaxZoom: false,
+            // Ikon tiang besar (±58×76 px): kipas dibuat lebih lebar agar tiang yang dibuka tidak saling menutupi.
+            spiderfyDistanceMultiplier: 2.6,
             // Ikon tiang setinggi ±70 px; radius lebih kecil membuat ikon tetangga menumpuk di atas angka cluster.
             // Mulai zoom 17 semua aset tampil sendiri-sendiri, kecuali yang koordinatnya sama persis (data survei sering
             // mencatat beberapa tiang dari satu posisi): tetap jadi angka agar tidak menumpuk tak terlihat.
