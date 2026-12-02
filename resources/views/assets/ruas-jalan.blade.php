@@ -21,7 +21,7 @@
             <p class="mt-1 text-xs text-slate-600">Otomatis dipakai semua titik. Kalau ada titik yang berbeda, klik titiknya lalu ubah datanya sendiri.</p>
             <div class="mt-5 grid grid-cols-1 gap-4">
                 <x-searchable-select id="ruas-desa" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
-                <x-searchable-select id="ruas-sumber" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Cari sumber dana..." required error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
+                <x-searchable-select id="ruas-sumber" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Boleh dikosongkan" error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
                 <div>
                     <label for="ruas-alamat" class="field-label">Ruas jalan / alamat <span class="text-red-500">*</span></label>
                     <input id="ruas-alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Terisi otomatis dari titik pertama, atau ketik sendiri" required>
@@ -371,7 +371,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
         },
         clientErrors() {
             if (!this.points.length) return { titik: 'Tandai minimal satu titik aset di peta.' };
-            const missing = [['desa_id', 'desa'], ['sumber_dana_id', 'sumber dana'], ['alamat', 'alamat']];
+            const missing = [['desa_id', 'desa'], ['alamat', 'alamat']];
             for (const [index, point] of this.points.entries()) {
                 const data = this.effective(point);
                 const empty = missing.filter(([key]) => !String(data[key] ?? '').trim()).map(([, label]) => label);

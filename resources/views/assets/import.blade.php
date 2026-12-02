@@ -33,7 +33,7 @@
             <h3 class="font-semibold text-navy-900">Cara mengisi template</h3>
             <ul class="mt-3 list-disc space-y-2 pl-5">
                 <li>Baris pertama adalah judul kolom, jangan diubah. Data mulai baris kedua, satu baris satu aset.</li>
-                <li><strong>Wajib diisi:</strong> Jenis aset, Kecamatan, Desa, Alamat, Sumber dana, serta Kategori bila jenis aset itu punya kategori.</li>
+                <li><strong>Wajib diisi:</strong> Jenis aset, Kecamatan, Desa, Alamat, serta Kategori bila jenis aset itu punya kategori.</li>
                 <li><strong>Jenis aset:</strong> {{ implode(', ', config('aset.label')) }}.</li>
                 @foreach ($kategori as $jenis => $pilihan)
                     @if ($pilihan !== [])
@@ -41,7 +41,7 @@
                     @endif
                 @endforeach
                 <li><strong>Kecamatan dan Desa:</strong> tulis sesuai nama di Master data (huruf besar/kecil bebas).</li>
-                <li><strong>Sumber dana:</strong> {{ implode(', ', $sumberDana) }}.</li>
+                <li><strong>Sumber dana</strong> boleh kosong dan bisa dilengkapi nanti lewat ubah aset. Pilihan: {{ implode(', ', $sumberDana) }}.</li>
                 <li><strong>Latitude dan Longitude</strong> boleh kosong, tapi aset tanpa koordinat tidak tampil di peta. Contoh: -7.6681 dan 109.6525.</li>
                 <li><strong>Tahun anggaran:</strong> 4 angka, misalnya 2025. <strong>Tanggal:</strong> format tanggal Excel, atau 2025-07-15 / 15/07/2025.</li>
                 <li><strong>Kondisi:</strong> Baik, Rusak, atau Perbaikan. Kosong berarti Baik.</li>

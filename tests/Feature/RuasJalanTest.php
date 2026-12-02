@@ -63,7 +63,8 @@ class RuasJalanTest extends TestCase
         // Tanpa data awal, setiap titik wajib membawa datanya sendiri; pesan menyebut nama kolom, bukan kunci teknis.
         $this->postJson('/assets/ruas-jalan', ['titik' => [['jenis' => 'lpju', 'kategori' => 'Biasa', 'latitude' => -7.67, 'longitude' => 109.65]]])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['titik.0.desa_id', 'titik.0.sumber_dana_id', 'titik.0.alamat']);
+            ->assertJsonValidationErrors(['titik.0.desa_id', 'titik.0.alamat'])
+            ->assertJsonMissingValidationErrors(['titik.0.sumber_dana_id']);
     }
 
     public function test_each_point_can_carry_its_own_photo(): void

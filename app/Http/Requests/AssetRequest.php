@@ -34,7 +34,7 @@ class AssetRequest extends FormRequest
 
         return [
             'desa_id' => [$required, 'integer', 'exists:desa,id'],
-            'sumber_dana_id' => [$required, 'integer', 'exists:sumber_dana,id'],
+            'sumber_dana_id' => ['nullable', 'integer', 'exists:sumber_dana,id'],
             'alamat' => [$required, 'string', 'max:255'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],

@@ -22,7 +22,7 @@ class AssetImportService
     public const KOLOM = ['Jenis aset', 'Kategori', 'Kecamatan', 'Desa', 'Alamat', 'Latitude', 'Longitude', 'Sumber dana', 'Tahun anggaran', 'Tanggal diterima', 'Tanggal pasang', 'Kondisi'];
 
     /** Kolom yang wajib diisi di setiap baris. */
-    private const WAJIB = ['Jenis aset', 'Kecamatan', 'Desa', 'Alamat', 'Sumber dana'];
+    private const WAJIB = ['Jenis aset', 'Kecamatan', 'Desa', 'Alamat'];
 
     /** Batas baris sekali import, sama dengan batas marker di peta. */
     public const MAX_BARIS = 5000;

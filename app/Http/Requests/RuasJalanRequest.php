@@ -58,7 +58,7 @@ class RuasJalanRequest extends FormRequest
             'titik' => ['required', 'array', 'min:1', 'max:'.self::MAX_TITIK],
             'titik.*.jenis' => ['required', Rule::in(array_keys(KategoriAset::KOLOM))],
             'titik.*.desa_id' => ['required', 'integer', 'exists:desa,id'],
-            'titik.*.sumber_dana_id' => ['required', 'integer', 'exists:sumber_dana,id'],
+            'titik.*.sumber_dana_id' => ['nullable', 'integer', 'exists:sumber_dana,id'],
             'titik.*.alamat' => ['required', 'string', 'max:255'],
             'titik.*.tahun_anggaran' => ['nullable', 'integer'],
             'titik.*.tanggal_diterima' => ['nullable', 'date'],

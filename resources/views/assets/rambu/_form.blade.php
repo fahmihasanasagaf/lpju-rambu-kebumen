@@ -10,7 +10,7 @@
             <h3 class="font-semibold text-navy-900">Informasi rambu</h3>
             <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
-                <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Cari sumber dana..." required error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
+                <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Boleh dikosongkan" error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
                 <div>
                     <label for="jenis_rambu" class="field-label">Jenis rambu <span class="text-red-500">*</span></label>
                     <select id="jenis_rambu" x-model="form.jenis_rambu" class="field-input" required>
