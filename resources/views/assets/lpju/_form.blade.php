@@ -36,6 +36,10 @@
                         <button type="button" @click="clearLocation" class="min-h-10 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-slate-700">Hapus titik</button>
                         <button type="button" @click="useMyLocation" class="min-h-10 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-slate-700">Gunakan lokasi saya</button>
                     </div>
+                    <div class="mt-3">
+                        <label for="koordinat-link" class="field-label">Atau tempel link Google Maps / koordinat</label>
+                        <input id="koordinat-link" type="text" class="field-input" placeholder="https://www.google.com/maps/... atau -7.6786, 109.6565" @change="pakaiLink($event.target)" @paste="setTimeout(() => pakaiLink($event.target))">
+                    </div>
                     <p x-show="locationError" class="mt-2 text-xs text-red-600" x-text="locationError"></p>
                 </div>
                 <div>
@@ -214,8 +218,10 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }, kolomKate
             if (!this.form.desa_id) return { desa_id: 'Desa wajib dipilih.' };
             if (wajibKategori && !this.form[kolomKategori]) return { [kolomKategori]: `Jenis ${jenis.label} wajib dipilih.` };
             if (!String(this.form.alamat || '').trim()) return { alamat: 'Alamat wajib diisi.' };
-            if (!Number.isFinite(lat) || lat < -90 || lat > 90) return { latitude: 'Latitude wajib berupa angka antara -90 dan 90.' };
-            if (!Number.isFinite(lng) || lng < -180 || lng > 180) return { longitude: 'Longitude wajib berupa angka antara -180 dan 180.' };
+            // Aset hasil import boleh disimpan tanpa koordinat saat diubah; aset baru wajib punya titik.
+            const tanpaTitik = this.editing && !String(this.form.latitude ?? '').trim() && !String(this.form.longitude ?? '').trim();
+            if (!tanpaTitik && (!Number.isFinite(lat) || lat < -90 || lat > 90)) return { latitude: 'Latitude wajib berupa angka antara -90 dan 90.' };
+            if (!tanpaTitik && (!Number.isFinite(lng) || lng < -180 || lng > 180)) return { longitude: 'Longitude wajib berupa angka antara -180 dan 180.' };
             if (this.needsRepairer && !this.form.penanggung_jawab_id) return { penanggung_jawab_id: 'Pilih petugas yang memperbaiki.' };
             return null;
         },

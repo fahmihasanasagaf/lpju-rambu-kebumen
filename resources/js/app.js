@@ -12,7 +12,17 @@ window.buildXlsx = buildXlsx;
 // Nama jalan dan desa dari titik di peta (OpenStreetMap lewat server aplikasi). Gagal atau tanpa internet: null.
 window.cariNamaJalan = (lat, lng) => axios.get('/referensi/nama-jalan', { params: { lat, lng } }).then((response) => response.data).catch(() => null);
 
+// Koordinat dari link Google Maps (…/@-7.67,109.65,17z, ?q=-7.67,109.65, !3d…!4d…) atau teks "-7.67, 109.65"; null bila tidak terbaca.
+window.bacaKoordinat = (teks) => {
+    const text = String(teks || '');
+    const match = text.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || text.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+    if (!match) return null;
+    const [lat, lng] = [Number(match[1]), Number(match[2])];
+    return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
+};
+
 // Dipakai form tambah/edit aset: setelah titik dipilih di peta, alamat dan desa yang masih kosong diisi otomatis.
+// Form pemakainya menyediakan setLocation() dan locationError.
 window.isiAlamatDariPeta = () => ({
     jalanTerdeteksi: '',
     mencariJalan: false,
@@ -23,6 +33,21 @@ window.isiAlamatDariPeta = () => ({
         this.jalanTerdeteksi = hasil?.nama_jalan || '';
         if (hasil?.nama_jalan && !String(this.form.alamat || '').trim()) this.form.alamat = hasil.nama_jalan;
         if (hasil?.desa_id && !this.form.desa_id) this.form.desa_id = String(hasil.desa_id);
+    },
+    /** Titik dari link Google Maps atau koordinat yang ditempel di kolom input. */
+    pakaiLink(input) {
+        const text = input.value.trim();
+        if (!text) return;
+        const titik = window.bacaKoordinat(text);
+        if (!titik) {
+            this.locationError = /goo\.gl|maps\.app/.test(text)
+                ? 'Link pendek belum bisa dibaca. Buka link itu di browser, lalu salin alamat lengkapnya atau koordinatnya.'
+                : 'Koordinat tidak ditemukan. Contoh yang bisa dibaca: -7.6786, 109.6565 atau link Google Maps lengkap.';
+            return;
+        }
+        this.setLocation(...titik);
+        this.isiDariPeta(...titik);
+        input.value = '';
     },
 });
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
