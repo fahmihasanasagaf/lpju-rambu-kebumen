@@ -1,4 +1,7 @@
 @php($isAdmin = auth()->user()?->role === 'admin')
+@php($reportMenu = ['label' => 'Laporan', 'url' => route('reports.index'), 'param' => 'jenis', 'default' => 'aktivitas', 'active' => request()->routeIs('reports.*'),
+    'icon' => 'M4 19V5m0 14h16M8 15V9m4 6V5m4 10v-4m4 4V7',
+    'links' => [['Pemasangan & perbaikan', 'aktivitas'], ['Kondisi aset', 'kondisi']]])
 <div x-data="{ open: false }" @keydown.escape.window="open = false" @open-mobile-menu.window="open = true">
 <aside id="mobile-sidebar" class="fixed inset-y-0 left-0 z-[90] flex w-72 -translate-x-full flex-col bg-navy-900 text-white transition-transform duration-200 xl:translate-x-0" :class="{ 'translate-x-0': open }" aria-label="Navigasi utama">
     <div class="flex h-20 items-center gap-3 border-b border-white/10 pl-[4.5rem] pr-6 xl:px-6">
@@ -34,10 +37,7 @@
         </a>
         <a x-show="['admin', 'operator'].includes($store.auth.role)" href="{{ route('complaints.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 transition-colors hover:bg-navy-800 hover:text-white"><span aria-hidden="true">!</span>Aduan</a>
         @if (! $isAdmin)
-        <a href="{{ route('reports.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 transition-colors hover:bg-navy-800 hover:text-white">
-            <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 19V5m0 14h16M8 15V9m4 6V5m4 10v-4m4 4V7" /></svg>
-            Laporan
-        </a>
+        @include('partials.sidebar-dropdown', $reportMenu)
         @endif
         <a href="{{ route('history.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 transition-colors hover:bg-navy-800 hover:text-white">
             <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6v6l4 2m5-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
@@ -49,14 +49,10 @@
             <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-3v6m3-3h-6" /></svg>
             Pengguna
         </a>
-        <a href="{{ route('master-data.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 px-3 text-sm transition-colors hover:bg-navy-800 hover:text-white {{ request()->routeIs('master-data.*') ? 'border-amber-400 bg-navy-800 text-white' : 'border-transparent text-slate-300' }}">
-            <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></svg>
-            Master data
-        </a>
-        <a href="{{ route('reports.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 px-3 text-sm transition-colors hover:bg-navy-800 hover:text-white {{ request()->routeIs('reports.*') ? 'border-amber-400 bg-navy-800 text-white' : 'border-transparent text-slate-300' }}">
-            <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 19V5m0 14h16M8 15V9m4 6V5m4 10v-4m4 4V7" /></svg>
-            Laporan
-        </a>
+        @include('partials.sidebar-dropdown', ['label' => 'Master data', 'url' => route('master-data.index'), 'param' => 'tab', 'default' => 'kecamatan', 'active' => request()->routeIs('master-data.*'),
+            'icon' => 'M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+            'links' => [['Kecamatan', 'kecamatan'], ['Desa', 'desa'], ['Sumber dana', 'sumber'], ['Kategori aset', 'kategori']]])
+        @include('partials.sidebar-dropdown', $reportMenu)
         @endif
     </nav>
     <div class="border-t border-white/10 p-3">

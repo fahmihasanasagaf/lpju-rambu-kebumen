@@ -254,6 +254,7 @@ function masterData() {
             this.search = '';
             this.page = 1;
             history.replaceState(null, '', `?tab=${key}`);
+            window.dispatchEvent(new Event('url-changed'));
         },
         goto(page) {
             if (page >= 1 && page <= this.lastPage) this.page = page;

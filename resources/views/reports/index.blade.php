@@ -181,6 +181,7 @@ function assetReport() {
             this.$watch('type', (type) => {
                 if (!type) return;
                 history.replaceState(null, '', type === 'kondisi' ? '?jenis=kondisi' : location.pathname);
+                window.dispatchEvent(new Event('url-changed'));
                 this.load();
             });
             const [districts, villages] = await Promise.all([
