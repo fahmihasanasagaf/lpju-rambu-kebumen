@@ -38,7 +38,8 @@
                                 <td class="px-5 py-3.5 text-slate-700" :class="column.strong && 'font-semibold text-navy-900'" x-text="column.value(row) || '-'"></td>
                             </template>
                             <td class="px-5 py-3.5 text-right">
-                                <div class="flex justify-end gap-3">
+                                <span x-show="row.bawaan" class="text-xs text-slate-400">Bawaan</span>
+                                <div x-show="!row.bawaan" class="flex justify-end gap-3">
                                     <button type="button" @click="openEdit(row)" class="action-link">Ubah</button>
                                     <button type="button" @click="remove(row)" class="action-link text-red-600">Hapus</button>
                                 </div>
@@ -198,7 +199,7 @@ function masterData() {
             },
             jenis: {
                 title: 'Jenis aset', singular: 'jenis aset', endpoint: '/master-data/jenis-aset',
-                hint: 'Jenis aset tambahan selain LPJU, rambu, dan APIL (misalnya marka jalan). Datanya ada di menu Data Aset. Jenis yang masih punya aset tidak dapat dihapus.',
+                hint: 'LPJU, rambu, dan APIL adalah jenis bawaan. Jenis tambahan (misalnya marka jalan) datanya ada di menu Data Aset; jenis yang masih punya aset tidak dapat dihapus.',
                 columns: [
                     { label: 'Jenis aset', value: (row) => row.nama, strong: true },
                     { label: 'Jumlah aset', value: (row) => String(row.jumlah_aset ?? 0) },

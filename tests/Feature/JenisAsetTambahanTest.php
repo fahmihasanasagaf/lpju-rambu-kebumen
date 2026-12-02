@@ -28,7 +28,8 @@ class JenisAsetTambahanTest extends TestCase
         $this->postJson('/master-data/jenis-aset', ['nama' => 'marka jalan'])->assertUnprocessable()->assertJsonValidationErrors(['nama']);
         $this->postJson('/master-data/jenis-aset', ['nama' => 'lpju'])->assertUnprocessable()->assertJsonValidationErrors(['nama']);
         $marka = JenisAset::where('nama', 'Marka jalan')->firstOrFail();
-        $this->getJson('/master-data/data')->assertJsonFragment(['nama' => 'Marka jalan', 'jumlah_aset' => 0]);
+        $this->getJson('/master-data/data')->assertJsonFragment(['nama' => 'Marka jalan', 'jumlah_aset' => 0])
+            ->assertJsonPath('jenis.0', ['id' => 'bawaan-lpju', 'nama' => 'LPJU', 'jumlah_aset' => 0, 'bawaan' => true]);
 
         $this->actingAs($operator, 'web')->get('/assets/lpju')->assertOk()->assertSee('Marka jalan');
         $this->get("/assets/lain/{$marka->id}")->assertOk()->assertSee('Data Marka jalan');
