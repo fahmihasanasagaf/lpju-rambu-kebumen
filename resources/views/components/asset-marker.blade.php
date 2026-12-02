@@ -18,9 +18,10 @@
             // Klik angka ditangani sendiri di bawah; kipas (spiderfy) bawaan hanya membuka satu kelompok sekaligus.
             zoomToBoundsOnClick: false,
             spiderfyOnMaxZoom: false,
-            disableClusteringAtZoom: 17,
             // Ikon tiang setinggi ±70 px; radius lebih kecil membuat ikon tetangga menumpuk di atas angka cluster.
-            maxClusterRadius: 72,
+            // Mulai zoom 17 semua aset tampil sendiri-sendiri, kecuali yang koordinatnya sama persis (data survei sering
+            // mencatat beberapa tiang dari satu posisi): tetap jadi angka agar tidak menumpuk tak terlihat.
+            maxClusterRadius: (zoom) => (zoom >= 17 ? 1 : 72),
             iconCreateFunction(cluster) {
                 let worst = 'baik';
                 let hasNewComplaint = false;
@@ -41,14 +42,15 @@
             },
         });
 
-        // Klik angka: perbesar peta sampai aset di dalamnya terpisah. Kipas hanya dipakai bila peta sudah
-        // di zoom maksimum (aset di titik yang hampir sama persis).
+        // Klik angka: perbesar peta sampai aset di dalamnya terpisah. Kipas dipakai bila peta sudah
+        // di zoom maksimum atau semua aset di dalamnya berkoordinat sama persis.
         layer.on('clusterclick clusterkeypress', (event) => {
             if (event.type === 'clusterkeypress' && event.originalEvent?.key !== 'Enter') return;
             const map = layer._map;
             const cluster = event.layer;
             if (!map) return;
-            if (map.getZoom() >= map.getMaxZoom()) {
+            const bounds = cluster.getBounds();
+            if (map.getZoom() >= map.getMaxZoom() || bounds.getNorthEast().equals(bounds.getSouthWest())) {
                 cluster.spiderfy();
                 return;
             }
