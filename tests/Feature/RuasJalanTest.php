@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Apil;
 use App\Models\Desa;
+use App\Models\JenisAset;
 use App\Models\Kecamatan;
 use App\Models\Lpju;
 use App\Models\Rambu;
@@ -43,6 +44,28 @@ class RuasJalanTest extends TestCase
         $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0003', 'jenis_lpju' => 'Biasa', 'latitude' => '-7.6702']);
         $this->assertDatabaseHas('rambu', ['qr_code' => 'RAMBU-0001', 'jenis_rambu' => 'Rambu peringatan', 'alamat' => 'Jl. Pemuda']);
         $this->assertDatabaseHas('apil', ['qr_code' => 'APIL-0001', 'jenis_apil' => 'Lampu satu warna (warning light)']);
+    }
+
+    public function test_new_asset_types_from_master_data_appear_and_save_on_the_same_road(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'operator']), 'web');
+        $this->references();
+        $marka = JenisAset::create(['nama' => 'Marka jalan']);
+
+        $this->get("/assets/ruas-jalan?jenis=lain-{$marka->id}")->assertOk()->assertSee('Marka jalan')->assertSee("lain-{$marka->id}");
+
+        $this->postJson('/assets/ruas-jalan', $this->shared([
+            ['jenis' => 'lpju', 'kategori' => 'Biasa', 'latitude' => -7.6701, 'longitude' => 109.6501],
+            ['jenis' => "lain-{$marka->id}", 'latitude' => -7.6702, 'longitude' => 109.6502],
+            ['jenis' => "lain-{$marka->id}", 'latitude' => -7.6703, 'longitude' => 109.6503, 'status' => 'rusak'],
+        ]))->assertCreated()
+            ->assertJsonPath('message', '3 aset berhasil ditambahkan: 1 LPJU (LPJU-0001), 2 Marka jalan (MARKA JALAN-0001 s.d. MARKA JALAN-0002).');
+
+        $this->assertDatabaseHas('aset_lain', ['jenis_aset_id' => $marka->id, 'alamat' => 'Jl. Pemuda', 'latitude' => '-7.6702', 'status' => 'baik']);
+        $this->assertDatabaseHas('aset_lain', ['jenis_aset_id' => $marka->id, 'latitude' => '-7.6703', 'status' => 'rusak']);
+
+        $this->postJson('/assets/ruas-jalan', $this->shared([['jenis' => 'lain-999', 'latitude' => -7.67, 'longitude' => 109.65]]))
+            ->assertUnprocessable()->assertJsonValidationErrors(['titik.0.jenis']);
     }
 
     public function test_each_point_can_override_the_starting_data(): void

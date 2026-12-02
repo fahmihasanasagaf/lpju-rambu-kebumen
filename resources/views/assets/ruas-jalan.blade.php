@@ -6,10 +6,10 @@
     Satu ruas jalan, banyak titik. Setiap klik di peta menjadi satu aset sesuai jenis yang sedang dipilih.
     "Data awal" mengisi otomatis setiap titik; klik titik untuk mengisi data yang berbeda khusus titik itu.
 --}}
-@php($jenisAset = collect(config('aset.label'))->map(fn ($label, $key) => ['key' => $key, 'label' => $label, 'wajibKategori' => \App\Models\KategoriAset::namaUntuk($key) !== []])->values())
+@php($jenisAset = $jenisAset->map(fn ($item) => [...$item, 'wajibKategori' => isset(\App\Models\KategoriAset::KOLOM[$item['key']]) && \App\Models\KategoriAset::namaUntuk($item['key']) !== []]))
 <div x-data="ruasJalan(@js($jenisAset), @js($jenisAwal), @js(\App\Http\Requests\RuasJalanRequest::MAX_TITIK), @js(\App\Http\Requests\RuasJalanRequest::MAX_FOTO))" x-init="init()" x-cloak>
-    <x-page-header eyebrow="Catat LPJU, rambu, dan APIL di satu ruas jalan sekaligus" title="Tambah aset per ruas jalan">
-        <a :href="`/assets/${jenis}/create`" class="action-button">Tambah satu per satu</a>
+    <x-page-header eyebrow="Catat beberapa aset di satu ruas jalan sekaligus" title="Tambah aset per ruas jalan">
+        <a :href="`${current.url}/create`" class="action-button">Tambah satu per satu</a>
     </x-page-header>
 
     <x-alert message="error" class="mb-5" />
@@ -125,7 +125,7 @@
                                 <option value="perbaikan">Perbaikan</option>
                             </select>
                         </div>
-                        <div class="sm:col-span-2">
+                        <div class="sm:col-span-2" x-show="!selected.jenis.startsWith('lain-')">
                             <span class="field-label">Foto titik ini</span>
                             <div class="flex flex-wrap items-center gap-3">
                                 <a x-show="selected.fotoUrl" :href="selected.fotoUrl" target="_blank" rel="noreferrer"><img :src="selected.fotoUrl" alt="Foto titik" class="h-20 w-28 rounded-lg border border-border object-cover"></a>
@@ -174,7 +174,7 @@
         </section>
 
         <div class="flex justify-end gap-3 xl:order-3 xl:col-span-2">
-            <a :href="`/assets/${jenis}`" class="action-button">Batal</a>
+            <a :href="current.url" class="action-button">Batal</a>
             <button type="submit" :disabled="saving || !points.length" class="action-button-primary disabled:opacity-60" x-text="saving ? 'Menyimpan...' : `Simpan ${points.length} aset`">Simpan</button>
         </div>
     </form>
@@ -404,7 +404,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             try {
                 const response = await window.axios.post('/assets/ruas-jalan', body);
                 try { sessionStorage.setItem('asset-batch-notice', response.data.message); } catch (e) { /* pesan umum dipakai bila penyimpanan diblokir */ }
-                window.location.href = `/assets/${this.points[0].jenis}?success=batch`;
+                window.location.href = `${this.jenisAset.find((item) => item.key === this.points[0].jenis).url}?success=batch`;
             } catch (e) {
                 const errors = e.response?.data?.errors || {};
                 // Kesalahan per titik disebut nomornya agar mudah dicari di daftar.

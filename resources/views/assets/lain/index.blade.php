@@ -6,6 +6,7 @@
 <div x-data="asetLainIndex(@js(['id' => $jenisAset->id, 'nama' => $jenisAset->nama]))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Jenis aset tambahan" title="Data {{ $jenisAset->nama }}">
         <x-asset-type-select :current="'lain-'.$jenisAset->id" />
+        <a href="{{ route('assets.ruas-jalan.create', ['jenis' => 'lain-'.$jenisAset->id]) }}" class="action-button">+ Per ruas jalan</a>
         <a href="{{ route('assets.lain.create', $jenisAset) }}" class="action-button-primary">+ Tambah {{ $jenisAset->nama }}</a>
     </x-page-header>
 
@@ -73,7 +74,7 @@ function asetLainIndex(jenis) {
     return {
         jenis,
         assets: [], loading: true, error: '', search: '', status: '', debounce: null,
-        notice: ({ created: `${jenis.nama} berhasil ditambahkan.`, updated: `${jenis.nama} berhasil diperbarui.` })[new URLSearchParams(location.search).get('success')] || '',
+        notice: ({ created: `${jenis.nama} berhasil ditambahkan.`, updated: `${jenis.nama} berhasil diperbarui.`, batch: window.takeBatchNotice?.() })[new URLSearchParams(location.search).get('success')] || '',
         page: 1, lastPage: 1, total: 0,
         async init() {
             await this.load();

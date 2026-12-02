@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\JenisAset;
 use App\Models\KategoriAset;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -9,7 +10,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
- * "Tambah per ruas jalan": setiap titik adalah satu aset dengan jenis (LPJU, rambu, APIL), kategori, koordinat,
+ * "Tambah per ruas jalan": setiap titik adalah satu aset dengan jenis (LPJU, rambu, APIL, atau jenis tambahan
+ * `lain-{id}` dari Master data), kategori, koordinat,
  * dan datanya sendiri. Kolom di luar `titik` adalah data awal: dipakai untuk titik yang tidak mengisi kolom itu.
  * Dipakai Web\RuasJalanController dan Api\RuasJalanController.
  */
@@ -56,7 +58,7 @@ class RuasJalanRequest extends FormRequest
     {
         return [
             'titik' => ['required', 'array', 'min:1', 'max:'.self::MAX_TITIK],
-            'titik.*.jenis' => ['required', Rule::in(array_keys(KategoriAset::KOLOM))],
+            'titik.*.jenis' => ['required', Rule::in([...array_keys(KategoriAset::KOLOM), ...JenisAset::pluck('id')->map(fn (int $id): string => "lain-{$id}")])],
             'titik.*.desa_id' => ['required', 'integer', 'exists:desa,id'],
             'titik.*.sumber_dana_id' => ['nullable', 'integer', 'exists:sumber_dana,id'],
             'titik.*.alamat' => ['required', 'string', 'max:255'],
@@ -83,6 +85,9 @@ class RuasJalanRequest extends FormRequest
             $pilihan = [];
             foreach ((array) $this->input('titik', []) as $urutan => $titik) {
                 $jenis = $titik['jenis'] ?? null;
+                if (is_string($jenis) && str_starts_with($jenis, 'lain-') && filled($titik['foto'] ?? null)) {
+                    $validator->errors()->add("titik.{$urutan}.foto", 'Jenis aset tambahan belum mendukung foto (titik '.($urutan + 1).').');
+                }
                 if (! is_string($jenis) || ! isset(KategoriAset::KOLOM[$jenis])) {
                     continue;
                 }

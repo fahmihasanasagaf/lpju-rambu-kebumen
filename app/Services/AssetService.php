@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Http\Resources\AssetPublicResource;
+use App\Models\AsetLain;
 use App\Models\Histori;
 use App\Models\KategoriAset;
 use App\Models\Rambu;
@@ -116,6 +117,10 @@ class AssetService
         try {
             return DB::transaction(fn (): Collection => collect($titik)->map(function (array $point) use ($petugas, &$fotoTersimpan): Model {
                 $data = collect($point)->except(['jenis', 'kategori', 'foto'])->all();
+                // Jenis tambahan dari Master data: tanpa kategori, foto, dan kode QR.
+                if (str_starts_with($point['jenis'], 'lain-')) {
+                    return AsetLain::create([...$data, 'jenis_aset_id' => (int) substr($point['jenis'], 5), 'petugas_id' => $petugas->id]);
+                }
                 $data[KategoriAset::KOLOM[$point['jenis']]] = $point['kategori'] ?? null;
 
                 $asset = $this->create(config('aset.jenis')[$point['jenis']], $data, $point['foto'] ?? null, $petugas);

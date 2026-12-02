@@ -373,6 +373,8 @@
 .ruas-badge--lpju, .ruas-dot--lpju { background: #2563eb; }
 .ruas-badge--rambu, .ruas-dot--rambu { background: #9333ea; }
 .ruas-badge--apil, .ruas-dot--apil { background: #c2410c; }
+/* Jenis aset tambahan dari Master data (kelas ruas-badge--lain-{id}). */
+[class*="ruas-badge--lain-"], [class*="ruas-dot--lain-"] { background: #0f766e; }
 
 /* Keep the internal footer at the bottom after short content and below long content.
    On phones the fixed bottom navigation (4rem + 0.25rem padding + 1px border) sits below it. */
