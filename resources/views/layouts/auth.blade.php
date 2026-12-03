@@ -34,6 +34,7 @@
                 <div class="login-form" aria-labelledby="login-title">
                     @yield('content')
                 </div>
+                <a href="{{ route('home') }}" class="mt-4 block text-center text-sm font-semibold text-teal-700 hover:underline">&larr; Kembali ke beranda</a>
             </section>
 
             <p class="login-copyright">&copy; {{ now()->year }} Dinas Perhubungan Kabupaten Kebumen</p>
