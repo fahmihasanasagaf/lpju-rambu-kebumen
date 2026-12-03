@@ -3,6 +3,7 @@
 @php($kolomKategori = \App\Models\KategoriAset::KOLOM[$jenis['key']])
 @php($kategori = \App\Models\KategoriAset::namaUntuk($jenis['key']))
 {{-- Form LPJU juga dipakai APIL; $jenis datang dari controller Web. --}}
+<x-referensi-desa />
 <div x-data="lpjuForm({{ $editing ? 'true' : 'false' }}, @js($id ?? null), @js($jenis), @js($kolomKategori), @js($kategori !== []))" x-init="init()" x-cloak>
     <x-alert message="error" class="mb-5" />
     <x-alert type="success" message="success" class="mb-5" />
@@ -116,7 +117,7 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }, kolomKate
         async init() {
             this.$watch('form.desa_id', (id) => this.focusOnDesa(this.lookups.desa.find((desa) => String(desa.id) === String(id))));
             try {
-                const requests = [window.axios.get('/referensi/desa'), window.axios.get('/referensi/sumber-dana').catch(() => null)];
+                const requests = [(window.referensiDesa?.() ?? window.axios.get('/referensi/desa')), window.axios.get('/referensi/sumber-dana').catch(() => null)];
                 if (this.editing) requests.push(window.axios.get(`/assets/${jenis.key}/${this.id}/data`));
                 const results = await Promise.all(requests);
                 this.lookups.desa = this.normalizeList(results[0]);

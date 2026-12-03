@@ -1,5 +1,6 @@
 @include('components.location-marker')
 @php($editing = $editing ?? false)
+<x-referensi-desa />
 <div x-data="rambuForm({{ $editing ? 'true' : 'false' }}, @js($id ?? null), @js(\App\Models\KategoriAset::namaUntuk('rambu')))" x-init="init()" x-cloak>
     <x-alert message="error" class="mb-5" />
     <x-alert type="success" message="success" class="mb-5" />
@@ -124,7 +125,7 @@ function rambuForm(editing, id, signCategories) {
         async init() {
             this.$watch('form.desa_id', (id) => this.focusOnDesa(this.lookups.desa.find((desa) => String(desa.id) === String(id))));
             try {
-                const requests = [window.axios.get('/referensi/desa'), window.axios.get('/referensi/sumber-dana').catch(() => null)];
+                const requests = [(window.referensiDesa?.() ?? window.axios.get('/referensi/desa')), window.axios.get('/referensi/sumber-dana').catch(() => null)];
                 if (this.editing) requests.push(window.axios.get(`/assets/rambu/${this.id}/data`));
                 const results = await Promise.all(requests);
                 this.lookups.desa = this.normalizeList(results[0]);

@@ -38,6 +38,8 @@ class AssetWebRoutesTest extends TestCase
         $this->actingAs($operator, 'web');
 
         $this->getJson('/referensi/desa')->assertOk()->assertJsonPath('0.kecamatan.kecamatan', 'Kebumen');
+        // Form tambah aset sudah membawa daftar desa agar pilihan desa tampil tanpa menunggu permintaan terpisah.
+        $this->get('/assets/lpju/create')->assertOk()->assertSee('<script id="referensi-desa" type="application/json">', false)->assertSee('Panjer');
         $this->getJson('/referensi/sumber-dana')->assertOk()->assertJsonPath('0.nama_sumber', 'APBD');
 
         $this->postJson('/assets/rambu', ['desa_id' => $desa->id, 'sumber_dana_id' => $sumber->id, 'alamat' => 'Jl. Pemuda'])

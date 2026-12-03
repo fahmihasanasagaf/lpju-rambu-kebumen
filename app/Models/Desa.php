@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -52,5 +53,16 @@ class Desa extends Model
     public function assetCount(): int
     {
         return $this->lpju()->count() + $this->rambu()->count() + $this->apil()->count() + $this->asetLain()->count();
+    }
+
+    /**
+     * Daftar desa beserta kecamatannya untuk pilihan di form. Ikut dikirim bersama halaman agar pilihan desa
+     * langsung tersedia tanpa menunggu permintaan terpisah.
+     *
+     * @return Collection<int, Desa>
+     */
+    public static function referensi(): Collection
+    {
+        return static::with('kecamatan')->orderBy('desa')->get();
     }
 }

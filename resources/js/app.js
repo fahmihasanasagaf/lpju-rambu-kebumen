@@ -13,6 +13,12 @@ window.buildXlsx = buildXlsx;
 window.cariNamaJalan = (lat, lng) => axios.get('/referensi/nama-jalan', { params: { lat, lng } }).then((response) => response.data).catch(() => null);
 
 // Koordinat dari link Google Maps (…/@-7.67,109.65,17z, ?q=-7.67,109.65, !3d…!4d…) atau teks "-7.67, 109.65"; null bila tidak terbaca.
+/** Daftar desa yang ikut dikirim bersama halaman lewat <x-referensi-desa />; null bila halaman tidak memuatnya. */
+window.referensiDesa = () => {
+    const data = document.getElementById('referensi-desa')?.textContent;
+    return data ? Promise.resolve({ data: JSON.parse(data) }) : null;
+};
+
 window.bacaKoordinat = (teks) => {
     const text = String(teks || '');
     const match = text.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || text.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);

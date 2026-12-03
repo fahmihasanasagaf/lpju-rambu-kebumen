@@ -6,6 +6,7 @@
 @include('components.location-marker')
 {{-- Form aset dari jenis tambahan: data dan titik di peta saja (tanpa foto, kode QR, dan aduan). --}}
 <div class="mb-7"><p class="text-sm text-slate-600">{{ $aset ? $aset->kode() : 'Catat aset baru ke inventaris' }}</p><h2 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{{ $judul }}</h2></div>
+<x-referensi-desa />
 <div x-data="asetLainForm(@js(['id' => $jenisAset->id, 'nama' => $jenisAset->nama]), @js($aset?->only(['id', 'desa_id', 'sumber_dana_id', 'alamat', 'latitude', 'longitude', 'tahun_anggaran', 'tanggal_diterima', 'tanggal_pasang', 'status'])))" x-init="init()" x-cloak>
     <x-alert message="error" class="mb-5" />
 
@@ -95,7 +96,7 @@ function asetLainForm(jenis, aset) {
         },
         async init() {
             try {
-                const [desa, sumber] = await Promise.all([window.axios.get('/referensi/desa'), window.axios.get('/referensi/sumber-dana')]);
+                const [desa, sumber] = await Promise.all([(window.referensiDesa?.() ?? window.axios.get('/referensi/desa')), window.axios.get('/referensi/sumber-dana')]);
                 this.lookups.desa = Array.isArray(desa.data) ? desa.data : (desa.data?.data || []);
                 this.lookups.sumberDana = Array.isArray(sumber.data) ? sumber.data : (sumber.data?.data || []);
             } catch (e) {

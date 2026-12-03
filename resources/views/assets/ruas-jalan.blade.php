@@ -7,6 +7,7 @@
     "Data awal" mengisi otomatis setiap titik; klik titik untuk mengisi data yang berbeda khusus titik itu.
 --}}
 @php($jenisAset = $jenisAset->map(fn ($item) => [...$item, 'wajibKategori' => isset(\App\Models\KategoriAset::KOLOM[$item['key']]) && \App\Models\KategoriAset::namaUntuk($item['key']) !== []]))
+<x-referensi-desa />
 <div x-data="ruasJalan(@js($jenisAset), @js($jenisAwal), @js(\App\Http\Requests\RuasJalanRequest::MAX_TITIK), @js(\App\Http\Requests\RuasJalanRequest::MAX_FOTO))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Catat beberapa aset di satu ruas jalan sekaligus" title="Tambah aset per ruas jalan">
         <a :href="`${current.url}/create`" class="action-button">Tambah satu per satu</a>
@@ -213,7 +214,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             this.$watch('jenis', () => { this.locationError = ''; });
             this.$watch('selectedId', () => this.refreshIcons());
             const [desa, sumber] = await Promise.all([
-                window.axios.get('/referensi/desa').catch(() => null),
+                (window.referensiDesa?.() ?? window.axios.get('/referensi/desa')).catch(() => null),
                 window.axios.get('/referensi/sumber-dana').catch(() => null),
             ]);
             this.lookups.desa = Array.isArray(desa?.data) ? desa.data : [];

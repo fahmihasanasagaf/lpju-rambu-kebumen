@@ -2,6 +2,7 @@
 @section('title', 'Laporan')
 @section('page-title', 'Laporan')
 @section('content')
+<x-referensi-desa />
 <div x-data="assetReport(@js(\App\Models\JenisAset::orderBy('nama')->get()->map(fn ($jenis) => ["lain-{$jenis->id}", $jenis->nama])))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Aktivitas dan kondisi aset LPJU, rambu, dan APIL" title="Laporan per wilayah">
         <div class="relative z-40 w-full sm:w-64">
@@ -188,7 +189,7 @@ function assetReport(extraColumns = []) {
             });
             const [districts, villages] = await Promise.all([
                 window.axios.get('/referensi/kecamatan').catch(() => null),
-                window.axios.get('/referensi/desa').catch(() => null),
+                (window.referensiDesa?.() ?? window.axios.get('/referensi/desa')).catch(() => null),
             ]);
             this.kecamatanList = Array.isArray(districts?.data) ? [...districts.data].sort((a, b) => a.kecamatan.localeCompare(b.kecamatan)) : [];
             this.desaList = Array.isArray(villages?.data) ? villages.data : [];

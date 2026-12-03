@@ -32,7 +32,7 @@ class ReferensiController extends Controller
 
     public function desa(): JsonResponse
     {
-        return response()->json(Desa::with('kecamatan')->orderBy('desa')->get());
+        return response()->json(Desa::referensi());
     }
 
     public function sumberDana(): JsonResponse
