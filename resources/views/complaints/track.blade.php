@@ -15,7 +15,10 @@
                 <img src="{{ asset('images/logo-dishub.png') }}" alt="Logo Dinas Perhubungan" class="complaint-brand__logo">
                 <span class="complaint-brand__text"><strong>LPJU &amp; Rambu</strong><small>Kabupaten Kebumen</small></span>
             </a>
-            <a href="{{ route('complaints.create') }}" class="complaint-topbar__link">Kirim aduan</a>
+            <div class="flex items-center">
+                <a href="{{ route('home') }}" class="complaint-topbar__link">Kembali ke beranda</a>
+                <a href="{{ route('complaints.create') }}" class="complaint-topbar__link">Kirim aduan</a>
+            </div>
         </div>
     </header>
 

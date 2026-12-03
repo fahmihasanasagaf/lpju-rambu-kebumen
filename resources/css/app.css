@@ -478,6 +478,7 @@
 }
 @media (max-width: 539px) {
     .complaint-brand__text { display: none; }
+    .complaint-topbar__link { padding: 0 0.6rem; }
     .complaint-row { grid-template-columns: minmax(0, 1fr); }
     .complaint-fieldset { padding: 1rem; }
 }

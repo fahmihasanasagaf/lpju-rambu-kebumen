@@ -22,7 +22,7 @@
         @endif
         <div class="mt-4">{{ $slot }}</div>
         @isset($footer)
-            <div class="mt-6 flex justify-end gap-2">{{ $footer }}</div>
+            <div class="mt-6 flex flex-wrap justify-end gap-2">{{ $footer }}</div>
         @endisset
     </div>
 </div>

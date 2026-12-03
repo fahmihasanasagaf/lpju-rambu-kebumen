@@ -55,7 +55,7 @@ class ComplaintTrackingTest extends TestCase
 
     public function test_tracking_page_is_public_and_linked_from_the_landing_page_and_complaint_form(): void
     {
-        $this->get(route('complaints.track'))->assertOk()->assertSee('Cek status aduan')->assertSee('complaintTrack()', false);
+        $this->get(route('complaints.track'))->assertOk()->assertSee('Cek status aduan')->assertSee('Kembali ke beranda')->assertSee('complaintTrack()', false);
         $this->get('/')->assertSee(route('complaints.track'));
         $this->get(route('complaints.create'))->assertSee('Pantau status aduan');
     }

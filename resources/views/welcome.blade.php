@@ -129,6 +129,7 @@
                 <li><span aria-hidden="true">3</span><div><strong>Petugas menindaklanjuti</strong><p>Petugas mengonfirmasi aduan, memperbaiki asetnya, lalu menandainya selesai. Warna marker di peta ikut berubah.</p></div></li>
             </ol>
             <x-slot:footer>
+                <button type="button" @click="howToOpen = false" class="landing-button landing-button--ghost mr-auto">Kembali</button>
                 <a href="{{ route('complaints.track') }}" class="landing-button landing-button--ghost">Cek status aduan</a>
                 <a href="{{ route('complaints.create') }}" class="landing-button">Kirim aduan</a>
             </x-slot:footer>
