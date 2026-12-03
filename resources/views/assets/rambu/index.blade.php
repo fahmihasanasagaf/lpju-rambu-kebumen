@@ -6,6 +6,7 @@
     <x-page-header eyebrow="Inventaris rambu lalu lintas" title="Data Rambu">
         <x-asset-type-select current="rambu" />
         <a href="{{ route('assets.import.create') }}" class="action-button">Import Excel</a>
+        <a href="{{ route('assets.ambil-titik', ['jenis' => 'rambu']) }}" class="action-button">Ambil titik</a>
         <a href="{{ route('assets.ruas-jalan.create', ['jenis' => 'rambu']) }}" class="action-button">+ Per ruas jalan</a>
         <a href="{{ route('assets.rambu.create') }}" class="action-button-primary">+ Tambah Rambu</a>
     </x-page-header>

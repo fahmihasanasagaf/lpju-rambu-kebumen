@@ -7,6 +7,7 @@
     <x-page-header eyebrow="Inventaris {{ $jenis['nama'] }}" title="Data {{ $jenis['label'] }}">
         <x-asset-type-select :current="$jenis['key']" />
         <a href="{{ route('assets.import.create') }}" class="action-button">Import Excel</a>
+        <a href="{{ route('assets.ambil-titik', ['jenis' => $jenis['key']]) }}" class="action-button">Ambil titik</a>
         <a href="{{ route('assets.ruas-jalan.create', ['jenis' => $jenis['key']]) }}" class="action-button">+ Per ruas jalan</a>
         <a href="{{ route("assets.{$jenis['key']}.create") }}" class="action-button-primary">+ Tambah {{ $jenis['label'] }}</a>
     </x-page-header>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AduanController;
+use App\Http\Controllers\Web\AmbilTitikController;
 use App\Http\Controllers\Web\ApilController;
 use App\Http\Controllers\Web\AsetLainController;
 use App\Http\Controllers\Web\AssetImportController;
@@ -66,6 +67,9 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     // Tambah beberapa LPJU, rambu, dan APIL di satu ruas jalan sekaligus.
     Route::get('/assets/ruas-jalan', [RuasJalanController::class, 'create'])->name('assets.ruas-jalan.create');
     Route::post('/assets/ruas-jalan', [RuasJalanController::class, 'store'])->name('assets.ruas-jalan.store');
+    // Ambil titik di lapangan: simpan lokasi GPS HP ke aset yang belum punya koordinat.
+    Route::get('/assets/ambil-titik', [AmbilTitikController::class, 'create'])->name('assets.ambil-titik');
+    Route::patch('/assets/ambil-titik/{jenis}/{id}', [AmbilTitikController::class, 'update'])->whereIn('jenis', ['lpju', 'rambu', 'apil'])->whereNumber('id')->name('assets.ambil-titik.update');
     // Import banyak aset dari file Excel sesuai template.
     Route::get('/assets/import', [AssetImportController::class, 'create'])->name('assets.import.create');
     Route::post('/assets/import', [AssetImportController::class, 'store'])->name('assets.import.store');
