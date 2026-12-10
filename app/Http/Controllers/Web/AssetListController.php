@@ -27,7 +27,7 @@ class AssetListController extends Controller
 
     public function list(Request $request): JsonResponse
     {
-        $filters = $request->only(['search', 'status', 'kewenangan', 'titik']);
+        $filters = $request->only(['search', 'status', 'kewenangan', 'titik', 'ruas', 'foto']);
 
         return response()->json($this->assets->paginateAll($filters, $request->integer('per_page', 15)));
     }

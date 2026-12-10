@@ -20,7 +20,7 @@
     </x-page-header>
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-3 xl:grid-cols-6">
             <div>
                 <label for="search" class="field-label">Cari kode, alamat, ruas jalan, desa, atau kecamatan</label>
                 <input id="search" x-model="search" type="search" class="field-input" placeholder="LPJU-0001 atau nama jalan">
@@ -42,7 +42,22 @@
                     <option value="ada">Sudah ada titik</option>
                 </select>
             </div>
-            <x-kewenangan-select id="kewenangan-filter" model="filters.kewenangan" kosong="Semua kewenangan" />
+            <x-kewenangan-select id="kewenangan-filter" model="filters.kewenangan" kosong="Semua kewenangan" :belum-diisi="true" />
+            <div>
+                <label for="ruas-filter" class="field-label">Ruas jalan</label>
+                <select id="ruas-filter" x-model="filters.ruas" class="field-input">
+                    <option value="">Semua</option>
+                    <option value="kosong">Belum diisi</option>
+                    <option value="ada">Sudah diisi</option>
+                </select>
+            </div>
+            <div>
+                <label for="foto-filter" class="field-label">Foto</label>
+                <select id="foto-filter" x-model="filters.foto" class="field-input">
+                    <option value="">Semua</option>
+                    <option value="kosong">Belum ada foto</option>
+                </select>
+            </div>
         </div>
         @if (auth()->user()?->role === 'admin')
             {{-- Isi kewenangan banyak aset sekaligus: saring dulu (misalnya cari nama ruas jalan), lalu terapkan ke semua hasilnya. --}}
@@ -99,7 +114,7 @@
 <script>
 function assetIndex() {
     return {
-        assets: [], loading: true, error: '', notice: '', kewenanganBaru: '', mengatur: false, search: '', filters: { status: '', titik: '', kewenangan: '' },
+        assets: [], loading: true, error: '', notice: '', kewenanganBaru: '', mengatur: false, search: '', filters: { status: '', titik: '', kewenangan: '', ruas: '', foto: '' },
         page: 1, perPage: 15, total: 0, lastPage: 1, debounce: null,
         get rangeLabel() {
             if (!this.total) return 'Tidak ada aset';
@@ -107,6 +122,10 @@ function assetIndex() {
             return `Menampilkan ${from}–${Math.min(this.page * this.perPage, this.total)} dari ${this.total} aset`;
         },
         async init() {
+            // Tautan dari kartu kelengkapan data di dashboard membawa filter lewat alamat, misalnya /assets?titik=kosong.
+            const query = new URLSearchParams(location.search);
+            this.search = query.get('search') || '';
+            Object.keys(this.filters).forEach((key) => { this.filters[key] = query.get(key) || ''; });
             await this.load();
             this.$watch('search', () => {
                 clearTimeout(this.debounce);
@@ -120,7 +139,7 @@ function assetIndex() {
             this.load();
         },
         filterAktif() {
-            return { search: this.search || undefined, status: this.filters.status || undefined, titik: this.filters.titik || undefined, kewenangan: this.filters.kewenangan || undefined };
+            return { search: this.search || undefined, ...Object.fromEntries(Object.entries(this.filters).map(([key, value]) => [key, value || undefined])) };
         },
         async aturKewenangan() {
             const label = @js(config('aset.kewenangan'))[this.kewenanganBaru];

@@ -30,7 +30,9 @@ class AturKewenanganRequest extends FormRequest
             'kewenangan_baru' => ['required', 'string', $kewenangan],
             'search' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', 'in:baik,rusak,perbaikan'],
-            'kewenangan' => ['nullable', 'string', $kewenangan],
+            'kewenangan' => ['nullable', 'string', Rule::in(['kosong', ...array_keys(config('aset.kewenangan'))])],
+            'ruas' => ['nullable', 'in:ada,kosong'],
+            'foto' => ['nullable', 'in:kosong'],
             'titik' => ['nullable', 'in:ada,kosong'],
         ];
     }

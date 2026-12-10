@@ -44,7 +44,7 @@
                     <option value="ada">Sudah ada titik</option>
                 </select>
             </div>
-            <x-kewenangan-select id="kewenangan-filter" model="filters.kewenangan" kosong="Semua kewenangan" />
+            <x-kewenangan-select id="kewenangan-filter" model="filters.kewenangan" kosong="Semua kewenangan" :belum-diisi="true" />
         </div>
     </section>
 

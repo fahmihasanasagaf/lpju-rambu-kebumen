@@ -53,4 +53,23 @@ class AssetListTest extends TestCase
         $this->getJson('/assets/data?titik=ada')->assertJsonPath('total', 1)->assertJsonPath('data.0.kode', 'LPJU-0001');
         $this->getJson('/assets/data?search=selang')->assertJsonPath('total', 1)->assertJsonPath('data.0.kode', 'RAMBU-0001');
     }
+
+    public function test_data_aset_filters_assets_with_empty_kewenangan_ruas_jalan_or_photo(): void
+    {
+        $operator = User::factory()->create(['role' => 'operator']);
+        Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
+        $desa = Desa::create(['kd_kec' => '01', 'kd_desa' => '001', 'desa' => 'Panjer']);
+        $data = ['alamat' => 'Depan SD', 'status' => 'baik', 'petugas_id' => $operator->id, 'desa_id' => $desa->id];
+        Lpju::create([...$data, 'qr_code' => 'LPJU-0001', 'kewenangan' => 'kabupaten', 'ruas_jalan' => 'Jalan Pemuda', 'foto' => 'foto/lpju/a.jpg']);
+        Lpju::create([...$data, 'qr_code' => 'LPJU-0002']);
+        AsetLain::create([...$data, 'jenis_aset_id' => JenisAset::create(['nama' => 'Marka jalan'])->id, 'kewenangan' => 'desa']);
+
+        $this->actingAs($operator, 'web');
+        $this->getJson('/assets/data?kewenangan=kosong')->assertOk()->assertJsonPath('total', 1)->assertJsonPath('data.0.kode', 'LPJU-0002');
+        $this->getJson('/assets/data?ruas=kosong')->assertOk()->assertJsonPath('total', 2);
+        $this->getJson('/assets/data?ruas=ada')->assertOk()->assertJsonPath('total', 1);
+        // Jenis tambahan tidak punya foto, jadi tidak ikut "belum ada foto".
+        $this->getJson('/assets/data?foto=kosong')->assertOk()->assertJsonPath('total', 1)->assertJsonPath('data.0.kode', 'LPJU-0002');
+        $this->getJson('/assets/lpju/data?kewenangan=kosong')->assertOk()->assertJsonPath('total', 1);
+    }
 }

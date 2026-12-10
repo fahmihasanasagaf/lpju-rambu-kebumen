@@ -46,7 +46,7 @@ class AssetService
             }))
             ->when(filled($filters['status'] ?? null), fn (Builder $query) => $query->where('status', $filters['status']))
             ->when(filled($filters['tahun_anggaran'] ?? null), fn (Builder $query) => $query->where('tahun_anggaran', (int) $filters['tahun_anggaran']))
-            ->when(filled($filters['kewenangan'] ?? null), fn (Builder $query) => $query->where('kewenangan', $filters['kewenangan']))
+            ->when(filled($filters['kewenangan'] ?? null), fn (Builder $query) => $filters['kewenangan'] === 'kosong' ? $query->whereNull('kewenangan') : $query->where('kewenangan', $filters['kewenangan']))
             ->when(($filters['titik'] ?? null) === 'kosong', fn (Builder $query) => $query->whereNull('latitude'))
             ->when(($filters['titik'] ?? null) === 'ada', fn (Builder $query) => $query->whereNotNull('latitude'))
             ->when($isRambu && filled($filters['jenis_rambu'] ?? null), fn (Builder $query) => $query->where('jenis_rambu', 'like', "%{$filters['jenis_rambu']}%"))
@@ -58,7 +58,7 @@ class AssetService
      * Daftar gabungan semua jenis aset (LPJU, rambu, APIL, dan jenis tambahan) untuk halaman Data Aset, berhalaman dan terfilter.
      * Diurutkan per jenis lalu per id; setiap baris membawa tautan detail (khusus jenis bawaan) dan edit.
      *
-     * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string}  $filters
+     * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string, ruas?: ?string, foto?: ?string}  $filters  kewenangan 'kosong' = belum diisi; ruas/foto: 'kosong' atau 'ada'
      */
     public function paginateAll(array $filters, int $perPage): LengthAwarePaginator
     {
@@ -92,16 +92,16 @@ class AssetService
     /**
      * Query gabungan semua jenis aset (tabel sementara "aset") beserta desa dan kecamatannya, sudah terfilter.
      *
-     * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string}  $filters
+     * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string, ruas?: ?string, foto?: ?string}  $filters  kewenangan 'kosong' = belum diisi; ruas/foto: 'kosong' atau 'ada'
      */
     private function queryAll(array $filters): QueryBuilder
     {
         $kolom = ['id', 'alamat', 'ruas_jalan', 'desa_id', 'status', 'kewenangan', 'latitude'];
         $urutan = 0;
-        $semua = DB::table('aset_lain')->select([DB::raw(count(config('aset.jenis')) + 1 .' as urutan'), DB::raw("'lain' as jenis"), 'jenis_aset_id', DB::raw('NULL as kode'), DB::raw('NULL as kategori'), ...$kolom]);
+        $semua = DB::table('aset_lain')->select([DB::raw(count(config('aset.jenis')) + 1 .' as urutan'), DB::raw("'lain' as jenis"), 'jenis_aset_id', DB::raw('NULL as kode'), DB::raw('NULL as kategori'), DB::raw('NULL as foto'), ...$kolom]);
         foreach (config('aset.jenis') as $jenis => $model) {
             $semua->unionAll(DB::table((new $model)->getTable())
-                ->select([DB::raw(++$urutan.' as urutan'), DB::raw("'{$jenis}' as jenis"), DB::raw('NULL as jenis_aset_id'), 'qr_code as kode', KategoriAset::KOLOM[$jenis].' as kategori', ...$kolom]));
+                ->select([DB::raw(++$urutan.' as urutan'), DB::raw("'{$jenis}' as jenis"), DB::raw('NULL as jenis_aset_id'), 'qr_code as kode', KategoriAset::KOLOM[$jenis].' as kategori', 'foto', ...$kolom]));
         }
 
         $search = trim((string) ($filters['search'] ?? ''));
@@ -117,7 +117,11 @@ class AssetService
                 ->orWhere('desa.desa', 'like', "%{$search}%")
                 ->orWhere('kecamatan.kecamatan', 'like', "%{$search}%")))
             ->when(filled($filters['status'] ?? null), fn ($query) => $query->where('aset.status', $filters['status']))
-            ->when(filled($filters['kewenangan'] ?? null), fn ($query) => $query->where('aset.kewenangan', $filters['kewenangan']))
+            ->when(filled($filters['kewenangan'] ?? null), fn ($query) => $filters['kewenangan'] === 'kosong' ? $query->whereNull('aset.kewenangan') : $query->where('aset.kewenangan', $filters['kewenangan']))
+            ->when(($filters['ruas'] ?? null) === 'kosong', fn ($query) => $query->whereNull('aset.ruas_jalan'))
+            ->when(($filters['ruas'] ?? null) === 'ada', fn ($query) => $query->whereNotNull('aset.ruas_jalan'))
+            // Jenis tambahan tidak punya foto, jadi tidak ikut dihitung "belum ada foto".
+            ->when(($filters['foto'] ?? null) === 'kosong', fn ($query) => $query->whereNull('aset.foto')->where('aset.jenis', '!=', 'lain'))
             ->when(($filters['titik'] ?? null) === 'kosong', fn ($query) => $query->whereNull('aset.latitude'))
             ->when(($filters['titik'] ?? null) === 'ada', fn ($query) => $query->whereNotNull('aset.latitude'));
     }
@@ -125,7 +129,7 @@ class AssetService
     /**
      * Mengisi kewenangan semua aset yang cocok dengan filter halaman Data Aset sekaligus; mengembalikan jumlah aset yang diubah.
      *
-     * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string}  $filters
+     * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string, ruas?: ?string, foto?: ?string}  $filters  kewenangan 'kosong' = belum diisi; ruas/foto: 'kosong' atau 'ada'
      */
     public function aturKewenanganSemua(array $filters, string $kewenangan): int
     {
