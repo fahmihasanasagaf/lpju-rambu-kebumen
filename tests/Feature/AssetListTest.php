@@ -39,7 +39,7 @@ class AssetListTest extends TestCase
 
         $this->getJson('/assets/data')->assertOk()->assertJsonPath('total', 3)
             ->assertJsonPath('data.0', [
-                'jenis' => 'lpju', 'jenis_label' => 'LPJU', 'kode' => 'LPJU-0001', 'kategori' => null, 'alamat' => 'Jl. Pemuda',
+                'jenis' => 'lpju', 'jenis_label' => 'LPJU', 'kode' => 'LPJU-0001', 'kategori' => null, 'alamat' => 'Jl. Pemuda', 'ruas_jalan' => null,
                 'desa' => 'Panjer', 'kecamatan' => 'Kebumen', 'status' => 'baik', 'kewenangan' => 'kabupaten',
                 'detail_url' => route('assets.lpju.show', $lpju->id), 'edit_url' => route('assets.lpju.edit', $lpju->id),
             ])

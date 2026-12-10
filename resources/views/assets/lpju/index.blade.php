@@ -68,7 +68,7 @@
                         <tr class="hover:bg-slate-50">
                             <td class="px-5 py-4 font-semibold text-navy-900" x-text="code(item)"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.{{ \App\Models\KategoriAset::KOLOM[$jenis['key']] }} || '-'"></td>
-                            <td class="max-w-xs px-5 py-4 text-slate-600" x-text="item.alamat || '-'"></td>
+                            <td class="max-w-xs px-5 py-4 text-slate-600"><span x-text="item.alamat || '-'"></span><p x-show="item.ruas_jalan" class="mt-0.5 text-xs text-slate-500" x-text="item.ruas_jalan"></p></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.desa?.kecamatan?.kecamatan || item.desa?.kec_dtks || '-'"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="@js(config('aset.kewenangan'))[item.kewenangan] || '-'"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.tahun_anggaran || '-'"></td>

@@ -24,7 +24,7 @@ class RuasJalanRequest extends FormRequest
     public const MAX_FOTO = 20;
 
     /** Kolom aset yang boleh diisi per titik atau lewat data awal. */
-    public const KOLOM_DATA = ['desa_id', 'sumber_dana_id', 'kewenangan', 'alamat', 'tahun_anggaran', 'tanggal_diterima', 'tanggal_pasang', 'status'];
+    public const KOLOM_DATA = ['desa_id', 'sumber_dana_id', 'kewenangan', 'alamat', 'ruas_jalan', 'tahun_anggaran', 'tanggal_diterima', 'tanggal_pasang', 'status'];
 
     /**
      * Hak akses dijaga middleware role di rute.
@@ -63,6 +63,7 @@ class RuasJalanRequest extends FormRequest
             'titik.*.sumber_dana_id' => ['nullable', 'integer', 'exists:sumber_dana,id'],
             'titik.*.kewenangan' => ['nullable', 'string', Rule::in(array_keys(config('aset.kewenangan')))],
             'titik.*.alamat' => ['required', 'string', 'max:255'],
+            'titik.*.ruas_jalan' => ['nullable', 'string', 'max:255'],
             'titik.*.tahun_anggaran' => ['nullable', 'integer'],
             'titik.*.tanggal_diterima' => ['nullable', 'date'],
             'titik.*.tanggal_pasang' => ['nullable', 'date'],

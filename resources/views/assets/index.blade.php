@@ -67,7 +67,7 @@
                             <td class="px-5 py-4 font-semibold text-navy-900" x-text="item.kode"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.jenis_label"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.kategori || '-'"></td>
-                            <td class="max-w-xs px-5 py-4 text-slate-600" x-text="item.alamat || '-'"></td>
+                            <td class="max-w-xs px-5 py-4 text-slate-600"><span x-text="item.alamat || '-'"></span><p x-show="item.ruas_jalan" class="mt-0.5 text-xs text-slate-500" x-text="item.ruas_jalan"></p></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.kecamatan || '-'"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="@js(config('aset.kewenangan'))[item.kewenangan] || '-'"></td>
                             <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="item.status === 'baik' ? 'bg-teal-100 text-teal-800' : item.status === 'rusak' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'" x-text="item.status || '-'"></span></td>

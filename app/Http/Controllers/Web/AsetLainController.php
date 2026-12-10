@@ -28,6 +28,7 @@ class AsetLainController extends Controller
         $assets = $jenisAset->aset()->with(['desa.kecamatan', 'jenisAset'])
             ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $builder) => $builder
                 ->where('alamat', 'like', "%{$search}%")
+                ->orWhere('ruas_jalan', 'like', "%{$search}%")
                 ->orWhereHas('desa', fn (Builder $desa) => $desa->where('desa', 'like', "%{$search}%")
                     ->orWhereHas('kecamatan', fn (Builder $kecamatan) => $kecamatan->where('kecamatan', 'like', "%{$search}%")))))
             ->when($request->query('status'), fn (Builder $query, string $status) => $query->where('status', $status))

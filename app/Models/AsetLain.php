@@ -18,6 +18,7 @@ class AsetLain extends Model
         'sumber_dana_id',
         'kewenangan',
         'alamat',
+        'ruas_jalan',
         'latitude',
         'longitude',
         'tahun_anggaran',

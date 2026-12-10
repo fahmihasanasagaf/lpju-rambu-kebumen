@@ -23,6 +23,7 @@
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div><p class="detail-label">Jenis {{ $jenis['label'] }}</p><p class="detail-value" x-text="item?.{{ \App\Models\KategoriAset::KOLOM[$jenis['key']] }} || '-'"></p></div>
                 <div><p class="detail-label">Alamat</p><p class="detail-value" x-text="item?.alamat || '-'"></p></div>
+                <div><p class="detail-label">Ruas jalan</p><p class="detail-value" x-text="item?.ruas_jalan || '-'"></p></div>
                 <div><p class="detail-label">Status</p><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="statusClass(item?.status)" x-text="item?.status || '-'"></span></div>
                 <div><p class="detail-label">Desa / Kecamatan</p><p class="detail-value" x-text="`${item?.desa?.desa || '-'} / ${item?.desa?.kecamatan?.kecamatan || item?.desa?.kec_dtks || '-'}`"></p></div>
                 <div><p class="detail-label">Sumber dana</p><p class="detail-value" x-text="item?.sumber_dana?.nama_sumber || '-'"></p></div>

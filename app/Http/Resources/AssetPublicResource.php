@@ -32,6 +32,7 @@ class AssetPublicResource extends JsonResource
             'id' => $this->id,
             'qr_code' => $this->qr_code,
             'alamat' => $this->alamat,
+            'ruas_jalan' => $this->whenLoadedAttribute('ruas_jalan'),
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
             'status' => $this->status,

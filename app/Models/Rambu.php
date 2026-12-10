@@ -17,6 +17,7 @@ class Rambu extends Model
         'kewenangan',
         'jenis_rambu',
         'alamat',
+        'ruas_jalan',
         'latitude',
         'longitude',
         'foto',

@@ -39,6 +39,7 @@ class AssetService
             ->when($search !== '', fn (Builder $query) => $query->where(function (Builder $builder) use ($search, $isRambu): void {
                 $builder->where('qr_code', 'like', "%{$search}%")
                     ->orWhere('alamat', 'like', "%{$search}%")
+                    ->orWhere('ruas_jalan', 'like', "%{$search}%")
                     ->when($isRambu, fn (Builder $rambu) => $rambu->orWhere('jenis_rambu', 'like', "%{$search}%"))
                     ->orWhereHas('desa.kecamatan', fn (Builder $kecamatan) => $kecamatan->where('kecamatan', 'like', "%{$search}%"));
             }))
@@ -60,7 +61,7 @@ class AssetService
      */
     public function paginateAll(array $filters, int $perPage): LengthAwarePaginator
     {
-        $kolom = ['id', 'alamat', 'desa_id', 'status', 'kewenangan', 'latitude'];
+        $kolom = ['id', 'alamat', 'ruas_jalan', 'desa_id', 'status', 'kewenangan', 'latitude'];
         $urutan = 0;
         $semua = DB::table('aset_lain')->select([DB::raw(count(config('aset.jenis')) + 1 .' as urutan'), DB::raw("'lain' as jenis"), 'jenis_aset_id', DB::raw('NULL as kode'), DB::raw('NULL as kategori'), ...$kolom]);
         foreach (config('aset.jenis') as $jenis => $model) {
@@ -78,6 +79,7 @@ class AssetService
             ->when($search !== '', fn ($query) => $query->where(fn ($builder) => $builder
                 ->where('aset.kode', 'like', "%{$search}%")
                 ->orWhere('aset.alamat', 'like', "%{$search}%")
+                ->orWhere('aset.ruas_jalan', 'like', "%{$search}%")
                 ->orWhere('desa.desa', 'like', "%{$search}%")
                 ->orWhere('kecamatan.kecamatan', 'like', "%{$search}%")))
             ->when(filled($filters['status'] ?? null), fn ($query) => $query->where('aset.status', $filters['status']))
@@ -97,6 +99,7 @@ class AssetService
                     'kode' => $lain ? AsetLain::kodeUntuk($nama, (int) $row->id) : $row->kode,
                     'kategori' => $row->kategori,
                     'alamat' => $row->alamat,
+                    'ruas_jalan' => $row->ruas_jalan,
                     'desa' => $row->desa,
                     'kecamatan' => $row->kecamatan,
                     'status' => $row->status,

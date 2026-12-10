@@ -17,6 +17,7 @@ class Lpju extends Model
         'kewenangan',
         'jenis_lpju',
         'alamat',
+        'ruas_jalan',
         'latitude',
         'longitude',
         'foto',

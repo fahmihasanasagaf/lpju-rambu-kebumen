@@ -37,6 +37,7 @@ class AssetRequest extends FormRequest
             'sumber_dana_id' => ['nullable', 'integer', 'exists:sumber_dana,id'],
             'kewenangan' => ['nullable', 'string', Rule::in(array_keys(config('aset.kewenangan')))],
             'alamat' => [$required, 'string', 'max:255'],
+            'ruas_jalan' => ['nullable', 'string', 'max:255'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],

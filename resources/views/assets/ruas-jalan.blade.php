@@ -106,8 +106,8 @@
                         <div class="sm:col-span-2">
                             <label for="titik-alamat" class="field-label">Alamat / patokan titik ini</label>
                             <input id="titik-alamat" x-model="selected.data.alamat" type="text" maxlength="255" class="field-input" :placeholder="form.alamat ? `Ikut data awal: ${form.alamat}` : 'Contoh: Jl. Pemuda depan SD 1'">
-                            <x-nama-jalan-hint model="selected.data.alamat" current="selected.data.alamat || form.alamat" jalan="selected.jalan" loading="selected.mencari" />
                         </div>
+                        <x-ruas-jalan-field id="titik-ruas-jalan" model="selected.jalan" loading="selected.mencari" />
                         <x-searchable-select id="titik-desa" label="Desa" model="selected.data.desa_id" options="desaOptions" placeholder="Ikut data awal" empty-text="Desa tidak ditemukan" />
                         <x-searchable-select id="titik-sumber" label="Sumber dana" model="selected.data.sumber_dana_id" options="sumberOptions" placeholder="Ikut data awal" empty-text="Sumber dana tidak ditemukan" />
                         <div>
@@ -282,7 +282,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             this.markers[point.id] = marker;
             this.isiDariPeta(point.id);
         },
-        /** Nama jalan dan desa titik ini dari OpenStreetMap: mengisi data awal yang kosong, atau data titik bila jalannya lain. */
+        /** Nama jalan dan desa titik ini dari OpenStreetMap: ruas jalan titik selalu mengikuti peta; alamat dan desa mengisi data awal yang kosong, atau data titik bila jalannya lain. */
         async isiDariPeta(id) {
             let point = this.points.find((item) => item.id === id);
             if (!point) return;
@@ -399,7 +399,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             const body = new FormData();
             Object.entries(filled(this.form)).forEach(([key, value]) => body.append(key, value));
             this.points.forEach((point, index) => {
-                const fields = { jenis: point.jenis, kategori: point.kategori, latitude: point.latitude, longitude: point.longitude, ...filled(point.data) };
+                const fields = { jenis: point.jenis, kategori: point.kategori, latitude: point.latitude, longitude: point.longitude, ruas_jalan: point.jalan, ...filled(point.data) };
                 Object.entries(filled(fields)).forEach(([key, value]) => body.append(`titik[${index}][${key}]`, value));
                 if (fotos.has(point.id)) body.append(`titik[${index}][foto]`, fotos.get(point.id));
             });

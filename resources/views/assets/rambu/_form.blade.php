@@ -29,9 +29,9 @@
                 <div class="sm:col-span-2">
                     <label for="alamat" class="field-label">Alamat <span class="text-red-500">*</span></label>
                     <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Jl. ... (terisi otomatis setelah titik dipilih di peta)" required>
-                    <x-nama-jalan-hint />
                     <p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p>
                 </div>
+                <x-ruas-jalan-field />
             </div>
         </section>
 
@@ -122,7 +122,7 @@ function rambuForm(editing, id, signCategories) {
         officers: [], originalStatus: '',
         editing, id, signCategories: Array.isArray(signCategories) ? signCategories : [], saving: false, error: '', success: '', currentPhoto: '', locationError: '',
         map: null, locationMarker: null, lookups: { desa: [], sumberDana: [] }, lookupError: '', fieldErrors: {},
-        form: { desa_id: '', sumber_dana_id: '', kewenangan: '', jenis_rambu: '', alamat: '', latitude: '', longitude: '', tahun_anggaran: '', tanggal_diterima: '', tanggal_pasang: '', status: 'baik', foto: null, keterangan_histori: '', penanggung_jawab_id: window.authUser?.role === 'operator' ? String(window.authUser.id) : '' },
+        form: { desa_id: '', sumber_dana_id: '', kewenangan: '', ruas_jalan: '', jenis_rambu: '', alamat: '', latitude: '', longitude: '', tahun_anggaran: '', tanggal_diterima: '', tanggal_pasang: '', status: 'baik', foto: null, keterangan_histori: '', penanggung_jawab_id: window.authUser?.role === 'operator' ? String(window.authUser.id) : '' },
         async init() {
             this.$watch('form.desa_id', (id) => this.focusOnDesa(this.lookups.desa.find((desa) => String(desa.id) === String(id))));
             try {
@@ -215,7 +215,7 @@ function rambuForm(editing, id, signCategories) {
             );
         },
         fill(item) {
-            this.form = { ...this.form, ...item, desa_id: String(item.desa_id || ''), sumber_dana_id: String(item.sumber_dana_id || ''), kewenangan: item.kewenangan || '', foto: null };
+            this.form = { ...this.form, ...item, desa_id: String(item.desa_id || ''), sumber_dana_id: String(item.sumber_dana_id || ''), kewenangan: item.kewenangan || '', ruas_jalan: item.ruas_jalan || '', foto: null };
             this.currentPhoto = item.foto || '';
             this.originalStatus = item.status || '';
             window.axios.get('/referensi/petugas').then((response) => { this.officers = response.data || []; }).catch(() => {});

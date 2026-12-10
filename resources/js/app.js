@@ -27,18 +27,17 @@ window.bacaKoordinat = (teks) => {
     return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
 };
 
-// Dipakai form tambah/edit aset: setelah titik dipilih di peta, alamat dan desa yang masih kosong diisi otomatis.
-// Form pemakainya menyediakan setLocation() dan locationError.
+// Dipakai form tambah/edit aset: setiap titik dipilih atau dipindah di peta, ruas jalan dan desa langsung mengikuti titik itu.
+// Alamat (patokan lokasi) hanya diisi bila masih kosong. Form pemakainya menyediakan setLocation() dan locationError.
 window.isiAlamatDariPeta = () => ({
-    jalanTerdeteksi: '',
     mencariJalan: false,
     async isiDariPeta(lat, lng) {
         this.mencariJalan = true;
         const hasil = await window.cariNamaJalan(lat, lng);
         this.mencariJalan = false;
-        this.jalanTerdeteksi = hasil?.nama_jalan || '';
+        if (hasil?.nama_jalan) this.form.ruas_jalan = hasil.nama_jalan;
         if (hasil?.nama_jalan && !String(this.form.alamat || '').trim()) this.form.alamat = hasil.nama_jalan;
-        if (hasil?.desa_id && !this.form.desa_id) this.form.desa_id = String(hasil.desa_id);
+        if (hasil?.desa_id) this.form.desa_id = String(hasil.desa_id);
     },
     /** Titik dari link Google Maps atau koordinat yang ditempel di kolom input. */
     pakaiLink(input) {
