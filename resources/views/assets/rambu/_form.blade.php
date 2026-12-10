@@ -120,6 +120,7 @@ function rambuForm(editing, id, signCategories) {
         ...window.isiAlamatDariPeta(),
         // Operator penanggung jawab perbaikan, dipilih saat status diubah menjadi perbaikan.
         officers: [], originalStatus: '',
+        get kunciAset() { return editing ? `rambu-${id}` : null; },
         editing, id, signCategories: Array.isArray(signCategories) ? signCategories : [], saving: false, error: '', success: '', currentPhoto: '', locationError: '',
         map: null, locationMarker: null, lookups: { desa: [], sumberDana: [] }, lookupError: '', fieldErrors: {},
         form: { desa_id: '', sumber_dana_id: '', kewenangan: '', ruas_jalan: '', jenis_rambu: '', alamat: '', latitude: '', longitude: '', tahun_anggaran: '', tanggal_diterima: '', tanggal_pasang: '', status: 'baik', foto: null, keterangan_histori: '', penanggung_jawab_id: window.authUser?.role === 'operator' ? String(window.authUser.id) : '' },

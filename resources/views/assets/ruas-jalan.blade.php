@@ -107,7 +107,7 @@
                             <label for="titik-alamat" class="field-label">Alamat / patokan titik ini</label>
                             <input id="titik-alamat" x-model="selected.data.alamat" type="text" maxlength="255" class="field-input" :placeholder="form.alamat ? `Ikut data awal: ${form.alamat}` : 'Contoh: Jl. Pemuda depan SD 1'">
                         </div>
-                        <x-ruas-jalan-field id="titik-ruas-jalan" model="selected.jalan" loading="selected.mencari" />
+                        <x-ruas-jalan-field id="titik-ruas-jalan" model="selected.jalan" loading="selected.mencari" dekat="selected.dekat" />
                         <x-searchable-select id="titik-desa" label="Desa" model="selected.data.desa_id" options="desaOptions" placeholder="Ikut data awal" empty-text="Desa tidak ditemukan" />
                         <x-searchable-select id="titik-sumber" label="Sumber dana" model="selected.data.sumber_dana_id" options="sumberOptions" placeholder="Ikut data awal" empty-text="Sumber dana tidak ditemukan" />
                         <div>
@@ -266,7 +266,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             }
             this.locationError = '';
             delete this.fieldErrors.titik;
-            const point = { id: this.nextId++, jenis: this.jenis, kategori: this.kategori[this.jenis] || null, latitude: lat.toFixed(6), longitude: lng.toFixed(6), data: kosong(), fotoUrl: '', jalan: '', mencari: false, alamatOtomatis: '', desaOtomatis: '' };
+            const point = { id: this.nextId++, jenis: this.jenis, kategori: this.kategori[this.jenis] || null, latitude: lat.toFixed(6), longitude: lng.toFixed(6), data: kosong(), fotoUrl: '', jalan: '', dekat: [], mencari: false, alamatOtomatis: '', desaOtomatis: '' };
             this.points.push(point);
             const marker = window.Leaflet.marker([lat, lng], { icon: this.icon(point, this.points.length), title: this.labelOf(point.jenis), draggable: true }).addTo(this.map);
             marker.on('click', () => this.select(point.id));
@@ -287,6 +287,10 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             let point = this.points.find((item) => item.id === id);
             if (!point) return;
             point.mencari = true;
+            window.cariAsetDekat(point.latitude, point.longitude).then((list) => {
+                const target = this.points.find((item) => item.id === id);
+                if (target) target.dekat = list;
+            });
             const hasil = await window.cariNamaJalan(point.latitude, point.longitude);
             point = this.points.find((item) => item.id === id);
             if (!point) return;

@@ -186,6 +186,51 @@ class AssetService
     }
 
     /**
+     * Aset lain dalam radius beberapa meter dari titik, untuk peringatan "mungkin sudah terdata" saat menandai titik baru.
+     *
+     * @param  ?string  $kecuali  aset yang sedang diubah, misalnya "lpju-12" atau "lain-5"
+     * @return list<array{kode: string, jenis_label: string, alamat: string, jarak: int, url: string}>
+     */
+    public function terdekat(float $latitude, float $longitude, ?string $kecuali = null, int $meter = 10): array
+    {
+        $derajat = $meter / 111_000 * 1.5;
+        $namaJenis = DB::table('jenis_aset')->pluck('nama', 'id');
+        $tabel = ['lain' => 'aset_lain', ...collect(config('aset.jenis'))->map(fn (string $model): string => (new $model)->getTable())->all()];
+        $hasil = [];
+        foreach ($tabel as $jenis => $table) {
+            // Koordinat tersimpan sebagai teks; "+ 0" menjadikan kolom dan nilai pembanding angka di MySQL maupun SQLite.
+            $rows = DB::table($table)->whereRaw('(latitude + 0) between (? + 0) and (? + 0)', [$latitude - $derajat, $latitude + $derajat])
+                ->whereRaw('(longitude + 0) between (? + 0) and (? + 0)', [$longitude - $derajat, $longitude + $derajat])
+                ->get();
+            foreach ($rows as $row) {
+                $jarak = (int) round($this->jarakMeter($latitude, $longitude, (float) $row->latitude, (float) $row->longitude));
+                if ($jarak > $meter || "{$jenis}-{$row->id}" === $kecuali) {
+                    continue;
+                }
+                $lain = $jenis === 'lain';
+                $label = $lain ? (string) ($namaJenis[$row->jenis_aset_id] ?? 'Aset lain') : config("aset.label.{$jenis}");
+                $hasil[] = [
+                    'kode' => $lain ? AsetLain::kodeUntuk($label, (int) $row->id) : (string) $row->qr_code,
+                    'jenis_label' => $label,
+                    'alamat' => (string) $row->alamat,
+                    'jarak' => $jarak,
+                    'url' => $lain ? route('assets.lain.edit', [$row->jenis_aset_id, $row->id]) : route("assets.{$jenis}.show", $row->id),
+                ];
+            }
+        }
+
+        return collect($hasil)->sortBy('jarak')->values()->all();
+    }
+
+    private function jarakMeter(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $rad = M_PI / 180;
+        $a = sin(($lat2 - $lat1) * $rad / 2) ** 2 + cos($lat1 * $rad) * cos($lat2 * $rad) * sin(($lng2 - $lng1) * $rad / 2) ** 2;
+
+        return 6_371_000 * 2 * asin(min(1, sqrt($a)));
+    }
+
+    /**
      * Mengisi kewenangan semua aset yang cocok dengan filter halaman Data Aset sekaligus; mengembalikan jumlah aset yang diubah.
      *
      * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string, ruas?: ?string, foto?: ?string}  $filters  kewenangan 'kosong' = belum diisi; ruas/foto: 'kosong' atau 'ada'

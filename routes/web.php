@@ -108,6 +108,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/referensi/desa', [ReferensiController::class, 'desa'])->name('referensi.desa');
     Route::get('/referensi/sumber-dana', [ReferensiController::class, 'sumberDana'])->name('referensi.sumber-dana');
     Route::get('/referensi/nama-jalan', [ReferensiController::class, 'namaJalan'])->middleware('throttle:60,1')->name('referensi.nama-jalan');
+    Route::get('/referensi/aset-terdekat', [ReferensiController::class, 'asetTerdekat'])->name('referensi.aset-terdekat');
 
     Route::get('/history', [HistoriController::class, 'index'])->name('history.index');
     Route::get('/history/data', [HistoriController::class, 'data'])->name('history.data');

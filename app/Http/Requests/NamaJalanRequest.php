@@ -26,6 +26,7 @@ class NamaJalanRequest extends FormRequest
         return [
             'lat' => ['required', 'numeric', 'between:-90,90'],
             'lng' => ['required', 'numeric', 'between:-180,180'],
+            'kecuali' => ['nullable', 'string', 'max:30'],
         ];
     }
 }

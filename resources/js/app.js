@@ -11,6 +11,8 @@ window.buildXlsx = buildXlsx;
 
 // Nama jalan dan desa dari titik di peta (OpenStreetMap lewat server aplikasi). Gagal atau tanpa internet: null.
 window.cariNamaJalan = (lat, lng) => axios.get('/referensi/nama-jalan', { params: { lat, lng } }).then((response) => response.data).catch(() => null);
+// Aset lain dalam 10 m dari titik (peringatan titik ganda); kecuali: aset yang sedang diubah, misalnya "lpju-12". Gagal: [].
+window.cariAsetDekat = (lat, lng, kecuali = null) => axios.get('/referensi/aset-terdekat', { params: { lat, lng, kecuali: kecuali || undefined } }).then((response) => response.data || []).catch(() => []);
 
 // Koordinat dari link Google Maps (…/@-7.67,109.65,17z, ?q=-7.67,109.65, !3d…!4d…) atau teks "-7.67, 109.65"; null bila tidak terbaca.
 /** Daftar desa yang ikut dikirim bersama halaman lewat <x-referensi-desa />; null bila halaman tidak memuatnya. */
@@ -31,8 +33,11 @@ window.bacaKoordinat = (teks) => {
 // Alamat (patokan lokasi) hanya diisi bila masih kosong. Form pemakainya menyediakan setLocation() dan locationError.
 window.isiAlamatDariPeta = () => ({
     mencariJalan: false,
+    asetDekat: [],
     async isiDariPeta(lat, lng) {
         this.mencariJalan = true;
+        // Form edit menyediakan kunciAset ("lpju-12") agar aset itu sendiri tidak dianggap titik ganda.
+        window.cariAsetDekat(lat, lng, this.kunciAset).then((list) => { this.asetDekat = list; });
         const hasil = await window.cariNamaJalan(lat, lng);
         this.mencariJalan = false;
         if (hasil?.nama_jalan) this.form.ruas_jalan = hasil.nama_jalan;

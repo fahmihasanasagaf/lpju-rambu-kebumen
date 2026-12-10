@@ -88,6 +88,7 @@ function asetLainForm(jenis, aset) {
     const tanggal = (value) => (value ? String(value).slice(0, 10) : '');
     return {
         ...window.isiAlamatDariPeta(),
+        kunciAset: aset ? `lain-${aset.id}` : null,
         jenis, aset, saving: false, error: '', locationError: '', fieldErrors: {},
         map: null, locationMarker: null, lookups: { desa: [], sumberDana: [] },
         form: {
