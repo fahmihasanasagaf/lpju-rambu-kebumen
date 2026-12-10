@@ -19,7 +19,10 @@ use ZipArchive;
 class AssetImportService
 {
     /** Judul kolom template, urut seperti di file. */
-    public const KOLOM = ['Jenis aset', 'Kategori', 'Kecamatan', 'Desa', 'Alamat', 'Latitude', 'Longitude', 'Sumber dana', 'Tahun anggaran', 'Tanggal diterima', 'Tanggal pasang', 'Kondisi'];
+    public const KOLOM = ['Jenis aset', 'Kategori', 'Kecamatan', 'Desa', 'Alamat', 'Latitude', 'Longitude', 'Sumber dana', 'Tahun anggaran', 'Tanggal diterima', 'Tanggal pasang', 'Kondisi', 'Kewenangan'];
+
+    /** Kolom baru yang boleh tidak ada, agar file dari template lama tetap bisa diimport. */
+    private const OPSIONAL = ['Kewenangan'];
 
     /** Kolom yang wajib diisi di setiap baris. */
     private const WAJIB = ['Jenis aset', 'Kecamatan', 'Desa', 'Alamat'];
@@ -47,6 +50,9 @@ class AssetImportService
         $index = [];
         foreach (self::KOLOM as $kolom) {
             $posisi = array_search(mb_strtolower($kolom), $header, true);
+            if ($posisi === false && in_array($kolom, self::OPSIONAL, true)) {
+                continue;
+            }
             if ($posisi === false) {
                 throw ValidationException::withMessages(['file' => "Kolom \"{$kolom}\" tidak ditemukan di baris pertama. Gunakan template dari aplikasi."]);
             }
@@ -174,6 +180,12 @@ class AssetImportService
         $data['status'] = $kondisi === '' ? 'baik' : $kondisi;
         if (! in_array($data['status'], ['baik', 'rusak', 'perbaikan'], true)) {
             $pesan[] = "kondisi \"{$nilai['Kondisi']}\" harus Baik, Rusak, atau Perbaikan";
+        }
+
+        $kewenangan = $kunci($nilai['Kewenangan'] ?? '');
+        $data['kewenangan'] = $kewenangan === '' ? null : $kewenangan;
+        if ($kewenangan !== '' && ! array_key_exists($kewenangan, config('aset.kewenangan'))) {
+            $pesan[] = "kewenangan \"{$nilai['Kewenangan']}\" harus ".implode(', ', config('aset.kewenangan')).', atau dikosongkan';
         }
 
         return [$data, $pesan];

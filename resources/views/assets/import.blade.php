@@ -45,6 +45,7 @@
                 <li><strong>Latitude dan Longitude</strong> boleh kosong, tapi aset tanpa koordinat tidak tampil di peta. Contoh: -7.6681 dan 109.6525.</li>
                 <li><strong>Tahun anggaran:</strong> 4 angka, misalnya 2025. <strong>Tanggal:</strong> format tanggal Excel, atau 2025-07-15 / 15/07/2025.</li>
                 <li><strong>Kondisi:</strong> Baik, Rusak, atau Perbaikan. Kosong berarti Baik.</li>
+                <li><strong>Kewenangan</strong> boleh kosong. Pilihan: {{ implode(', ', config('aset.kewenangan')) }}.</li>
                 <li>Kode QR dibuat otomatis. Foto ditambahkan lewat halaman ubah aset.</li>
             </ul>
         </section>

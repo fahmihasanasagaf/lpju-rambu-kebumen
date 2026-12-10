@@ -34,7 +34,7 @@ class AssetImportTest extends TestCase
 
         $this->post('/assets/import', ['file' => $this->xlsx([
             AssetImportService::KOLOM,
-            ['LPJU', 'tenaga surya', 'KEBUMEN', 'panjer', 'Jl. Pemuda', '-7.6701', '109.6501', 'apbd kabupaten', '2025', 45853, '15/07/2025', 'Rusak'],
+            ['LPJU', 'tenaga surya', 'KEBUMEN', 'panjer', 'Jl. Pemuda', '-7.6701', '109.6501', 'apbd kabupaten', '2025', 45853, '15/07/2025', 'Rusak', 'kabupaten'],
             [],
             ['Rambu', 'Rambu peringatan', 'Kebumen', 'Panjer', 'Jl. Pahlawan', '', '', '', '', '', '', ''],
             ['apil', 'Lampu satu warna (warning light)', 'Kebumen', 'Panjer', 'Simpang Tugu', '-7,6703', '109,6503', 'APBD Kabupaten', '', '2025-01-02', '', 'perbaikan'],
@@ -45,7 +45,7 @@ class AssetImportTest extends TestCase
             ->assertJsonPath('redirect', route('assets.lpju.index', ['success' => 'batch']));
 
         $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0001', 'jenis_lpju' => 'Tenaga Surya', 'status' => 'rusak', 'tahun_anggaran' => 2025,
-            'tanggal_diterima' => '2025-07-15', 'tanggal_pasang' => '2025-07-15', 'latitude' => '-7.6701']);
+            'tanggal_diterima' => '2025-07-15', 'tanggal_pasang' => '2025-07-15', 'latitude' => '-7.6701', 'kewenangan' => 'kabupaten']);
         $this->assertDatabaseHas('rambu', ['qr_code' => 'RAMBU-0001', 'status' => 'baik', 'latitude' => null, 'sumber_dana_id' => null]);
         $this->assertDatabaseHas('apil', ['qr_code' => 'APIL-0001', 'status' => 'perbaikan', 'latitude' => '-7.6703', 'tanggal_diterima' => '2025-01-02']);
     }
@@ -55,14 +55,25 @@ class AssetImportTest extends TestCase
         $this->post('/assets/import', ['file' => $this->xlsx([
             AssetImportService::KOLOM,
             ['LPJU', 'Biasa', 'Kebumen', 'Panjer', 'Jl. Pemuda', '', '', 'APBD Kabupaten', '', '', '', ''],
-            ['LPJU', 'Lampu sorot', 'Kebumen', 'Adomulyo', 'Jl. Pemuda', '-7.67', '', 'Hibah', '25', 'kemarin', '', 'Hampir mati'],
+            ['LPJU', 'Lampu sorot', 'Kebumen', 'Adomulyo', 'Jl. Pemuda', '-7.67', '', 'Hibah', '25', 'kemarin', '', 'Hampir mati', 'Bupati'],
         ])], ['Accept' => 'application/json'])
             ->assertUnprocessable()
             ->assertJsonPath('errors.baris.0', 'Baris 3: kategori "Lampu sorot" tidak ada di Master data untuk LPJU; desa "Adomulyo" tidak ada di Kecamatan Kebumen; '
                 .'sumber dana "Hibah" tidak ada di Master data; latitude dan longitude harus diisi berpasangan; tahun anggaran "25" harus 4 angka; '
-                .'Tanggal diterima "kemarin" bukan tanggal (contoh: 2025-07-15 atau 15/07/2025); kondisi "Hampir mati" harus Baik, Rusak, atau Perbaikan.');
+                .'Tanggal diterima "kemarin" bukan tanggal (contoh: 2025-07-15 atau 15/07/2025); kondisi "Hampir mati" harus Baik, Rusak, atau Perbaikan; '
+                .'kewenangan "Bupati" harus Kementerian, Provinsi, Kabupaten, Desa, atau dikosongkan.');
 
         $this->assertDatabaseCount('lpju', 0);
+    }
+
+    public function test_file_from_the_old_template_without_kewenangan_still_imports(): void
+    {
+        $this->post('/assets/import', ['file' => $this->xlsx([
+            array_values(array_diff(AssetImportService::KOLOM, ['Kewenangan'])),
+            ['Rambu', 'Rambu peringatan', 'Kebumen', 'Panjer', 'Jl. Pahlawan', '', '', '', '', '', '', ''],
+        ])], ['Accept' => 'application/json'])->assertCreated();
+
+        $this->assertDatabaseHas('rambu', ['alamat' => 'Jl. Pahlawan', 'kewenangan' => null]);
     }
 
     public function test_file_without_the_template_columns_is_rejected(): void
