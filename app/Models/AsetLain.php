@@ -50,6 +50,12 @@ class AsetLain extends Model
     /** Kode tampilan, misalnya "MARKA JALAN-0007". */
     public function kode(): string
     {
-        return mb_strtoupper($this->jenisAset->nama).'-'.str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
+        return self::kodeUntuk($this->jenisAset->nama, $this->id);
+    }
+
+    /** Kode tampilan dari nama jenis aset dan id, untuk daftar yang tidak memuat model. */
+    public static function kodeUntuk(string $namaJenis, int $id): string
+    {
+        return mb_strtoupper($namaJenis).'-'.str_pad((string) $id, 4, '0', STR_PAD_LEFT);
     }
 }

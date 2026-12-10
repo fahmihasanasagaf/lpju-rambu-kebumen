@@ -1,7 +1,7 @@
 {{--
     Pilihan jenis aset di kanan judul halaman Data Aset; memilih jenis lain membuka daftarnya.
 
-    <x-asset-type-select current="lpju" />   jenis tambahan: current="lain-{id}"
+    <x-asset-type-select current="lpju" />   jenis tambahan: current="lain-{id}", daftar semua jenis: current="semua"
 --}}
 @props(['current'])
 
@@ -22,7 +22,8 @@
 
 @php
     // Jenis bawaan membuka /assets/{jenis}; jenis tambahan dari Master data membuka /assets/lain/{id}.
-    $pilihanJenis = collect(config('aset.label'))->map(fn ($label, $key) => ['value' => $key, 'label' => $label, 'url' => "/assets/{$key}"])->values()
+    $pilihanJenis = collect([['value' => 'semua', 'label' => 'Semua jenis aset', 'url' => route('assets.index')]])
+        ->concat(collect(config('aset.label'))->map(fn ($label, $key) => ['value' => $key, 'label' => $label, 'url' => "/assets/{$key}"])->values())
         ->concat(\App\Models\JenisAset::orderBy('nama')->get()->map(fn ($jenis) => ['value' => "lain-{$jenis->id}", 'label' => $jenis->nama, 'url' => route('assets.lain.index', $jenis)]));
 @endphp
 <div x-data="{ jenisAset: @js($current), pilihanJenis: @js($pilihanJenis) }"

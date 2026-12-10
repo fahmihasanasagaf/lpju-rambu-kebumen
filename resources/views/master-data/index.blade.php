@@ -4,9 +4,6 @@
 @section('content')
 <div x-data="masterData()" x-init="init()" x-cloak>
     <x-page-header eyebrow="Data acuan yang dipakai saat mengisi data aset" title="Master data">
-        <div x-data="{ pilihan: tab }" x-effect="pilihan = tab" x-init="$watch('pilihan', (key) => { if (key && key !== tab) switchTab(key); })" class="relative z-30 w-full sm:w-60">
-            <x-searchable-select id="jenis-master-data" label="Jenis master data" model="pilihan" options="tabOptions" placeholder="Pilih master data..." :clearable="false" />
-        </div>
         <button type="button" @click="openCreate()" class="action-button-primary" x-text="`+ Tambah ${tabs[tab].singular}`">+ Tambah</button>
     </x-page-header>
 
@@ -246,7 +243,6 @@ function masterData() {
         },
         get lastPage() { return Math.max(1, Math.ceil(this.filtered.length / this.perPage)); },
         get pageRows() { return this.filtered.slice((this.page - 1) * this.perPage, this.page * this.perPage); },
-        get tabOptions() { return Object.entries(this.tabs).map(([key, config]) => ({ value: key, label: `${config.title} (${this.lists[key].length})` })); },
         // Induk sub-kategori: kategori utama dengan jenis aset yang sama, selain kategori yang sedang diubah.
         get indukOptions() { return this.lists.kategori.filter((row) => row.jenis === this.form.jenis && !row.induk_id && row.id !== this.editingId); },
         get kecamatanOptions() { return this.lists.kecamatan.map((row) => ({ value: row.kode, label: row.kecamatan })); },
@@ -269,13 +265,6 @@ function masterData() {
             } finally {
                 this.loading = false;
             }
-        },
-        switchTab(key) {
-            this.tab = key;
-            this.search = '';
-            this.page = 1;
-            history.replaceState(null, '', `?tab=${key}`);
-            window.dispatchEvent(new Event('url-changed'));
         },
         goto(page) {
             if (page >= 1 && page <= this.lastPage) this.page = page;

@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\AmbilTitikController;
 use App\Http\Controllers\Web\ApilController;
 use App\Http\Controllers\Web\AsetLainController;
 use App\Http\Controllers\Web\AssetImportController;
+use App\Http\Controllers\Web\AssetListController;
 use App\Http\Controllers\Web\AssetMapController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
@@ -73,6 +74,9 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     // Import banyak aset dari file Excel sesuai template.
     Route::get('/assets/import', [AssetImportController::class, 'create'])->name('assets.import.create');
     Route::post('/assets/import', [AssetImportController::class, 'store'])->name('assets.import.store');
+    // Data Aset: semua jenis aset dalam satu daftar.
+    Route::get('/assets', [AssetListController::class, 'index'])->name('assets.index');
+    Route::get('/assets/data', [AssetListController::class, 'list'])->name('assets.list');
     // Aset: halaman dan data halamannya. Hapus khusus admin, sama seperti di API.
     foreach (['lpju' => LpjuController::class, 'rambu' => RambuController::class, 'apil' => ApilController::class] as $jenis => $controller) {
         Route::prefix("assets/{$jenis}")->name("assets.{$jenis}.")->controller($controller)->group(function () {

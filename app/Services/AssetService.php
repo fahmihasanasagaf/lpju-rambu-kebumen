@@ -53,6 +53,61 @@ class AssetService
     }
 
     /**
+     * Daftar gabungan semua jenis aset (LPJU, rambu, APIL, dan jenis tambahan) untuk halaman Data Aset, berhalaman dan terfilter.
+     * Diurutkan per jenis lalu per id; setiap baris membawa tautan detail (khusus jenis bawaan) dan edit.
+     *
+     * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string}  $filters
+     */
+    public function paginateAll(array $filters, int $perPage): LengthAwarePaginator
+    {
+        $kolom = ['id', 'alamat', 'desa_id', 'status', 'kewenangan', 'latitude'];
+        $urutan = 0;
+        $semua = DB::table('aset_lain')->select([DB::raw(count(config('aset.jenis')) + 1 .' as urutan'), DB::raw("'lain' as jenis"), 'jenis_aset_id', DB::raw('NULL as kode'), DB::raw('NULL as kategori'), ...$kolom]);
+        foreach (config('aset.jenis') as $jenis => $model) {
+            $semua->unionAll(DB::table((new $model)->getTable())
+                ->select([DB::raw(++$urutan.' as urutan'), DB::raw("'{$jenis}' as jenis"), DB::raw('NULL as jenis_aset_id'), 'qr_code as kode', KategoriAset::KOLOM[$jenis].' as kategori', ...$kolom]));
+        }
+
+        $search = trim((string) ($filters['search'] ?? ''));
+        $namaJenis = DB::table('jenis_aset')->pluck('nama', 'id');
+
+        return DB::query()->fromSub($semua, 'aset')
+            ->leftJoin('desa', 'desa.id', '=', 'aset.desa_id')
+            ->leftJoin('kecamatan', 'kecamatan.kode', '=', 'desa.kd_kec')
+            ->select(['aset.*', 'desa.desa as desa', 'kecamatan.kecamatan as kecamatan'])
+            ->when($search !== '', fn ($query) => $query->where(fn ($builder) => $builder
+                ->where('aset.kode', 'like', "%{$search}%")
+                ->orWhere('aset.alamat', 'like', "%{$search}%")
+                ->orWhere('desa.desa', 'like', "%{$search}%")
+                ->orWhere('kecamatan.kecamatan', 'like', "%{$search}%")))
+            ->when(filled($filters['status'] ?? null), fn ($query) => $query->where('aset.status', $filters['status']))
+            ->when(filled($filters['kewenangan'] ?? null), fn ($query) => $query->where('aset.kewenangan', $filters['kewenangan']))
+            ->when(($filters['titik'] ?? null) === 'kosong', fn ($query) => $query->whereNull('aset.latitude'))
+            ->when(($filters['titik'] ?? null) === 'ada', fn ($query) => $query->whereNotNull('aset.latitude'))
+            ->orderBy('aset.urutan')
+            ->orderBy('aset.id')
+            ->paginate(min(max($perPage, 1), 100))
+            ->through(function (object $row) use ($namaJenis): array {
+                $lain = $row->jenis === 'lain';
+                $nama = $lain ? (string) ($namaJenis[$row->jenis_aset_id] ?? 'Aset lain') : config("aset.label.{$row->jenis}");
+
+                return [
+                    'jenis' => $lain ? "lain-{$row->jenis_aset_id}" : $row->jenis,
+                    'jenis_label' => $nama,
+                    'kode' => $lain ? AsetLain::kodeUntuk($nama, (int) $row->id) : $row->kode,
+                    'kategori' => $row->kategori,
+                    'alamat' => $row->alamat,
+                    'desa' => $row->desa,
+                    'kecamatan' => $row->kecamatan,
+                    'status' => $row->status,
+                    'kewenangan' => $row->kewenangan,
+                    'detail_url' => $lain ? null : route("assets.{$row->jenis}.show", $row->id),
+                    'edit_url' => $lain ? route('assets.lain.edit', [$row->jenis_aset_id, $row->id]) : route("assets.{$row->jenis}.edit", $row->id),
+                ];
+            });
+    }
+
+    /**
      * Tahun anggaran yang pernah dipakai, terbaru lebih dulu, untuk pilihan filter.
      *
      * @param  class-string<Model>  $model

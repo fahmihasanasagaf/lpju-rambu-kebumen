@@ -1,0 +1,56 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AsetLain;
+use App\Models\Desa;
+use App\Models\JenisAset;
+use App\Models\Kecamatan;
+use App\Models\Lpju;
+use App\Models\Rambu;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Menu Data Aset membuka daftar gabungan semua jenis aset, bukan langsung LPJU.
+ */
+class AssetListTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_data_aset_lists_every_asset_type_with_filters(): void
+    {
+        $this->getJson('/assets/data')->assertUnauthorized();
+
+        $operator = User::factory()->create(['role' => 'operator']);
+        Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
+        $desa = Desa::create(['kd_kec' => '01', 'kd_desa' => '001', 'desa' => 'Panjer']);
+        $lainnya = Desa::create(['kd_kec' => '01', 'kd_desa' => '002', 'desa' => 'Selang']);
+        $marka = JenisAset::create(['nama' => 'Marka jalan']);
+        $data = ['alamat' => 'Jl. Pemuda', 'status' => 'baik', 'petugas_id' => $operator->id];
+
+        $lpju = Lpju::create([...$data, 'desa_id' => $desa->id, 'qr_code' => 'LPJU-0001', 'latitude' => -7.67, 'longitude' => 109.65, 'kewenangan' => 'kabupaten']);
+        Rambu::create([...$data, 'desa_id' => $lainnya->id, 'qr_code' => 'RAMBU-0001', 'jenis_rambu' => 'Peringatan', 'status' => 'rusak']);
+        $aset = AsetLain::create([...$data, 'desa_id' => $desa->id, 'jenis_aset_id' => $marka->id, 'kewenangan' => 'provinsi']);
+
+        $this->actingAs($operator, 'web')->get('/assets')->assertOk()->assertSee('Semua jenis aset')->assertSee(route('assets.lain.create', $marka), false);
+        $this->get('/dashboard')->assertSee(route('assets.index'), false);
+
+        $this->getJson('/assets/data')->assertOk()->assertJsonPath('total', 3)
+            ->assertJsonPath('data.0', [
+                'jenis' => 'lpju', 'jenis_label' => 'LPJU', 'kode' => 'LPJU-0001', 'kategori' => null, 'alamat' => 'Jl. Pemuda',
+                'desa' => 'Panjer', 'kecamatan' => 'Kebumen', 'status' => 'baik', 'kewenangan' => 'kabupaten',
+                'detail_url' => route('assets.lpju.show', $lpju->id), 'edit_url' => route('assets.lpju.edit', $lpju->id),
+            ])
+            ->assertJsonPath('data.1.kategori', 'Peringatan')
+            ->assertJsonPath('data.2.kode', $aset->kode())
+            ->assertJsonPath('data.2.detail_url', null)
+            ->assertJsonPath('data.2.edit_url', route('assets.lain.edit', [$marka, $aset]));
+
+        $this->getJson('/assets/data?status=rusak')->assertJsonPath('total', 1)->assertJsonPath('data.0.jenis', 'rambu');
+        $this->getJson('/assets/data?kewenangan=provinsi')->assertJsonPath('total', 1)->assertJsonPath('data.0.jenis', "lain-{$marka->id}");
+        $this->getJson('/assets/data?titik=ada')->assertJsonPath('total', 1)->assertJsonPath('data.0.kode', 'LPJU-0001');
+        $this->getJson('/assets/data?search=selang')->assertJsonPath('total', 1)->assertJsonPath('data.0.kode', 'RAMBU-0001');
+    }
+}
