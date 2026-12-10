@@ -31,8 +31,8 @@
     <header>
         <a href="{{ url('/') }}" class="bar">
             <img src="{{ asset('images/logo-kabupaten-kebumen-sm.png') }}" alt="Logo Kabupaten Kebumen">
-            <img src="{{ asset('images/logo-dishub-sm.png') }}" alt="Logo Dinas Perhubungan">
-            <span><small>Pemerintah Kabupaten Kebumen</small><strong>Dinas Perhubungan</strong></span>
+            <img src="{{ asset('images/logo-dishub-sm.png') }}" alt="Logo Disperkimhub Kebumen">
+            <span><small>Pemerintah Kabupaten Kebumen</small><strong>Disperkimhub</strong></span>
         </a>
     </header>
     <main>
@@ -46,6 +46,6 @@
             @show
         </div>
     </main>
-    <footer>&copy; {{ now()->year }} Dinas Perhubungan Kabupaten Kebumen</footer>
+    <footer>&copy; {{ now()->year }} Dinas Perumahan, Kawasan Permukiman dan Perhubungan Kabupaten Kebumen</footer>
 </body>
 </html>

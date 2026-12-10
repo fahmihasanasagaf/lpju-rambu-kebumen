@@ -248,7 +248,7 @@ function assetReport(extraColumns = []) {
                 merges: ['A7:A8', ...this.groups.map((group, index) => `${column(index * span)}7:${column(index * span + span - 1)}7`)],
                 rows: [
                     [{ value: kondisi ? 'LAPORAN KONDISI ASET LPJU, RAMBU, DAN APIL' : 'LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU, RAMBU, DAN APIL', style: 'title' }],
-                    ['Dinas Perhubungan Kabupaten Kebumen'],
+                    ['Dinas Perumahan, Kawasan Permukiman dan Perhubungan Kabupaten Kebumen'],
                     [label('Wilayah'), this.regionLabel],
                     [label('Periode'), kondisi ? `Kondisi per ${downloaded}` : this.periodLabel],
                     [label('Diunduh'), downloaded],

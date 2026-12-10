@@ -29,7 +29,7 @@
         <p x-cloak x-show="fieldErrors.captcha_token" class="field-error" x-text="fieldErrors.captcha_token"></p>
         <button type="submit" :disabled="loading" :aria-busy="loading" class="login-submit"><span x-cloak x-show="loading" class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true"></span><span x-text="loading ? 'Memverifikasi akses...' : 'Masuk ke dashboard'">Masuk ke dashboard</span></button>
     </form>
-    <p class="auth-forgot login-reveal" style="--d: 3">Lupa kata sandi? Hubungi admin Dinas Perhubungan untuk meresetnya.</p>
+    <p class="auth-forgot login-reveal" style="--d: 3">Lupa kata sandi? Hubungi admin Disperkimhub untuk meresetnya.</p>
     <p class="login-legal login-reveal" style="--d: 3">Dilindungi reCAPTCHA. Google <a class="underline" href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Privacy Policy</a> dan <a class="underline" href="https://policies.google.com/terms" target="_blank" rel="noreferrer">Terms</a> berlaku.</p>
 </div>
 @endsection

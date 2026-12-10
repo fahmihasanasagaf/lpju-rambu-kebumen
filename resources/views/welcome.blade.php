@@ -122,7 +122,7 @@
             <span><i class="legend-complaint-badge" aria-hidden="true"></i>Aduan baru</span>
         </div>
 
-        <x-modal show="howToOpen" close="howToOpen = false" title="Melapor cukup tiga langkah" description="Tanpa membuat akun. Aduan langsung masuk ke petugas Dinas Perhubungan." class="max-w-lg">
+        <x-modal show="howToOpen" close="howToOpen = false" title="Melapor cukup tiga langkah" description="Tanpa membuat akun. Aduan langsung masuk ke petugas Disperkimhub Kebumen." class="max-w-lg">
             <ol class="landing-steps">
                 <li><span aria-hidden="true">1</span><div><strong>Temukan asetnya</strong><p>Pindai kode QR yang tertempel di tiang lampu, rambu, atau lampu lalu lintas, atau pilih asetnya dari peta.</p></div></li>
                 <li><span aria-hidden="true">2</span><div><strong>Isi formulir aduan</strong><p>Pilih jenis masalah, tulis keterangan singkat, dan lampirkan foto bila ada.</p></div></li>

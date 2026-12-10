@@ -12,7 +12,7 @@
         <div class="complaint-topbar__inner">
             <a href="{{ route('home') }}" class="complaint-brand" aria-label="Beranda LPJU dan Rambu Kabupaten Kebumen">
                 <img src="{{ asset('images/logo-kabupaten-kebumen.png') }}" alt="Logo Kabupaten Kebumen" class="complaint-brand__logo">
-                <img src="{{ asset('images/logo-dishub.png') }}" alt="Logo Dinas Perhubungan" class="complaint-brand__logo">
+                <img src="{{ asset('images/logo-dishub.png') }}" alt="Logo Disperkimhub Kebumen" class="complaint-brand__logo">
                 <span class="complaint-brand__text"><strong>LPJU &amp; Rambu</strong><small>Kabupaten Kebumen</small></span>
             </a>
             <div class="flex items-center">

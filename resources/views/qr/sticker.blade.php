@@ -27,7 +27,7 @@
     <rect x="32" y="30" width="146" height="88" rx="18" fill="#ffffff"/>
     <image x="45" y="38" width="51" height="72" href="{{ $kebumenLogo }}" xlink:href="{{ $kebumenLogo }}"/>
     <image x="104" y="38" width="62" height="72" href="{{ $dishubLogo }}" xlink:href="{{ $dishubLogo }}"/>
-    <text x="200" y="68" fill="#ffffff" font-size="30" font-weight="700">Dinas Perhubungan</text>
+    <text x="200" y="68" fill="#ffffff" font-size="30" font-weight="700">Disperkimhub</text>
     <text x="200" y="104" fill="{{ $textMuted }}" font-size="27" font-weight="400">Kabupaten Kebumen</text>
 
     <rect x="368" y="140" width="64" height="5" rx="2.5" fill="{{ $accent }}"/>

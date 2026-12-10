@@ -17,7 +17,7 @@
         <div class="login-shell__inner">
             <a href="{{ route('home') }}" class="auth-brand" aria-label="Beranda LPJU dan Rambu Kabupaten Kebumen">
                 <x-brand-logos />
-                <span><small>Pemerintah Kabupaten Kebumen</small><strong>Dinas Perhubungan</strong></span>
+                <span><small>Pemerintah Kabupaten Kebumen</small><strong>Disperkimhub</strong></span>
             </a>
 
             <section class="login-intro" aria-labelledby="login-intro-title">
@@ -37,7 +37,7 @@
                 <a href="{{ route('home') }}" class="mt-4 block text-center text-sm font-semibold text-teal-700 hover:underline">&larr; Kembali ke beranda</a>
             </section>
 
-            <p class="login-copyright">&copy; {{ now()->year }} Dinas Perhubungan Kabupaten Kebumen</p>
+            <p class="login-copyright">&copy; {{ now()->year }} Dinas Perumahan, Kawasan Permukiman dan Perhubungan Kabupaten Kebumen</p>
         </div>
     </main>
     @stack('scripts')
