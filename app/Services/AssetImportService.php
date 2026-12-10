@@ -19,10 +19,10 @@ use ZipArchive;
 class AssetImportService
 {
     /** Judul kolom template, urut seperti di file. */
-    public const KOLOM = ['Jenis aset', 'Kategori', 'Kecamatan', 'Desa', 'Alamat', 'Latitude', 'Longitude', 'Sumber dana', 'Tahun anggaran', 'Tanggal diterima', 'Tanggal pasang', 'Kondisi', 'Kewenangan'];
+    public const KOLOM = ['Jenis aset', 'Kategori', 'Kecamatan', 'Desa', 'Alamat', 'Latitude', 'Longitude', 'Sumber dana', 'Tahun anggaran', 'Tanggal diterima', 'Tanggal pasang', 'Kondisi', 'Kewenangan', 'Ruas jalan'];
 
     /** Kolom baru yang boleh tidak ada, agar file dari template lama tetap bisa diimport. */
-    private const OPSIONAL = ['Kewenangan'];
+    private const OPSIONAL = ['Kewenangan', 'Ruas jalan'];
 
     /** Kolom yang wajib diisi di setiap baris. */
     private const WAJIB = ['Jenis aset', 'Kecamatan', 'Desa', 'Alamat'];
@@ -119,7 +119,8 @@ class AssetImportService
         }
 
         $kunci = fn (string $teks): string => mb_strtolower(preg_replace('/\s+/u', ' ', $teks));
-        $data = ['alamat' => mb_substr($nilai['Alamat'], 0, 255)];
+        $ruasJalan = trim((string) ($nilai['Ruas jalan'] ?? ''));
+        $data = ['alamat' => mb_substr($nilai['Alamat'], 0, 255), 'ruas_jalan' => $ruasJalan === '' ? null : mb_substr($ruasJalan, 0, 255)];
 
         $jenis = $lookup['jenis'][$kunci($nilai['Jenis aset'])] ?? null;
         if ($jenis === null && $nilai['Jenis aset'] !== '') {
