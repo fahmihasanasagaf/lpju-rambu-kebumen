@@ -6,6 +6,7 @@
 <div x-data="assetIndex()" x-init="init()" x-cloak>
     <x-page-header eyebrow="Inventaris semua jenis aset" title="Data Aset">
         <x-asset-type-select current="semua" />
+        <button type="button" @click="unduhExcel()" :disabled="mengunduh || !total" class="action-button disabled:opacity-60" x-text="mengunduh ? 'Menyiapkan...' : 'Unduh Excel'">Unduh Excel</button>
         <a href="{{ route('assets.import.create') }}" class="action-button">Import Excel</a>
         <a href="{{ route('assets.ambil-titik') }}" class="action-button">Ambil titik</a>
         <a href="{{ route('assets.ruas-jalan.create') }}" class="action-button">+ Per ruas jalan</a>
@@ -114,7 +115,7 @@
 <script>
 function assetIndex() {
     return {
-        assets: [], loading: true, error: '', notice: '', kewenanganBaru: '', mengatur: false, search: '', filters: { status: '', titik: '', kewenangan: '', ruas: '', foto: '' },
+        assets: [], loading: true, error: '', notice: '', kewenanganBaru: '', mengatur: false, mengunduh: false, search: '', filters: { status: '', titik: '', kewenangan: '', ruas: '', foto: '' },
         page: 1, perPage: 15, total: 0, lastPage: 1, debounce: null,
         get rangeLabel() {
             if (!this.total) return 'Tidak ada aset';
@@ -140,6 +141,28 @@ function assetIndex() {
         },
         filterAktif() {
             return { search: this.search || undefined, ...Object.fromEntries(Object.entries(this.filters).map(([key, value]) => [key, value || undefined])) };
+        },
+        /** Aset hasil filter ke Excel (kolom sama dengan template import, ditambah Kode): perbaiki di Excel lalu unggah lewat Import Excel. */
+        async unduhExcel() {
+            this.mengunduh = true;
+            this.error = '';
+            try {
+                const { data } = await window.axios.get('/assets/ekspor', { params: this.filterAktif() });
+                const rows = [data.kolom.map((value) => ({ value, style: 'header' })), ...data.data.map((row) => data.kolom.map((kolom) => row[kolom] ?? ''))];
+                const widths = data.kolom.map((kolom) => ({ Kode: 12, Alamat: 40, 'Ruas jalan': 28, Desa: 20, Kecamatan: 18 })[kolom] || 16);
+                const blob = new Blob([window.buildXlsx({ sheetName: 'Data aset', rows, widths })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `data-aset-${new Date().toISOString().slice(0, 10)}.xlsx`;
+                link.click();
+                URL.revokeObjectURL(url);
+                if (data.data.length < this.total) this.notice = `${data.data.length} LPJU, rambu, dan APIL diunduh. Jenis aset tambahan belum ikut karena belum bisa diimport.`;
+            } catch (e) {
+                this.error = e.response?.data?.message || 'Gagal mengunduh Excel.';
+            } finally {
+                this.mengunduh = false;
+            }
         },
         async aturKewenangan() {
             const label = @js(config('aset.kewenangan'))[this.kewenanganBaru];

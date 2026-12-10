@@ -76,6 +76,46 @@ class AssetImportTest extends TestCase
         $this->assertDatabaseHas('rambu', ['alamat' => 'Jl. Pahlawan', 'kewenangan' => null, 'ruas_jalan' => null]);
     }
 
+    public function test_downloaded_excel_updates_the_same_assets_when_uploaded_again(): void
+    {
+        $this->post('/assets/import', ['file' => $this->xlsx([
+            AssetImportService::TEMPLATE,
+            ['LPJU', 'Biasa', 'Kebumen', 'Panjer', 'Depan SD', '', '', '', '', '', '', 'Rusak'],
+            ['Rambu', 'Rambu peringatan', 'Kebumen', 'Panjer', 'Tikungan', '', '', '', '', '', '', ''],
+        ])], ['Accept' => 'application/json'])->assertCreated();
+
+        $unduhan = $this->getJson('/assets/ekspor?search=Depan')->assertOk()->assertJsonPath('kolom.0', 'Kode')->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.Kode', 'LPJU-0001')->assertJsonPath('data.0.Kondisi', 'Rusak')->json();
+        $baris = array_map(fn (string $kolom) => $unduhan['data'][0][$kolom] ?? '', $unduhan['kolom']);
+        $ubah = fn (array $baris, array $isi) => array_values(array_replace(array_combine($unduhan['kolom'], $baris), $isi));
+
+        $this->post('/assets/import', ['file' => $this->xlsx([
+            $unduhan['kolom'],
+            $ubah($baris, ['Ruas jalan' => 'jl. pemuda', 'Kewenangan' => 'Kabupaten', 'Kondisi' => 'Baik']),
+            $ubah($baris, ['Kode' => '', 'Alamat' => 'Tiang baru']),
+        ])], ['Accept' => 'application/json'])
+            ->assertCreated()->assertJsonPath('message', '1 aset diperbarui dan 1 aset ditambahkan (2 LPJU).');
+
+        $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0001', 'alamat' => 'Depan SD', 'ruas_jalan' => 'Jalan Pemuda', 'kewenangan' => 'kabupaten', 'status' => 'baik']);
+        $this->assertDatabaseHas('lpju', ['qr_code' => 'LPJU-0002', 'alamat' => 'Tiang baru']);
+        $this->assertDatabaseHas('histori', ['status_lama' => 'rusak', 'status_baru' => 'baik']);
+
+        $this->post('/assets/import', ['file' => $this->xlsx([
+            $unduhan['kolom'],
+            $ubah($baris, ['Kondisi' => 'Perbaikan']),
+            $ubah($baris, []),
+            $ubah($baris, ['Kode' => 'LPJU-9999']),
+            $ubah($baris, ['Kode' => 'RAMBU-0001']),
+        ])], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.baris', [
+                'Baris 2: kondisi Perbaikan diubah lewat halaman ubah aset karena perlu memilih penanggung jawab.',
+                'Baris 3: kode LPJU-0001 sudah ada di baris 2.',
+                'Baris 4: kode LPJU-9999 tidak ditemukan (kosongkan Kode untuk menambah aset baru).',
+                'Baris 5: kode RAMBU-0001 adalah Rambu, bukan LPJU.',
+            ]);
+    }
+
     public function test_file_without_the_template_columns_is_rejected(): void
     {
         $this->post('/assets/import', ['file' => $this->xlsx([['Nama', 'Lokasi'], ['Lampu 1', 'Panjer']])], ['Accept' => 'application/json'])

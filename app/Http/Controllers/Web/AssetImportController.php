@@ -20,7 +20,7 @@ class AssetImportController extends Controller
     public function create(): View
     {
         return view('assets.import', [
-            'kolom' => AssetImportService::KOLOM,
+            'kolom' => AssetImportService::TEMPLATE,
             'maxBaris' => AssetImportService::MAX_BARIS,
             'kategori' => collect(config('aset.label'))->map(fn (string $label, string $jenis) => KategoriAset::namaUntuk($jenis))->all(),
             'sumberDana' => DB::table('sumber_dana')->orderBy('nama_sumber')->pluck('nama_sumber')->all(),
@@ -34,7 +34,9 @@ class AssetImportController extends Controller
 
         return response()->json([
             ...$hasil,
-            'message' => "{$hasil['count']} aset berhasil diimport ({$rincian}).",
+            'message' => $hasil['diperbarui'] === 0
+                ? "{$hasil['count']} aset berhasil diimport ({$rincian})."
+                : "{$hasil['diperbarui']} aset diperbarui dan ".($hasil['count'] - $hasil['diperbarui'])." aset ditambahkan ({$rincian}).",
             'redirect' => route('assets.'.array_key_first($hasil['per_jenis']).'.index', ['success' => 'batch']),
         ], 201);
     }

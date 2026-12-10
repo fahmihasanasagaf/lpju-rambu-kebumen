@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AturKewenanganRequest;
 use App\Models\JenisAset;
+use App\Services\AssetImportService;
 use App\Services\AssetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,5 +42,18 @@ class AssetListController extends Controller
         $jumlah = $this->assets->aturKewenanganSemua($data, $data['kewenangan_baru']);
 
         return response()->json(['message' => "Kewenangan {$jumlah} aset diubah menjadi ".config("aset.kewenangan.{$data['kewenangan_baru']}").'.', 'jumlah' => $jumlah]);
+    }
+
+    /**
+     * Baris Excel aset hasil filter (dibuat menjadi file .xlsx di browser), dengan kolom Kode untuk diunggah ulang lewat Import.
+     */
+    public function export(Request $request): JsonResponse
+    {
+        $rows = $this->assets->exportRows($request->only(['search', 'status', 'kewenangan', 'titik', 'ruas', 'foto']));
+        if (count($rows) > AssetImportService::MAX_BARIS) {
+            return response()->json(['message' => 'Hasil filter lebih dari '.AssetImportService::MAX_BARIS.' aset. Persempit filternya, misalnya per kecamatan.'], 422);
+        }
+
+        return response()->json(['kolom' => ['Kode', ...AssetImportService::TEMPLATE], 'data' => $rows]);
     }
 }

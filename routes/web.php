@@ -77,6 +77,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     // Data Aset: semua jenis aset dalam satu daftar.
     Route::get('/assets', [AssetListController::class, 'index'])->name('assets.index');
     Route::get('/assets/data', [AssetListController::class, 'list'])->name('assets.list');
+    Route::get('/assets/ekspor', [AssetListController::class, 'export'])->name('assets.export');
     Route::patch('/assets/kewenangan', [AssetListController::class, 'aturKewenangan'])->middleware('role:admin')->name('assets.kewenangan');
     // Aset: halaman dan data halamannya. Hapus khusus admin, sama seperti di API.
     foreach (['lpju' => LpjuController::class, 'rambu' => RambuController::class, 'apil' => ApilController::class] as $jenis => $controller) {

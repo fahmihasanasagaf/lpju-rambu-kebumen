@@ -15,14 +15,18 @@ use ZipArchive;
  * Import aset dari file Excel (.xlsx) dengan kolom sesuai template aplikasi (lihat KOLOM).
  * Nama jenis aset, kategori, kecamatan, desa, dan sumber dana dicocokkan ke master data tanpa membedakan huruf besar.
  * Semua baris diperiksa dulu: bila ada satu saja yang salah, tidak ada yang disimpan dan daftar kesalahan dikembalikan.
+ * Baris dengan Kode (dari "Unduh Excel" di Data Aset) memperbarui aset itu; baris tanpa Kode menambah aset baru.
  */
 class AssetImportService
 {
-    /** Judul kolom template, urut seperti di file. */
-    public const KOLOM = ['Jenis aset', 'Kategori', 'Kecamatan', 'Desa', 'Alamat', 'Latitude', 'Longitude', 'Sumber dana', 'Tahun anggaran', 'Tanggal diterima', 'Tanggal pasang', 'Kondisi', 'Kewenangan', 'Ruas jalan'];
+    /** Judul kolom template untuk aset baru, urut seperti di file. */
+    public const TEMPLATE = ['Jenis aset', 'Kategori', 'Kecamatan', 'Desa', 'Alamat', 'Latitude', 'Longitude', 'Sumber dana', 'Tahun anggaran', 'Tanggal diterima', 'Tanggal pasang', 'Kondisi', 'Kewenangan', 'Ruas jalan'];
 
-    /** Kolom baru yang boleh tidak ada, agar file dari template lama tetap bisa diimport. */
-    private const OPSIONAL = ['Kewenangan', 'Ruas jalan'];
+    /** Semua kolom yang dibaca: template ditambah Kode dari file hasil "Unduh Excel". */
+    public const KOLOM = [...self::TEMPLATE, 'Kode'];
+
+    /** Kolom yang boleh tidak ada: kolom baru (agar file template lama tetap bisa diimport) dan Kode. */
+    private const OPSIONAL = ['Kewenangan', 'Ruas jalan', 'Kode'];
 
     /** Kolom yang wajib diisi di setiap baris. */
     private const WAJIB = ['Jenis aset', 'Kecamatan', 'Desa', 'Alamat'];
@@ -39,7 +43,7 @@ class AssetImportService
     public function __construct(private AssetService $assets) {}
 
     /**
-     * @return array{count: int, per_jenis: array<string, int>} per_jenis: jumlah per kunci jenis aset (lpju, rambu, apil)
+     * @return array{count: int, per_jenis: array<string, int>, diperbarui: int} per_jenis: jumlah per kunci jenis aset (lpju, rambu, apil)
      *
      * @throws ValidationException berisi `file` (format salah) atau `baris` (daftar kesalahan per baris)
      */
@@ -63,6 +67,7 @@ class AssetImportService
         $siap = [];
         $kesalahan = [];
         $barisSalah = 0;
+        $kodeDipakai = [];
         foreach ($rows as $i => $row) {
             $nilai = array_map(fn (int $posisi) => trim((string) ($row[$posisi] ?? '')), $index);
             if (implode('', $nilai) === '') {
@@ -72,6 +77,13 @@ class AssetImportService
             // Baris 1 adalah judul kolom, jadi data pertama ada di baris 2.
             $nomor = $i + 2;
             [$data, $pesan] = $this->parseRow($nilai, $lookup);
+            if (isset($data['_id'])) {
+                $kode = mb_strtoupper(trim($nilai['Kode']));
+                if (isset($kodeDipakai[$kode])) {
+                    $pesan[] = "kode {$kode} sudah ada di baris {$kodeDipakai[$kode]}";
+                }
+                $kodeDipakai[$kode] ??= $nomor;
+            }
             if ($pesan !== []) {
                 if (++$barisSalah <= self::MAX_KESALAHAN) {
                     $kesalahan[] = "Baris {$nomor}: ".implode('; ', $pesan).'.';
@@ -97,11 +109,20 @@ class AssetImportService
 
         DB::transaction(function () use ($siap, $petugas): void {
             foreach ($siap as $data) {
-                $this->assets->store(config('aset.jenis')[$data['jenis']], collect($data)->except('jenis')->all(), $petugas);
+                $model = config('aset.jenis')[$data['jenis']];
+                $isi = collect($data)->except(['jenis', '_id'])->all();
+                // Perubahan kondisi lewat update() agar tercatat di histori seperti ubah aset biasa.
+                isset($data['_id'])
+                    ? $this->assets->update($model::findOrFail($data['_id']), $isi, null, $petugas)
+                    : $this->assets->store($model, $isi, $petugas);
             }
         });
 
-        return ['count' => count($siap), 'per_jenis' => array_count_values(array_column($siap, 'jenis'))];
+        return [
+            'count' => count($siap),
+            'per_jenis' => array_count_values(array_column($siap, 'jenis')),
+            'diperbarui' => count(array_filter($siap, fn (array $data): bool => isset($data['_id']))),
+        ];
     }
 
     /**
@@ -183,6 +204,23 @@ class AssetImportService
             $pesan[] = "kondisi \"{$nilai['Kondisi']}\" harus Baik, Rusak, atau Perbaikan";
         }
 
+        $kode = mb_strtoupper(trim($nilai['Kode'] ?? ''));
+        if ($kode !== '') {
+            $lama = $lookup['kode'][$kode] ?? null;
+            if ($lama === null) {
+                $pesan[] = "kode {$kode} tidak ditemukan (kosongkan Kode untuk menambah aset baru)";
+            } elseif ($jenis !== null && $jenis !== $lama['jenis']) {
+                $pesan[] = "kode {$kode} adalah ".config('aset.label')[$lama['jenis']].', bukan '.config('aset.label')[$jenis];
+            } else {
+                $data['_id'] = $lama['id'];
+                if ($kondisi === '') {
+                    $data['status'] = $lama['status'];
+                } elseif ($data['status'] === 'perbaikan' && $lama['status'] !== 'perbaikan') {
+                    $pesan[] = 'kondisi Perbaikan diubah lewat halaman ubah aset karena perlu memilih penanggung jawab';
+                }
+            }
+        }
+
         $kewenangan = $kunci($nilai['Kewenangan'] ?? '');
         $data['kewenangan'] = $kewenangan === '' ? null : $kewenangan;
         if ($kewenangan !== '' && ! array_key_exists($kewenangan, config('aset.kewenangan'))) {
@@ -219,7 +257,7 @@ class AssetImportService
     /**
      * Master data dalam bentuk peta nama (huruf kecil) ke nilai yang disimpan.
      *
-     * @return array{jenis: array<string, string>, kategori: array<string, array<string, string>>, kecamatan: array<string, string>, desa: array<string, array<string, int>>, sumber: array<string, int>}
+     * @return array{jenis: array<string, string>, kategori: array<string, array<string, string>>, kecamatan: array<string, string>, desa: array<string, array<string, int>>, sumber: array<string, int>, kode: array<string, array{jenis: string, id: int, status: string}>}
      */
     private function lookups(): array
     {
@@ -243,7 +281,25 @@ class AssetImportService
             'kecamatan' => DB::table('kecamatan')->pluck('kode', 'kecamatan')->mapWithKeys(fn ($kode, $nama) => [$kecil($nama) => $kode])->all(),
             'desa' => $desa,
             'sumber' => DB::table('sumber_dana')->pluck('id', 'nama_sumber')->mapWithKeys(fn ($id, $nama) => [$kecil($nama) => $id])->all(),
+            'kode' => $this->kodeAset(),
         ];
+    }
+
+    /**
+     * Kode QR aset yang sudah ada (huruf besar) ke jenis, id, dan kondisinya, untuk baris yang memperbarui aset.
+     *
+     * @return array<string, array{jenis: string, id: int, status: string}>
+     */
+    private function kodeAset(): array
+    {
+        $kode = [];
+        foreach (config('aset.jenis') as $jenis => $model) {
+            foreach (DB::table((new $model)->getTable())->whereNotNull('qr_code')->get(['id', 'qr_code', 'status']) as $row) {
+                $kode[mb_strtoupper($row->qr_code)] = ['jenis' => $jenis, 'id' => $row->id, 'status' => $row->status];
+            }
+        }
+
+        return $kode;
     }
 
     /**

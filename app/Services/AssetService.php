@@ -147,6 +147,45 @@ class AssetService
     }
 
     /**
+     * Aset LPJU, rambu, dan APIL hasil filter Data Aset dalam bentuk baris template import (lihat AssetImportService::KOLOM),
+     * ditambah kolom Kode agar file yang sudah diperbaiki bisa diunggah ulang untuk memperbarui aset yang sama.
+     * Jenis tambahan tidak ikut karena import belum mendukungnya.
+     *
+     * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string, ruas?: ?string, foto?: ?string}  $filters
+     * @return list<array<string, string|float|int|null>>
+     */
+    public function exportRows(array $filters): array
+    {
+        $urutan = $this->queryAll($filters)->where('aset.jenis', '!=', 'lain')->orderBy('aset.urutan')->orderBy('aset.id')
+            ->select(['aset.jenis', 'aset.id'])->get();
+        $models = $urutan->groupBy('jenis')->map(fn (Collection $rows, string $jenis) => config('aset.jenis')[$jenis]::with(['desa.kecamatan', 'sumberDana'])
+            ->whereIn('id', $rows->pluck('id'))->get()->keyBy('id'));
+        $tanggal = fn ($value): ?string => $value ? substr((string) $value, 0, 10) : null;
+
+        return $urutan->map(function (object $row) use ($models, $tanggal): array {
+            $asset = $models[$row->jenis][$row->id];
+
+            return [
+                'Kode' => $asset->qr_code,
+                'Jenis aset' => config("aset.label.{$row->jenis}"),
+                'Kategori' => $asset->{KategoriAset::KOLOM[$row->jenis]},
+                'Kecamatan' => $asset->desa?->kecamatan?->kecamatan,
+                'Desa' => $asset->desa?->desa,
+                'Alamat' => $asset->alamat,
+                'Latitude' => $asset->latitude === null ? null : (float) $asset->latitude,
+                'Longitude' => $asset->longitude === null ? null : (float) $asset->longitude,
+                'Sumber dana' => $asset->sumberDana?->nama_sumber,
+                'Tahun anggaran' => $asset->tahun_anggaran,
+                'Tanggal diterima' => $tanggal($asset->tanggal_diterima),
+                'Tanggal pasang' => $tanggal($asset->tanggal_pasang),
+                'Kondisi' => ucfirst((string) $asset->status),
+                'Kewenangan' => config("aset.kewenangan.{$asset->kewenangan}"),
+                'Ruas jalan' => $asset->ruas_jalan,
+            ];
+        })->all();
+    }
+
+    /**
      * Mengisi kewenangan semua aset yang cocok dengan filter halaman Data Aset sekaligus; mengembalikan jumlah aset yang diubah.
      *
      * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string, ruas?: ?string, foto?: ?string}  $filters  kewenangan 'kosong' = belum diisi; ruas/foto: 'kosong' atau 'ada'

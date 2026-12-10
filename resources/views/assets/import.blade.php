@@ -4,7 +4,7 @@
 @section('content')
 {{-- Unduh template, isi di Excel, lalu unggah. Semua baris diperiksa dulu; satu baris salah = tidak ada yang disimpan. --}}
 <div x-data="assetImport(@js($kolom))" x-cloak>
-    <x-page-header eyebrow="Tambah banyak LPJU, rambu, dan APIL dari satu file" title="Import aset dari Excel">
+    <x-page-header eyebrow="Tambah atau perbarui banyak LPJU, rambu, dan APIL dari satu file" title="Import aset dari Excel">
         <button type="button" @click="downloadTemplate()" class="action-button">Unduh template Excel</button>
     </x-page-header>
 
@@ -48,6 +48,7 @@
                 <li><strong>Ruas jalan</strong> boleh kosong, misalnya Jalan Pemuda. Alamat tetap diisi patokan lokasinya.</li>
                 <li><strong>Kewenangan</strong> boleh kosong. Pilihan: {{ implode(', ', config('aset.kewenangan')) }}.</li>
                 <li>Kode QR dibuat otomatis. Foto ditambahkan lewat halaman ubah aset.</li>
+                <li><strong>Memperbaiki data yang sudah ada:</strong> di Data Aset, saring lalu klik <strong>Unduh Excel</strong>. Perbaiki isinya di Excel, lalu unggah di sini. Baris yang punya <strong>Kode</strong> memperbarui aset itu; jangan ubah Kode-nya. Kondisi Perbaikan tetap diubah lewat halaman ubah aset karena perlu penanggung jawab.</li>
             </ul>
         </section>
     </div>
