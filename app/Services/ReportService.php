@@ -60,23 +60,27 @@ class ReportService
     /**
      * Jumlah aset per wilayah menurut status saat ini (baik, rusak, perbaikan), per jenis aset dan semua aset.
      *
+     * Dengan $perRuas, baris laporan per ruas jalan di wilayah terpilih (aset tanpa ruas jalan dikumpulkan di baris terakhir).
+     *
      * @param  array{kecamatan?: ?string, desa?: mixed}  $filters  hasil ReportRequest; rentang tanggal diabaikan
      * @return array{level: string, filters: array<string, mixed>, totals: array<string, array<string, int>>, data: mixed}
      */
-    public function assetCondition(array $filters): array
+    public function assetCondition(array $filters, bool $perRuas = false): array
     {
         $kecamatan = $filters['kecamatan'] ?? null;
         $desa = isset($filters['desa']) ? (int) $filters['desa'] : null;
         [$groupColumn, $scope] = $this->areaGrouping($kecamatan, $desa);
+        $kolomGrup = fn (string $table): string => $perRuas ? "COALESCE({$table}.ruas_jalan, '')" : $groupColumn;
 
         $counts = [];
         foreach (array_keys(config('aset.jenis')) as $table) {
             $query = DB::table($table)
                 ->join('desa', 'desa.id', '=', "{$table}.desa_id")
-                ->select("{$groupColumn} as kode", "{$table}.status")
+                ->selectRaw("{$kolomGrup($table)} as kode")
+                ->addSelect("{$table}.status")
                 ->selectRaw('COUNT(*) as total')
                 ->tap($scope)
-                ->groupBy($groupColumn, "{$table}.status");
+                ->groupByRaw("{$kolomGrup($table)}, {$table}.status");
 
             foreach ($query->get() as $row) {
                 $counts[$row->kode][$table][$row->status] = (int) $row->total;
@@ -86,17 +90,19 @@ class ReportService
         // Jenis aset tambahan dari Master data, berkunci "lain-{id}".
         $lain = DB::table('aset_lain')
             ->join('desa', 'desa.id', '=', 'aset_lain.desa_id')
-            ->select("{$groupColumn} as kode", 'aset_lain.jenis_aset_id', 'aset_lain.status')
+            ->selectRaw("{$kolomGrup('aset_lain')} as kode")
+            ->addSelect('aset_lain.jenis_aset_id', 'aset_lain.status')
             ->selectRaw('COUNT(*) as total')
             ->tap($scope)
-            ->groupBy($groupColumn, 'aset_lain.jenis_aset_id', 'aset_lain.status');
+            ->groupByRaw("{$kolomGrup('aset_lain')}, aset_lain.jenis_aset_id, aset_lain.status");
         foreach ($lain->get() as $row) {
             $counts[$row->kode]["lain-{$row->jenis_aset_id}"][$row->status] = (int) $row->total;
         }
 
         $jenisKeys = [...array_keys(config('aset.jenis')), ...JenisAset::orderBy('nama')->pluck('id')->map(fn (int $id): string => "lain-{$id}")];
         $groups = [...$jenisKeys, 'semua'];
-        $rows = $this->areas($kecamatan, $scope)
+        $baris = $perRuas ? $this->ruas(array_keys($counts), $kecamatan) : $this->areas($kecamatan, $scope);
+        $rows = $baris
             ->map(function (object $area) use ($counts, $jenisKeys): array {
                 $perJenis = collect($jenisKeys)->mapWithKeys(fn (string $jenis): array => [$jenis => $this->conditionCounts($counts[$area->kode][$jenis] ?? [])]);
 
@@ -111,13 +117,29 @@ class ReportService
             ->values();
 
         return [
-            'level' => $kecamatan === null ? 'kecamatan' : 'desa',
+            'level' => $perRuas ? 'ruas' : ($kecamatan === null ? 'kecamatan' : 'desa'),
             'filters' => ['kecamatan' => $kecamatan, 'desa' => $desa],
             'totals' => collect($groups)->mapWithKeys(fn (string $group): array => [
                 $group => collect(self::KONDISI)->push('total')->mapWithKeys(fn (string $key): array => [$key => $rows->sum("{$group}.{$key}")])->all(),
             ])->all(),
             'data' => $rows,
         ];
+    }
+
+    /**
+     * Baris laporan per ruas jalan, urut nama; aset yang ruas jalannya kosong di baris terakhir.
+     *
+     * @param  list<string|int>  $names
+     * @return Collection<int, object>
+     */
+    private function ruas(array $names, ?string $kecamatan): Collection
+    {
+        $wilayah = $kecamatan === null ? 'Semua kecamatan' : (string) DB::table('kecamatan')->where('kode', $kecamatan)->value('kecamatan');
+
+        return collect($names)->map(fn ($nama): string => (string) $nama)
+            ->sortBy(fn (string $nama): string => $nama === '' ? "\u{10FFFF}" : mb_strtolower($nama))
+            ->map(fn (string $nama): object => (object) ['kode' => $nama, 'nama' => $nama === '' ? 'Ruas jalan belum diisi' : $nama, 'kecamatan' => $wilayah])
+            ->values();
     }
 
     /**

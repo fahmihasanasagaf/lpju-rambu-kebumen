@@ -1,7 +1,7 @@
 @php($isAdmin = auth()->user()?->role === 'admin')
 @php($reportMenu = ['label' => 'Laporan', 'url' => route('reports.index'), 'param' => 'jenis', 'default' => 'aktivitas', 'active' => request()->routeIs('reports.*'),
     'icon' => 'M4 19V5m0 14h16M8 15V9m4 6V5m4 10v-4m4 4V7',
-    'links' => [['Pemasangan & perbaikan', 'aktivitas'], ['Kondisi aset', 'kondisi']]])
+    'links' => [['Pemasangan & perbaikan', 'aktivitas'], ['Kondisi aset', 'kondisi'], ['Per ruas jalan', 'ruas']]])
 <div x-data="{ open: false }" @keydown.escape.window="open = false" @open-mobile-menu.window="open = true">
 <aside id="mobile-sidebar" class="fixed inset-y-0 left-0 z-[90] flex w-72 -translate-x-full flex-col bg-navy-900 text-white transition-transform duration-200 xl:translate-x-0" :class="{ 'translate-x-0': open }" aria-label="Navigasi utama">
     <div class="flex h-20 items-center gap-3 border-b border-white/10 pl-[4.5rem] pr-6 xl:px-6">

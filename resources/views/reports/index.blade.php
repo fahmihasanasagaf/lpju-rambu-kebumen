@@ -21,24 +21,25 @@
             <template x-if="filters.kecamatan">
                 <x-searchable-select id="report-desa" label="Desa" model="filters.desa" options="desaOptions" placeholder="Semua desa" empty-text="Desa tidak ditemukan" />
             </template>
-            <div x-show="type === 'kondisi'" class="md:col-span-2">
+            <div x-show="type !== 'aktivitas'" class="md:col-span-2">
                 <span class="field-label">Periode</span>
                 <p class="field-input flex items-center bg-slate-50 text-slate-500">Kondisi aset saat ini, tanpa periode</p>
             </div>
-            <div x-show="type !== 'kondisi'">
+            <div x-show="type === 'aktivitas'">
                 <label for="report-from" class="field-label">Dari tanggal</label>
                 <input id="report-from" x-model="filters.from" type="date" class="field-input">
             </div>
-            <div x-show="type !== 'kondisi'">
+            <div x-show="type === 'aktivitas'">
                 <label for="report-to" class="field-label">Sampai tanggal</label>
                 <input id="report-to" x-model="filters.to" type="date" class="field-input">
             </div>
             <button type="submit" :disabled="loading" class="action-button-primary disabled:opacity-60">Terapkan</button>
             <button type="button" @click="reset()" :disabled="loading || !hasFilters" class="action-button disabled:opacity-50">Reset</button>
         </form>
-        <p class="mt-3 text-xs text-slate-500">Tanpa memilih kecamatan, laporan dirinci per kecamatan. Setelah kecamatan dipilih, laporan dirinci per desa.
-            <span x-show="type !== 'kondisi'">Pemasangan dihitung dari tanggal pasang; perbaikan dihitung setiap kali status aset berubah menjadi “perbaikan”.</span>
-            <span x-show="type === 'kondisi'">Kondisi dihitung dari status setiap aset saat ini: baik, rusak, atau sedang diperbaiki.</span>
+        <p class="mt-3 text-xs text-slate-500"><span x-show="type !== 'ruas'">Tanpa memilih kecamatan, laporan dirinci per kecamatan. Setelah kecamatan dipilih, laporan dirinci per desa.</span>
+            <span x-show="type === 'aktivitas'">Pemasangan dihitung dari tanggal pasang; perbaikan dihitung setiap kali status aset berubah menjadi “perbaikan”.</span>
+            <span x-show="type !== 'aktivitas'">Kondisi dihitung dari status setiap aset saat ini: baik, rusak, atau sedang diperbaiki.</span>
+            <span x-show="type === 'ruas'">Laporan per ruas jalan dirinci per nama jalan di wilayah terpilih; aset yang ruas jalannya belum diisi dikumpulkan di baris terakhir.</span>
         </p>
     </section>
 
@@ -66,7 +67,7 @@
         </div>
         <div class="overflow-x-auto">
             <table class="data-table w-full min-w-[960px] text-left text-sm">
-                <caption class="sr-only" x-text="applied.type === 'kondisi' ? 'Jumlah aset per wilayah menurut kondisi' : 'Jumlah pemasangan dan aktivitas perbaikan aset per wilayah'"></caption>
+                <caption class="sr-only" x-text="perKondisi ? 'Jumlah aset per wilayah menurut kondisi' : 'Jumlah pemasangan dan aktivitas perbaikan aset per wilayah'"></caption>
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
                         <th scope="col" rowspan="2" class="px-5 py-3" x-text="areaLabel">Kecamatan</th>
@@ -115,7 +116,9 @@ function assetReport(extraColumns = []) {
         filters: { kecamatan: '', desa: '', from: '', to: '' },
         // aktivitas = pemasangan dan perbaikan pada periode; kondisi = jumlah aset baik/rusak/perbaikan saat ini.
         type: 'aktivitas',
-        reportTypes: [{ value: 'aktivitas', label: 'Pemasangan & perbaikan' }, { value: 'kondisi', label: 'Kondisi aset' }],
+        reportTypes: [{ value: 'aktivitas', label: 'Pemasangan & perbaikan' }, { value: 'kondisi', label: 'Kondisi aset' }, { value: 'ruas', label: 'Kondisi per ruas jalan' }],
+        // Kondisi aset dan kondisi per ruas jalan memakai susunan tabel yang sama.
+        get perKondisi() { return ['kondisi', 'ruas'].includes(this.applied.type); },
         // Filter yang benar-benar dipakai untuk data yang sedang tampil (kolom tabel, judul, dan file Excel mengikuti ini).
         applied: { kecamatan: '', desa: '', from: '', to: '', type: 'aktivitas' },
         totals: {},
@@ -133,12 +136,12 @@ function assetReport(extraColumns = []) {
         extraColumns,
         // Aktivitas: kelompok Pemasangan dan Perbaikan, kolom per jenis aset. Kondisi: kelompok per jenis aset, kolom per status.
         get groups() {
-            return this.applied.type === 'kondisi'
+            return this.perKondisi
                 ? [...this.assetColumns, ...this.extraColumns, ['semua', 'Semua aset']]
                 : [['pemasangan', 'Pemasangan'], ['perbaikan', 'Perbaikan']];
         },
         get subColumns() {
-            return this.applied.type === 'kondisi'
+            return this.perKondisi
                 ? [['baik', 'Baik'], ['rusak', 'Rusak'], ['perbaikan', 'Perbaikan'], ['total', 'Total']]
                 : [...this.assetColumns, ['total', 'Total']];
         },
@@ -148,7 +151,7 @@ function assetReport(extraColumns = []) {
         count(group, key) { return this.totals[group]?.[key] ?? 0; },
         breakdown(key, group = null) { return (group ? this.assetColumns : [...this.assetColumns, ...this.extraColumns]).map(([jenis, label]) => `${group ? this.count(group, jenis) : this.count(jenis, key)} ${label}`).join(' · '); },
         get cards() {
-            return this.applied.type === 'kondisi'
+            return this.perKondisi
                 ? [
                     { label: 'Jumlah aset', value: this.count('semua', 'total'), detail: this.breakdown('total') },
                     { label: 'Aset rusak', value: this.count('semua', 'rusak'), detail: this.breakdown('rusak') },
@@ -159,7 +162,7 @@ function assetReport(extraColumns = []) {
                     { label: 'Aktivitas perbaikan pada periode', value: this.count('perbaikan', 'total'), detail: this.breakdown(null, 'perbaikan') },
                 ];
         },
-        get areaLabel() { return this.level === 'desa' ? 'Desa' : 'Kecamatan'; },
+        get areaLabel() { return ({ desa: 'Desa', ruas: 'Ruas jalan' })[this.level] || 'Kecamatan'; },
         kecamatanName(kode) { return this.kecamatanList.find((item) => String(item.kode) === String(kode))?.kecamatan || ''; },
         desaName(id) { return this.desaList.find((item) => String(item.id) === String(id))?.desa || ''; },
         get regionLabel() {
@@ -168,10 +171,11 @@ function assetReport(extraColumns = []) {
             return this.applied.desa ? `${district}, Desa ${this.desaName(this.applied.desa)}` : district;
         },
         get tableTitle() {
+            if (this.level === 'ruas') return `Kondisi per ruas jalan, ${this.regionLabel}`;
             return this.level === 'desa' ? `Ringkasan per desa, ${this.regionLabel}` : 'Ringkasan per kecamatan';
         },
         get periodLabel() {
-            if (this.applied.type === 'kondisi') return 'Kondisi saat ini';
+            if (this.perKondisi) return 'Kondisi saat ini';
             const { from, to } = this.applied;
             if (!from && !to) return 'Semua tanggal';
             const format = (date) => new Date(`${date}T00:00:00`).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -180,10 +184,11 @@ function assetReport(extraColumns = []) {
         async init() {
             // Desa yang dipilih harus berada di kecamatan terpilih: ganti kecamatan = kosongkan desa.
             this.$watch('filters.kecamatan', () => { this.filters.desa = ''; });
-            if (new URLSearchParams(location.search).get('jenis') === 'kondisi') this.type = 'kondisi';
+            const jenis = new URLSearchParams(location.search).get('jenis');
+            if (['kondisi', 'ruas'].includes(jenis)) this.type = jenis;
             this.$watch('type', (type) => {
                 if (!type) return;
-                history.replaceState(null, '', type === 'kondisi' ? '?jenis=kondisi' : location.pathname);
+                history.replaceState(null, '', type === 'aktivitas' ? location.pathname : `?jenis=${type}`);
                 window.dispatchEvent(new Event('url-changed'));
                 this.load();
             });
@@ -240,14 +245,15 @@ function assetReport(extraColumns = []) {
             const span = this.subColumns.length;
             const column = (index) => String.fromCharCode(66 + index);
             const groupHeader = (title) => [header(title), ...Array(span - 1).fill(header(''))];
-            const kondisi = this.applied.type === 'kondisi';
+            const kondisi = this.perKondisi;
+            const judul = { aktivitas: 'LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU, RAMBU, DAN APIL', kondisi: 'LAPORAN KONDISI ASET LPJU, RAMBU, DAN APIL', ruas: 'LAPORAN KONDISI ASET PER RUAS JALAN' }[this.applied.type || 'aktivitas'];
 
             return {
                 sheetName: 'Laporan',
                 widths: [Math.min(Math.max(...names.map((name) => name.length)) + 4, 45), ...this.valueColumns.map(() => 11)],
                 merges: ['A7:A8', ...this.groups.map((group, index) => `${column(index * span)}7:${column(index * span + span - 1)}7`)],
                 rows: [
-                    [{ value: kondisi ? 'LAPORAN KONDISI ASET LPJU, RAMBU, DAN APIL' : 'LAPORAN PEMASANGAN DAN PERBAIKAN ASET LPJU, RAMBU, DAN APIL', style: 'title' }],
+                    [{ value: judul, style: 'title' }],
                     ['Dinas Perumahan, Kawasan Permukiman dan Perhubungan Kabupaten Kebumen'],
                     [label('Wilayah'), this.regionLabel],
                     [label('Periode'), kondisi ? `Kondisi per ${downloaded}` : this.periodLabel],
@@ -263,7 +269,7 @@ function assetReport(extraColumns = []) {
         get fileName() {
             const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
             const region = this.applied.kecamatan ? `-${slug(this.regionLabel.replace(/^Kecamatan /, ''))}` : '';
-            return `laporan-${this.applied.type === 'kondisi' ? 'kondisi-aset' : 'pemasangan-perbaikan'}${region}.xlsx`;
+            return `laporan-${({ aktivitas: 'pemasangan-perbaikan', kondisi: 'kondisi-aset', ruas: 'per-ruas-jalan' })[this.applied.type || 'aktivitas']}${region}.xlsx`;
         },
         downloadXlsx() {
             const blob = new Blob([window.buildXlsx(this.sheet())], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });

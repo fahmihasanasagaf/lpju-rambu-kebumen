@@ -259,6 +259,26 @@ class AssetActivityReportTest extends TestCase
     }
 
     /** @return array{Kecamatan, Kecamatan, Desa, Desa, User} */
+    public function test_condition_report_per_road_counts_each_road_in_the_chosen_district(): void
+    {
+        [$kebumen, , $desaKebumen, $desaBumiayu, $operator] = $this->references();
+        $this->lpju($desaKebumen, $operator, ['ruas_jalan' => 'Jalan Pemuda', 'status' => 'rusak']);
+        $this->lpju($desaKebumen, $operator, ['ruas_jalan' => 'Jalan Pemuda']);
+        $this->rambu($desaKebumen, $operator, ['ruas_jalan' => 'Jalan Ahmad Yani']);
+        $this->lpju($desaKebumen, $operator);
+        $this->lpju($desaBumiayu, $operator, ['ruas_jalan' => 'Jalan Pemuda']);
+
+        $this->actingAs($operator, 'web')->getJson("/reports/data?jenis_laporan=ruas&kecamatan={$kebumen->kode}")
+            ->assertOk()
+            ->assertJsonPath('level', 'ruas')
+            ->assertJsonPath('data.*.nama', ['Jalan Ahmad Yani', 'Jalan Pemuda', 'Ruas jalan belum diisi'])
+            ->assertJsonPath('data.1.lpju', ['baik' => 1, 'rusak' => 1, 'perbaikan' => 0, 'total' => 2])
+            ->assertJsonPath('data.2.semua.total', 1)
+            ->assertJsonPath('totals.semua.total', 4);
+
+        $this->get('/reports?jenis=ruas')->assertOk()->assertSee('Kondisi per ruas jalan');
+    }
+
     private function references(): array
     {
         $kebumen = Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);

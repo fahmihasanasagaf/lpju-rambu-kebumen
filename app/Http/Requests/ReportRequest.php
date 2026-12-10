@@ -25,7 +25,7 @@ class ReportRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'jenis_laporan' => ['nullable', Rule::in(['aktivitas', 'kondisi'])],
+            'jenis_laporan' => ['nullable', Rule::in(['aktivitas', 'kondisi', 'ruas'])],
             'from' => ['nullable', 'date_format:Y-m-d', 'required_with:to', 'before_or_equal:to'],
             'to' => ['nullable', 'date_format:Y-m-d', 'required_with:from', 'after_or_equal:from'],
             'kecamatan' => ['nullable', 'string', 'required_with:desa', Rule::exists('kecamatan', 'kode')],

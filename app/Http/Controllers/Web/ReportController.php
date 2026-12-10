@@ -22,6 +22,10 @@ class ReportController extends Controller
     {
         $filters = $request->validated();
 
-        return response()->json($request->validated('jenis_laporan') === 'kondisi' ? $laporan->assetCondition($filters) : $laporan->installationRepair($filters));
+        return response()->json(match ($request->validated('jenis_laporan')) {
+            'kondisi' => $laporan->assetCondition($filters),
+            'ruas' => $laporan->assetCondition($filters, perRuas: true),
+            default => $laporan->installationRepair($filters),
+        });
     }
 }
