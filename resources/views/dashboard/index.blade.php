@@ -12,6 +12,7 @@
 @else
 @include('dashboard._operator')
 @endif
+@include('dashboard._kelengkapan')
     <section class="mt-6 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
         <div class="flex items-start justify-between border-b border-border px-5 py-4">
             <div><p class="text-xs font-semibold uppercase tracking-widest text-teal-600">PETA ASET</p>

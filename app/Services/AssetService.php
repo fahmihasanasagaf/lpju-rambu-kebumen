@@ -127,6 +127,26 @@ class AssetService
     }
 
     /**
+     * Berapa aset yang datanya belum lengkap, beserta filter halaman Data Aset untuk membukanya.
+     *
+     * @return array{total: int, kurang: list<array{label: string, jumlah: int, filter: array<string, string>}>}
+     */
+    public function kelengkapan(): array
+    {
+        $kurang = [
+            ['label' => 'Belum ada titik di peta', 'filter' => ['titik' => 'kosong']],
+            ['label' => 'Ruas jalan belum diisi', 'filter' => ['ruas' => 'kosong']],
+            ['label' => 'Kewenangan belum diisi', 'filter' => ['kewenangan' => 'kosong']],
+            ['label' => 'Belum ada foto (LPJU, rambu, APIL)', 'filter' => ['foto' => 'kosong']],
+        ];
+
+        return [
+            'total' => $this->queryAll([])->count(),
+            'kurang' => array_map(fn (array $item): array => [...$item, 'jumlah' => $this->queryAll($item['filter'])->count()], $kurang),
+        ];
+    }
+
+    /**
      * Mengisi kewenangan semua aset yang cocok dengan filter halaman Data Aset sekaligus; mengembalikan jumlah aset yang diubah.
      *
      * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string, ruas?: ?string, foto?: ?string}  $filters  kewenangan 'kosong' = belum diisi; ruas/foto: 'kosong' atau 'ada'

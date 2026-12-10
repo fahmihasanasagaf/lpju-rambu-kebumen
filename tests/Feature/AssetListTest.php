@@ -9,6 +9,7 @@ use App\Models\Kecamatan;
 use App\Models\Lpju;
 use App\Models\Rambu;
 use App\Models\User;
+use App\Services\AssetService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -71,5 +72,11 @@ class AssetListTest extends TestCase
         // Jenis tambahan tidak punya foto, jadi tidak ikut "belum ada foto".
         $this->getJson('/assets/data?foto=kosong')->assertOk()->assertJsonPath('total', 1)->assertJsonPath('data.0.kode', 'LPJU-0002');
         $this->getJson('/assets/lpju/data?kewenangan=kosong')->assertOk()->assertJsonPath('total', 1);
+
+        // Kartu kelengkapan data di dashboard menghitung yang sama dan menautkan ke filter itu.
+        $kelengkapan = app(AssetService::class)->kelengkapan();
+        $this->assertSame(3, $kelengkapan['total']);
+        $this->assertSame([3, 2, 1, 1], array_column($kelengkapan['kurang'], 'jumlah'));
+        $this->get('/dashboard')->assertOk()->assertSee('Ruas jalan belum diisi')->assertSee(e(route('assets.index', ['ruas' => 'kosong'])), false);
     }
 }
