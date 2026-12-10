@@ -22,7 +22,7 @@
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
         <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
             <div>
-                <label for="search" class="field-label">Cari kode, alamat, desa, atau kecamatan</label>
+                <label for="search" class="field-label">Cari kode, alamat, ruas jalan, desa, atau kecamatan</label>
                 <input id="search" x-model="search" type="search" class="field-input" placeholder="LPJU-0001 atau nama jalan">
             </div>
             <div>
@@ -44,7 +44,17 @@
             </div>
             <x-kewenangan-select id="kewenangan-filter" model="filters.kewenangan" kosong="Semua kewenangan" />
         </div>
+        @if (auth()->user()?->role === 'admin')
+            {{-- Isi kewenangan banyak aset sekaligus: saring dulu (misalnya cari nama ruas jalan), lalu terapkan ke semua hasilnya. --}}
+            <div class="mt-4 flex flex-wrap items-end gap-3 border-t border-border pt-4">
+                <x-kewenangan-select id="kewenangan-baru" model="kewenanganBaru" kosong="Pilih kewenangan" class="w-full sm:w-56" />
+                <button type="button" @click="aturKewenangan()" :disabled="!kewenanganBaru || !total || mengatur" class="action-button disabled:opacity-60"
+                    x-text="mengatur ? 'Menyimpan...' : `Terapkan ke ${total} aset hasil filter`"></button>
+            </div>
+        @endif
     </section>
+
+    <x-alert type="success" message="notice" class="mt-5" />
 
     <x-alert message="error" class="mt-5"> <button @click="load()" class="font-semibold underline">Coba lagi</button></x-alert>
 
@@ -89,7 +99,7 @@
 <script>
 function assetIndex() {
     return {
-        assets: [], loading: true, error: '', search: '', filters: { status: '', titik: '', kewenangan: '' },
+        assets: [], loading: true, error: '', notice: '', kewenanganBaru: '', mengatur: false, search: '', filters: { status: '', titik: '', kewenangan: '' },
         page: 1, perPage: 15, total: 0, lastPage: 1, debounce: null,
         get rangeLabel() {
             if (!this.total) return 'Tidak ada aset';
@@ -109,18 +119,31 @@ function assetIndex() {
             this.page = page;
             this.load();
         },
+        filterAktif() {
+            return { search: this.search || undefined, status: this.filters.status || undefined, titik: this.filters.titik || undefined, kewenangan: this.filters.kewenangan || undefined };
+        },
+        async aturKewenangan() {
+            const label = @js(config('aset.kewenangan'))[this.kewenanganBaru];
+            if (!confirm(`Ubah kewenangan ${this.total} aset hasil filter ini menjadi ${label}? Kewenangan lama aset-aset itu akan diganti.`)) return;
+            this.mengatur = true;
+            this.notice = '';
+            this.error = '';
+            try {
+                const { data } = await window.axios.patch('/assets/kewenangan', { ...this.filterAktif(), kewenangan_baru: this.kewenanganBaru });
+                this.notice = data.message;
+                this.kewenanganBaru = '';
+                await this.load();
+            } catch (e) {
+                this.error = e.response?.data?.message || 'Gagal mengubah kewenangan.';
+            } finally {
+                this.mengatur = false;
+            }
+        },
         async load() {
             this.loading = true;
             this.error = '';
             try {
-                const { data } = await window.axios.get('/assets/data', { params: {
-                    page: this.page,
-                    per_page: this.perPage,
-                    search: this.search || undefined,
-                    status: this.filters.status || undefined,
-                    titik: this.filters.titik || undefined,
-                    kewenangan: this.filters.kewenangan || undefined,
-                } });
+                const { data } = await window.axios.get('/assets/data', { params: { page: this.page, per_page: this.perPage, ...this.filterAktif() } });
                 this.assets = data.data || [];
                 this.total = Number(data.total || 0);
                 this.lastPage = Number(data.last_page || 1);

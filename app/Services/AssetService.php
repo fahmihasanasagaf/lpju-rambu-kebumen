@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -61,31 +62,9 @@ class AssetService
      */
     public function paginateAll(array $filters, int $perPage): LengthAwarePaginator
     {
-        $kolom = ['id', 'alamat', 'ruas_jalan', 'desa_id', 'status', 'kewenangan', 'latitude'];
-        $urutan = 0;
-        $semua = DB::table('aset_lain')->select([DB::raw(count(config('aset.jenis')) + 1 .' as urutan'), DB::raw("'lain' as jenis"), 'jenis_aset_id', DB::raw('NULL as kode'), DB::raw('NULL as kategori'), ...$kolom]);
-        foreach (config('aset.jenis') as $jenis => $model) {
-            $semua->unionAll(DB::table((new $model)->getTable())
-                ->select([DB::raw(++$urutan.' as urutan'), DB::raw("'{$jenis}' as jenis"), DB::raw('NULL as jenis_aset_id'), 'qr_code as kode', KategoriAset::KOLOM[$jenis].' as kategori', ...$kolom]));
-        }
-
-        $search = trim((string) ($filters['search'] ?? ''));
         $namaJenis = DB::table('jenis_aset')->pluck('nama', 'id');
 
-        return DB::query()->fromSub($semua, 'aset')
-            ->leftJoin('desa', 'desa.id', '=', 'aset.desa_id')
-            ->leftJoin('kecamatan', 'kecamatan.kode', '=', 'desa.kd_kec')
-            ->select(['aset.*', 'desa.desa as desa', 'kecamatan.kecamatan as kecamatan'])
-            ->when($search !== '', fn ($query) => $query->where(fn ($builder) => $builder
-                ->where('aset.kode', 'like', "%{$search}%")
-                ->orWhere('aset.alamat', 'like', "%{$search}%")
-                ->orWhere('aset.ruas_jalan', 'like', "%{$search}%")
-                ->orWhere('desa.desa', 'like', "%{$search}%")
-                ->orWhere('kecamatan.kecamatan', 'like', "%{$search}%")))
-            ->when(filled($filters['status'] ?? null), fn ($query) => $query->where('aset.status', $filters['status']))
-            ->when(filled($filters['kewenangan'] ?? null), fn ($query) => $query->where('aset.kewenangan', $filters['kewenangan']))
-            ->when(($filters['titik'] ?? null) === 'kosong', fn ($query) => $query->whereNull('aset.latitude'))
-            ->when(($filters['titik'] ?? null) === 'ada', fn ($query) => $query->whereNotNull('aset.latitude'))
+        return $this->queryAll($filters)
             ->orderBy('aset.urutan')
             ->orderBy('aset.id')
             ->paginate(min(max($perPage, 1), 100))
@@ -108,6 +87,61 @@ class AssetService
                     'edit_url' => $lain ? route('assets.lain.edit', [$row->jenis_aset_id, $row->id]) : route("assets.{$row->jenis}.edit", $row->id),
                 ];
             });
+    }
+
+    /**
+     * Query gabungan semua jenis aset (tabel sementara "aset") beserta desa dan kecamatannya, sudah terfilter.
+     *
+     * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string}  $filters
+     */
+    private function queryAll(array $filters): QueryBuilder
+    {
+        $kolom = ['id', 'alamat', 'ruas_jalan', 'desa_id', 'status', 'kewenangan', 'latitude'];
+        $urutan = 0;
+        $semua = DB::table('aset_lain')->select([DB::raw(count(config('aset.jenis')) + 1 .' as urutan'), DB::raw("'lain' as jenis"), 'jenis_aset_id', DB::raw('NULL as kode'), DB::raw('NULL as kategori'), ...$kolom]);
+        foreach (config('aset.jenis') as $jenis => $model) {
+            $semua->unionAll(DB::table((new $model)->getTable())
+                ->select([DB::raw(++$urutan.' as urutan'), DB::raw("'{$jenis}' as jenis"), DB::raw('NULL as jenis_aset_id'), 'qr_code as kode', KategoriAset::KOLOM[$jenis].' as kategori', ...$kolom]));
+        }
+
+        $search = trim((string) ($filters['search'] ?? ''));
+
+        return DB::query()->fromSub($semua, 'aset')
+            ->leftJoin('desa', 'desa.id', '=', 'aset.desa_id')
+            ->leftJoin('kecamatan', 'kecamatan.kode', '=', 'desa.kd_kec')
+            ->select(['aset.*', 'desa.desa as desa', 'kecamatan.kecamatan as kecamatan'])
+            ->when($search !== '', fn ($query) => $query->where(fn ($builder) => $builder
+                ->where('aset.kode', 'like', "%{$search}%")
+                ->orWhere('aset.alamat', 'like', "%{$search}%")
+                ->orWhere('aset.ruas_jalan', 'like', "%{$search}%")
+                ->orWhere('desa.desa', 'like', "%{$search}%")
+                ->orWhere('kecamatan.kecamatan', 'like', "%{$search}%")))
+            ->when(filled($filters['status'] ?? null), fn ($query) => $query->where('aset.status', $filters['status']))
+            ->when(filled($filters['kewenangan'] ?? null), fn ($query) => $query->where('aset.kewenangan', $filters['kewenangan']))
+            ->when(($filters['titik'] ?? null) === 'kosong', fn ($query) => $query->whereNull('aset.latitude'))
+            ->when(($filters['titik'] ?? null) === 'ada', fn ($query) => $query->whereNotNull('aset.latitude'));
+    }
+
+    /**
+     * Mengisi kewenangan semua aset yang cocok dengan filter halaman Data Aset sekaligus; mengembalikan jumlah aset yang diubah.
+     *
+     * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string}  $filters
+     */
+    public function aturKewenanganSemua(array $filters, string $kewenangan): int
+    {
+        $tabel = ['lain' => 'aset_lain', ...collect(config('aset.jenis'))->map(fn (string $model): string => (new $model)->getTable())->all()];
+        $aset = $this->queryAll($filters)->select(['aset.jenis', 'aset.id'])->get()->groupBy('jenis');
+
+        return DB::transaction(function () use ($aset, $tabel, $kewenangan): int {
+            $diubah = 0;
+            foreach ($aset as $jenis => $rows) {
+                foreach ($rows->pluck('id')->chunk(1000) as $ids) {
+                    $diubah += DB::table($tabel[$jenis])->whereIn('id', $ids)->update(['kewenangan' => $kewenangan, 'updated_at' => now()]);
+                }
+            }
+
+            return $diubah;
+        });
     }
 
     /**

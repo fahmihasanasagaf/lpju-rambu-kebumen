@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AturKewenanganRequest;
 use App\Models\JenisAset;
 use App\Services\AssetService;
 use Illuminate\Http\JsonResponse;
@@ -29,5 +30,16 @@ class AssetListController extends Controller
         $filters = $request->only(['search', 'status', 'kewenangan', 'titik']);
 
         return response()->json($this->assets->paginateAll($filters, $request->integer('per_page', 15)));
+    }
+
+    /**
+     * Mengisi kewenangan semua aset yang sedang tampil menurut filter (bukan hanya halaman ini).
+     */
+    public function aturKewenangan(AturKewenanganRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+        $jumlah = $this->assets->aturKewenanganSemua($data, $data['kewenangan_baru']);
+
+        return response()->json(['message' => "Kewenangan {$jumlah} aset diubah menjadi ".config("aset.kewenangan.{$data['kewenangan_baru']}").'.', 'jumlah' => $jumlah]);
     }
 }
