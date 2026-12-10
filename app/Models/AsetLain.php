@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RapikanRuasJalan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class AsetLain extends Model
 {
+    use RapikanRuasJalan;
+
     protected $table = 'aset_lain';
 
     protected $fillable = [

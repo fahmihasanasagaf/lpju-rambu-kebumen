@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use App\Models\Concerns\CleansUpAssetRelations;
+use App\Models\Concerns\RapikanRuasJalan;
 use Illuminate\Database\Eloquent\Model;
 
 class Rambu extends Model
 {
-    use CleansUpAssetRelations;
+    use CleansUpAssetRelations, RapikanRuasJalan;
 
     protected $table = 'rambu';
 

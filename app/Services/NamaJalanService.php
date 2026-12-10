@@ -22,6 +22,23 @@ class NamaJalanService
     public const URL = 'https://nominatim.openstreetmap.org/reverse';
 
     /**
+     * Merapikan nama ruas jalan yang diketik petugas: "jl. pemuda" atau "JLN PEMUDA" menjadi "Jalan Pemuda".
+     * Tulisan yang sudah campur huruf besar-kecil (misalnya "Jalan HM Sarbini") dibiarkan, hanya awalannya yang dirapikan.
+     */
+    public static function rapikan(?string $nama): ?string
+    {
+        $nama = trim(preg_replace('/\s+/u', ' ', (string) $nama));
+        if ($nama === '') {
+            return null;
+        }
+        if ($nama === mb_strtolower($nama) || $nama === mb_strtoupper($nama)) {
+            $nama = ucwords(mb_strtolower($nama), ' -.');
+        }
+
+        return trim(preg_replace('/^(?:jalan\b|jln\b\.?|jl\b\.?)\s*/i', 'Jalan ', $nama));
+    }
+
+    /**
      * @return array{nama_jalan: ?string, desa_id: ?int, desa: ?string}
      */
     public function cari(float $latitude, float $longitude): array
