@@ -23,6 +23,7 @@
             <div class="mt-5 grid grid-cols-1 gap-4">
                 <x-searchable-select id="ruas-desa" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
                 <x-searchable-select id="ruas-sumber" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Boleh dikosongkan" error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
+                <x-kewenangan-select id="ruas-kewenangan" model="form.kewenangan" />
                 <div>
                     <label for="ruas-alamat" class="field-label">Ruas jalan / alamat <span class="text-red-500">*</span></label>
                     <input id="ruas-alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Terisi otomatis dari titik pertama, atau ketik sendiri" required>
@@ -203,7 +204,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
         jenisAset, maxPoints, maxFoto, fotoBusy: false, fotoError: '',
         jenis: jenisAwal,
         kategori: Object.fromEntries(jenisAset.map((item) => [item.key, ''])),
-        form: { desa_id: '', sumber_dana_id: '', alamat: '', tahun_anggaran: '', tanggal_pasang: '', status: 'baik' },
+        form: { desa_id: '', sumber_dana_id: '', kewenangan: '', alamat: '', tahun_anggaran: '', tanggal_pasang: '', status: 'baik' },
         lookups: { desa: [], sumberDana: [] },
         points: [], markers: {}, nextId: 1, map: null, selectedId: null,
         // Nilai data awal yang terisi otomatis dari peta; selama belum diubah petugas, titik di jalan/desa lain diberi data sendiri.

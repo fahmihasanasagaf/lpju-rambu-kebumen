@@ -35,6 +35,7 @@ class AssetRequest extends FormRequest
         return [
             'desa_id' => [$required, 'integer', 'exists:desa,id'],
             'sumber_dana_id' => ['nullable', 'integer', 'exists:sumber_dana,id'],
+            'kewenangan' => ['nullable', 'string', Rule::in(array_keys(config('aset.kewenangan')))],
             'alamat' => [$required, 'string', 'max:255'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],

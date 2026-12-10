@@ -16,6 +16,7 @@ class AsetLain extends Model
         'jenis_aset_id',
         'desa_id',
         'sumber_dana_id',
+        'kewenangan',
         'alamat',
         'latitude',
         'longitude',

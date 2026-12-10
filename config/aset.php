@@ -21,4 +21,12 @@ return [
         'rambu' => 'Rambu',
         'apil' => 'APIL',
     ],
+
+    /* Kewenangan (pengelola) aset, dipakai semua jenis aset termasuk jenis tambahan. Kunci tersimpan di kolom kewenangan. */
+    'kewenangan' => [
+        'kementerian' => 'Kementerian',
+        'provinsi' => 'Provinsi',
+        'kabupaten' => 'Kabupaten',
+        'desa' => 'Desa',
+    ],
 ];

@@ -14,7 +14,7 @@
     <x-alert type="success" message="notice" class="mb-4" />
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div>
                 <label for="rambu-search" class="field-label">Cari kode, alamat, kecamatan, jenis</label>
                 <input id="rambu-search" x-model="search" type="search" class="field-input">
@@ -47,6 +47,7 @@
                     <option value="ada">Sudah ada titik</option>
                 </select>
             </div>
+            <x-kewenangan-select id="kewenangan-filter" model="filters.kewenangan" kosong="Semua kewenangan" />
         </div>
     </section>
 
@@ -60,7 +61,7 @@
         <div class="overflow-x-auto">
             <table class="data-table w-full min-w-[980px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
-                    <tr><th class="px-5 py-3">Kode</th><th class="px-5 py-3">Jenis</th><th class="px-5 py-3">Alamat</th><th class="px-5 py-3">Kecamatan</th><th class="px-5 py-3">Tahun</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Aksi</th></tr>
+                    <tr><th class="px-5 py-3">Kode</th><th class="px-5 py-3">Jenis</th><th class="px-5 py-3">Alamat</th><th class="px-5 py-3">Kecamatan</th><th class="px-5 py-3">Kewenangan</th><th class="px-5 py-3">Tahun</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Aksi</th></tr>
                 </thead>
                 <tbody class="divide-y divide-border">
                     <template x-for="item in assets" :key="item.id">
@@ -69,6 +70,7 @@
                             <td class="px-5 py-4 text-slate-600" x-text="item.jenis_rambu"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.alamat"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.desa?.kecamatan?.kecamatan || item.desa?.kec_dtks || '-'"></td>
+                            <td class="px-5 py-4 text-slate-600" x-text="@js(config('aset.kewenangan'))[item.kewenangan] || '-'"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.tahun_anggaran || '-'"></td>
                             <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs" :class="statusClass(item.status)" x-text="item.status"></span></td>
                             <td class="px-5 py-4">
@@ -90,7 +92,7 @@
 <script>
 function rambuIndex() {
     return {
-        assets: [], loading: true, error: '', search: '', filters: { status: '', type: '', year: '', titik: '' },
+        assets: [], loading: true, error: '', search: '', filters: { status: '', type: '', year: '', titik: '', kewenangan: '' },
         notice: ({ created: 'Rambu berhasil ditambahkan.', updated: 'Rambu berhasil diperbarui.', batch: window.takeBatchNotice?.() })[new URLSearchParams(location.search).get('success')] || '',
         page: 1, perPage: 15, total: 0, lastPage: 1, current: 1, yearOptions: [], debounce: null,
         get years() {
@@ -136,6 +138,7 @@ function rambuIndex() {
                     tahun_anggaran: this.filters.year || undefined,
                     jenis_rambu: this.filters.type || undefined,
                     titik: this.filters.titik || undefined,
+                    kewenangan: this.filters.kewenangan || undefined,
                 } });
                 const body = response.data;
                 this.assets = Array.isArray(body?.data) ? body.data : (Array.isArray(body) ? body : []);

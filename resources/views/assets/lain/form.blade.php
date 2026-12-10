@@ -7,7 +7,7 @@
 {{-- Form aset dari jenis tambahan: data dan titik di peta saja (tanpa foto, kode QR, dan aduan). --}}
 <div class="mb-7"><p class="text-sm text-slate-600">{{ $aset ? $aset->kode() : 'Catat aset baru ke inventaris' }}</p><h2 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{{ $judul }}</h2></div>
 <x-referensi-desa />
-<div x-data="asetLainForm(@js(['id' => $jenisAset->id, 'nama' => $jenisAset->nama]), @js($aset?->only(['id', 'desa_id', 'sumber_dana_id', 'alamat', 'latitude', 'longitude', 'tahun_anggaran', 'tanggal_diterima', 'tanggal_pasang', 'status'])))" x-init="init()" x-cloak>
+<div x-data="asetLainForm(@js(['id' => $jenisAset->id, 'nama' => $jenisAset->nama]), @js($aset?->only(['id', 'desa_id', 'sumber_dana_id', 'kewenangan', 'alamat', 'latitude', 'longitude', 'tahun_anggaran', 'tanggal_diterima', 'tanggal_pasang', 'status'])))" x-init="init()" x-cloak>
     <x-alert message="error" class="mb-5" />
 
     <form @submit.prevent="submit" class="space-y-6" novalidate>
@@ -16,6 +16,7 @@
             <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
                 <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Boleh dikosongkan" error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
+                <x-kewenangan-select id="kewenangan" model="form.kewenangan" error="fieldErrors.kewenangan" />
                 <div class="sm:col-span-2">
                     <label for="alamat" class="field-label">Alamat <span class="text-red-500">*</span></label>
                     <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Jl. ... (terisi otomatis setelah titik dipilih di peta)" required>
@@ -90,7 +91,7 @@ function asetLainForm(jenis, aset) {
         jenis, aset, saving: false, error: '', locationError: '', fieldErrors: {},
         map: null, locationMarker: null, lookups: { desa: [], sumberDana: [] },
         form: {
-            desa_id: String(aset?.desa_id ?? ''), sumber_dana_id: String(aset?.sumber_dana_id ?? ''), alamat: aset?.alamat ?? '',
+            desa_id: String(aset?.desa_id ?? ''), sumber_dana_id: String(aset?.sumber_dana_id ?? ''), kewenangan: aset?.kewenangan ?? '', alamat: aset?.alamat ?? '',
             latitude: aset?.latitude ?? '', longitude: aset?.longitude ?? '', tahun_anggaran: aset?.tahun_anggaran ?? '',
             tanggal_diterima: tanggal(aset?.tanggal_diterima), tanggal_pasang: tanggal(aset?.tanggal_pasang), status: aset?.status ?? 'baik',
         },

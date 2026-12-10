@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Validasi aset dari jenis tambahan (Web\AsetLainController): data dan titik di peta, tanpa foto dan kode QR.
@@ -26,6 +27,7 @@ class AsetLainRequest extends FormRequest
         return [
             'desa_id' => ['required', 'integer', 'exists:desa,id'],
             'sumber_dana_id' => ['nullable', 'integer', 'exists:sumber_dana,id'],
+            'kewenangan' => ['nullable', 'string', Rule::in(array_keys(config('aset.kewenangan')))],
             'alamat' => ['required', 'string', 'max:255'],
             'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],

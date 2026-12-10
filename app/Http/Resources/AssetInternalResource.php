@@ -31,6 +31,7 @@ class AssetInternalResource extends JsonResource
             'id' => $this->id,
             'desa_id' => $this->desa_id,
             'sumber_dana_id' => $this->sumber_dana_id,
+            'kewenangan' => $this->kewenangan,
             'petugas_id' => $this->petugas_id,
             'qr_code' => $this->qr_code,
             'alamat' => $this->alamat,

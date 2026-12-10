@@ -14,6 +14,7 @@ class Rambu extends Model
     protected $fillable = [
         'desa_id',
         'sumber_dana_id',
+        'kewenangan',
         'jenis_rambu',
         'alamat',
         'latitude',

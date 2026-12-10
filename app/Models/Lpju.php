@@ -14,6 +14,7 @@ class Lpju extends Model
     protected $fillable = [
         'desa_id',
         'sumber_dana_id',
+        'kewenangan',
         'jenis_lpju',
         'alamat',
         'latitude',

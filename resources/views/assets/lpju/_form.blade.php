@@ -15,6 +15,7 @@
             <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
                 <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Boleh dikosongkan" error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
+                <x-kewenangan-select id="kewenangan" model="form.kewenangan" error="fieldErrors.kewenangan" />
                 {{-- Kategori dari Master data > Kategori aset; muncul dan wajib setelah jenis aset ini punya kategori. --}}
                 <x-kategori-select :jenis="$jenis['key']" :label="$jenis['label']" model="form.{{ $kolomKategori }}" error="fieldErrors.{{ $kolomKategori }}" class="sm:col-span-2" />
                 <div class="sm:col-span-2">
@@ -113,7 +114,7 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }, kolomKate
         officers: [], originalStatus: '',
         editing, id, jenis, saving: false, error: '', success: '', currentPhoto: '', locationError: '',
         map: null, locationMarker: null, lookups: { desa: [], sumberDana: [] }, lookupError: '', fieldErrors: {},
-        form: { desa_id: '', sumber_dana_id: '', [kolomKategori]: '', alamat: '', latitude: '', longitude: '', tahun_anggaran: '', tanggal_diterima: '', tanggal_pasang: '', status: 'baik', foto: null, keterangan_histori: '', penanggung_jawab_id: window.authUser?.role === 'operator' ? String(window.authUser.id) : '' },
+        form: { desa_id: '', sumber_dana_id: '', kewenangan: '', [kolomKategori]: '', alamat: '', latitude: '', longitude: '', tahun_anggaran: '', tanggal_diterima: '', tanggal_pasang: '', status: 'baik', foto: null, keterangan_histori: '', penanggung_jawab_id: window.authUser?.role === 'operator' ? String(window.authUser.id) : '' },
         async init() {
             this.$watch('form.desa_id', (id) => this.focusOnDesa(this.lookups.desa.find((desa) => String(desa.id) === String(id))));
             try {
@@ -205,7 +206,7 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }, kolomKate
             );
         },
         fill(item) {
-            this.form = { ...this.form, ...item, desa_id: String(item.desa_id || ''), sumber_dana_id: String(item.sumber_dana_id || ''), [kolomKategori]: item[kolomKategori] || '', foto: null };
+            this.form = { ...this.form, ...item, desa_id: String(item.desa_id || ''), sumber_dana_id: String(item.sumber_dana_id || ''), kewenangan: item.kewenangan || '', [kolomKategori]: item[kolomKategori] || '', foto: null };
             this.currentPhoto = item.foto || '';
             this.originalStatus = item.status || '';
             window.axios.get('/referensi/petugas').then((response) => { this.officers = response.data || []; }).catch(() => {});

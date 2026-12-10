@@ -27,7 +27,7 @@ class AssetService
      * Daftar aset berhalaman dengan filter pencarian, status, tahun anggaran, dan jenis rambu.
      *
      * @param  class-string<Model>  $model
-     * @param  array{search?: ?string, status?: ?string, tahun_anggaran?: mixed, jenis_rambu?: ?string, titik?: ?string}  $filters  titik: 'ada' atau 'kosong' (koordinat)
+     * @param  array{search?: ?string, status?: ?string, tahun_anggaran?: mixed, jenis_rambu?: ?string, titik?: ?string, kewenangan?: ?string}  $filters  titik: 'ada' atau 'kosong' (koordinat)
      */
     public function paginate(string $model, array $filters, int $perPage): LengthAwarePaginator
     {
@@ -44,6 +44,7 @@ class AssetService
             }))
             ->when(filled($filters['status'] ?? null), fn (Builder $query) => $query->where('status', $filters['status']))
             ->when(filled($filters['tahun_anggaran'] ?? null), fn (Builder $query) => $query->where('tahun_anggaran', (int) $filters['tahun_anggaran']))
+            ->when(filled($filters['kewenangan'] ?? null), fn (Builder $query) => $query->where('kewenangan', $filters['kewenangan']))
             ->when(($filters['titik'] ?? null) === 'kosong', fn (Builder $query) => $query->whereNull('latitude'))
             ->when(($filters['titik'] ?? null) === 'ada', fn (Builder $query) => $query->whereNotNull('latitude'))
             ->when($isRambu && filled($filters['jenis_rambu'] ?? null), fn (Builder $query) => $query->where('jenis_rambu', 'like', "%{$filters['jenis_rambu']}%"))

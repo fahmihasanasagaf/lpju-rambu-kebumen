@@ -36,6 +36,7 @@ class AssetPublicResource extends JsonResource
             'longitude' => $this->longitude,
             'status' => $this->status,
             'foto' => $this->foto,
+            'kewenangan' => $this->whenLoadedAttribute('kewenangan'),
             'tahun_anggaran' => $this->tahun_anggaran,
             'tanggal_diterima' => $this->tanggal_diterima,
             'tanggal_pasang' => $this->tanggal_pasang,

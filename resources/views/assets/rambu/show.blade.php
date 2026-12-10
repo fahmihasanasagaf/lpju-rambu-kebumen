@@ -27,6 +27,7 @@
                 <div><p class="detail-label">Desa / Kecamatan</p><p class="detail-value" x-text="`${item?.desa?.desa || '-'} / ${item?.desa?.kecamatan?.kecamatan || item?.desa?.kec_dtks || '-'}`"></p></div>
                 <div><p class="detail-label">Sumber dana</p><p class="detail-value" x-text="item?.sumber_dana?.nama_sumber || '-'"></p></div>
                 <div><p class="detail-label">Koordinat</p><p class="detail-value" x-text="`${item?.latitude || '-'}, ${item?.longitude || '-'}`"></p></div>
+                <div><p class="detail-label">Kewenangan</p><p class="detail-value" x-text="@js(config('aset.kewenangan'))[item?.kewenangan] || '-'"></p></div>
                 <div><p class="detail-label">Tahun anggaran</p><p class="detail-value" x-text="item?.tahun_anggaran || '-'"></p></div>
             </div>
         </section>
