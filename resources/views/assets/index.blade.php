@@ -7,6 +7,7 @@
     <x-page-header eyebrow="Inventaris semua jenis aset" title="Data Aset">
         <x-asset-type-select current="semua" />
         <button type="button" @click="unduhExcel()" :disabled="mengunduh || !total" class="action-button disabled:opacity-60" x-text="mengunduh ? 'Menyiapkan...' : 'Unduh Excel'">Unduh Excel</button>
+        <a :href="`{{ route('assets.stiker') }}?${new URLSearchParams(Object.entries(filterAktif()).filter(([, value]) => value))}`" target="_blank" class="action-button">Cetak stiker QR</a>
         <a href="{{ route('assets.import.create') }}" class="action-button">Import Excel</a>
         <a href="{{ route('assets.ambil-titik') }}" class="action-button">Ambil titik</a>
         <a href="{{ route('assets.ruas-jalan.create') }}" class="action-button">+ Per ruas jalan</a>

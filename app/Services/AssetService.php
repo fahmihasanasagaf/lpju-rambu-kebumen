@@ -186,6 +186,24 @@ class AssetService
     }
 
     /**
+     * LPJU, rambu, dan APIL hasil filter Data Aset yang punya kode QR, untuk cetak stiker sekaligus.
+     * Jenis tambahan tidak punya kode QR sehingga tidak ikut.
+     *
+     * @param  array{search?: ?string, status?: ?string, kewenangan?: ?string, titik?: ?string, ruas?: ?string, foto?: ?string}  $filters
+     * @return array{total: int, stiker: list<array{jenis: string, id: int, kode: string}>}
+     */
+    public function stickerTargets(array $filters, int $limit): array
+    {
+        $query = $this->queryAll($filters)->where('aset.jenis', '!=', 'lain')->whereNotNull('aset.kode');
+
+        return [
+            'total' => (clone $query)->count(),
+            'stiker' => $query->orderBy('aset.urutan')->orderBy('aset.id')->limit($limit)->select(['aset.jenis', 'aset.id', 'aset.kode'])->get()
+                ->map(fn (object $row): array => ['jenis' => $row->jenis, 'id' => (int) $row->id, 'kode' => (string) $row->kode])->all(),
+        ];
+    }
+
+    /**
      * Aset lain dalam radius beberapa meter dari titik, untuk peringatan "mungkin sudah terdata" saat menandai titik baru.
      *
      * @param  ?string  $kecuali  aset yang sedang diubah, misalnya "lpju-12" atau "lain-5"

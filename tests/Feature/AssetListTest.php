@@ -79,4 +79,23 @@ class AssetListTest extends TestCase
         $this->assertSame([3, 2, 1, 1], array_column($kelengkapan['kurang'], 'jumlah'));
         $this->get('/dashboard')->assertOk()->assertSee('Ruas jalan belum diisi')->assertSee(e(route('assets.index', ['ruas' => 'kosong'])), false);
     }
+
+    public function test_sticker_print_page_shows_qr_stickers_of_filtered_assets(): void
+    {
+        $operator = User::factory()->create(['role' => 'operator']);
+        Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
+        $desa = Desa::create(['kd_kec' => '01', 'kd_desa' => '001', 'desa' => 'Panjer']);
+        $data = ['status' => 'baik', 'petugas_id' => $operator->id, 'desa_id' => $desa->id];
+        $pemuda = Lpju::create([...$data, 'qr_code' => 'LPJU-0001', 'alamat' => 'Depan SD', 'ruas_jalan' => 'Jalan Pemuda']);
+        Lpju::create([...$data, 'qr_code' => 'LPJU-0002', 'alamat' => 'Pasar', 'ruas_jalan' => 'Jalan Ahmad Yani']);
+        AsetLain::create([...$data, 'jenis_aset_id' => JenisAset::create(['nama' => 'Marka jalan'])->id, 'alamat' => 'Marka', 'ruas_jalan' => 'Jalan Pemuda']);
+
+        $this->get('/assets/stiker')->assertRedirect('/login');
+        $this->actingAs($operator, 'web')->get('/assets/stiker?search=Pemuda')
+            ->assertOk()
+            ->assertSee('1 stiker QR')
+            ->assertSee(url("/assets/lpju/{$pemuda->id}/qr/stiker"), false)
+            ->assertDontSee('LPJU-0002');
+        $this->get('/assets/stiker?search=tidak-ada')->assertOk()->assertSee('Tidak ada LPJU, rambu, atau APIL yang sesuai filter.');
+    }
 }

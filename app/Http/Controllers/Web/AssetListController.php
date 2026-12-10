@@ -16,6 +16,9 @@ use Illuminate\View\View;
  */
 class AssetListController extends Controller
 {
+    /** Batas stiker sekali cetak agar halaman cetak tetap ringan (50 lembar A4). */
+    private const MAX_STIKER = 300;
+
     public function __construct(protected AssetService $assets) {}
 
     public function index(): View
@@ -55,5 +58,15 @@ class AssetListController extends Controller
         }
 
         return response()->json(['kolom' => ['Kode', ...AssetImportService::TEMPLATE], 'data' => $rows]);
+    }
+
+    /**
+     * Halaman cetak stiker QR untuk aset hasil filter (A4, 6 stiker 8x8 cm per halaman).
+     */
+    public function stiker(Request $request): View
+    {
+        $hasil = $this->assets->stickerTargets($request->only(['search', 'status', 'kewenangan', 'titik', 'ruas', 'foto']), self::MAX_STIKER);
+
+        return view('assets.stiker', [...$hasil, 'max' => self::MAX_STIKER, 'versi' => (string) filemtime(resource_path('views/qr/sticker.blade.php'))]);
     }
 }
