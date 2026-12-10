@@ -243,7 +243,12 @@ function rambuForm(editing, id, signCategories) {
 
             this.saving = true;
             const payload = new FormData();
-            Object.entries(this.form).forEach(([key, value]) => { if (value !== null && value !== '') payload.append(key, value); });
+            // Saat edit, kolom pilihan yang dikosongkan tetap dikirim (kosong) agar nilai lamanya terhapus.
+            const bolehDikosongkan = ['sumber_dana_id', 'kewenangan', 'ruas_jalan', 'tahun_anggaran', 'tanggal_diterima', 'tanggal_pasang'];
+            Object.entries(this.form).forEach(([key, value]) => {
+                if (value !== null && value !== '') payload.append(key, value);
+                else if (this.editing && bolehDikosongkan.includes(key)) payload.append(key, '');
+            });
             // File hanya terbaca lewat POST, jadi edit memakai method spoofing.
             if (this.editing) payload.append('_method', 'PUT');
             try {

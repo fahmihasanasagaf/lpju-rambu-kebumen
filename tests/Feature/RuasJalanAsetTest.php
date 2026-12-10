@@ -37,4 +37,18 @@ class RuasJalanAsetTest extends TestCase
 
         $this->getJson('/assets/data?search=Pupus')->assertOk()->assertJsonPath('total', count($endpoints))->assertJsonPath('data.0.ruas_jalan', 'Jalan Pupus');
     }
+
+    public function test_emptied_optional_fields_are_cleared_when_editing(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'operator']), 'web');
+        Kecamatan::create(['kode' => '01', 'kecamatan' => 'Kebumen']);
+        $desa = Desa::create(['kd_kec' => '01', 'kd_desa' => '001', 'desa' => 'Panjer']);
+        $id = $this->postJson('/assets/rambu', ['jenis_rambu' => KategoriAset::namaUntuk('rambu')[0] ?? 'Rambu peringatan', 'desa_id' => $desa->id, 'alamat' => 'Depan SD', 'ruas_jalan' => 'Jalan Pupus', 'kewenangan' => 'provinsi', 'tahun_anggaran' => 2025])
+            ->assertCreated()->json('id');
+
+        // Form edit mengirim kolom yang dikosongkan sebagai teks kosong.
+        $this->put("/assets/rambu/{$id}", ['ruas_jalan' => '', 'kewenangan' => '', 'tahun_anggaran' => ''], ['Accept' => 'application/json'])->assertOk();
+
+        $this->assertDatabaseHas('rambu', ['id' => $id, 'alamat' => 'Depan SD', 'ruas_jalan' => null, 'kewenangan' => null, 'tahun_anggaran' => null]);
+    }
 }
