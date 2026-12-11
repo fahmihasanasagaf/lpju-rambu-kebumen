@@ -38,10 +38,13 @@ window.isiAlamatDariPeta = () => ({
         this.mencariJalan = true;
         // Form edit menyediakan kunciAset ("lpju-12") agar aset itu sendiri tidak dianggap titik ganda.
         window.cariAsetDekat(lat, lng, this.kunciAset).then((list) => { this.asetDekat = list; });
+        // Klik cepat berturut-turut: hanya jawaban untuk klik terakhir yang dipakai.
+        const klik = this.klikTerakhir = (this.klikTerakhir || 0) + 1;
         const hasil = await window.cariNamaJalan(lat, lng);
+        if (klik !== this.klikTerakhir) return;
         this.mencariJalan = false;
-        if (hasil?.nama_jalan) this.form.ruas_jalan = hasil.nama_jalan;
-        if (hasil?.nama_jalan && !String(this.form.alamat || '').trim()) this.form.alamat = hasil.nama_jalan;
+        // Ruas jalan selalu mengikuti titik terakhir; alamat (patokan) diisi sendiri oleh petugas. hasil null = gagal memuat, isian lama dibiarkan.
+        if (hasil) this.form.ruas_jalan = hasil.nama_jalan || '';
         if (hasil?.desa_id) this.form.desa_id = String(hasil.desa_id);
     },
     /** Titik dari link Google Maps atau koordinat yang ditempel di kolom input. */
