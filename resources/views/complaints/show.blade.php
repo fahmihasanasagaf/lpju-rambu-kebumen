@@ -9,7 +9,7 @@
             <p class="text-sm text-slate-600">Informasi laporan masyarakat</p>
             <h2 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl" x-text="item ? code(item) : 'Detail Aduan'">Detail Aduan</h2>
         </div>
-        <a href="{{ route('complaints.index') }}" class="action-button">Kembali</a>
+        <x-button href="{{ route('complaints.index') }}">Kembali</x-button>
     </div>
 
     <x-alert message="error" />
@@ -72,7 +72,7 @@
                             <select id="status_aduan" x-model="status" class="field-input" aria-label="Status aduan">
                                 <template x-for="step in allStatuses" :key="step.value"><option :value="step.value" x-text="step.label"></option></template>
                             </select>
-                            <button type="button" @click="update(status)" :disabled="saving" class="action-button-primary">Simpan</button>
+                            <x-button variant="primary" @click="update(status)" ::disabled="saving">Simpan</x-button>
                         </div>
                     </details>
                     <p x-show="updateError" class="mt-2 text-sm text-red-600" x-text="updateError"></p>

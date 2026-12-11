@@ -4,7 +4,7 @@
 @section('content')
 <div x-data="usersIndex()" x-init="init()" x-cloak>
     <x-page-header eyebrow="Kelola akses Admin dan Operator" title="Pengguna internal">
-        <a href="{{ route('users.create') }}" class="action-button-primary">+ Tambah pengguna</a>
+        <x-button variant="primary" href="{{ route('users.create') }}">+ Tambah pengguna</x-button>
     </x-page-header>
 
     <x-alert type="success" message="notice" class="mb-4" />
@@ -28,9 +28,9 @@
                             <td class="px-5 py-4 text-slate-600" x-text="user.email"></td>
                             <td class="px-5 py-4"><span class="rounded-full bg-teal-100 px-2.5 py-1 text-xs font-medium uppercase text-teal-800" x-text="user.role"></span></td>
                             <td class="px-5 py-4 text-right">
-                                <a x-show="isMe(user)" href="{{ route('account.password') }}" class="action-link">Ubah kata sandi</a>
-                                <button x-show="!isMe(user)" type="button" @click="openReset(user)" class="action-link">Reset sandi</button>
-                                <button x-show="!isMe(user)" type="button" @click="remove(user)" class="action-link ml-2 text-red-600">Hapus</button>
+                                <x-button variant="link" x-show="isMe(user)" href="{{ route('account.password') }}">Ubah kata sandi</x-button>
+                                <x-button variant="link" x-show="!isMe(user)" @click="openReset(user)">Reset sandi</x-button>
+                                <x-button variant="link" x-show="!isMe(user)" @click="remove(user)" class="ml-2 text-red-600">Hapus</x-button>
                             </td>
                         </tr>
                     </template>
@@ -50,7 +50,7 @@
             <p class="text-sm text-slate-600">Berikan kata sandi baru ini kepada <strong class="text-navy-900" x-text="resetTarget?.name"></strong>. Kata sandi hanya ditampilkan sekali.</p>
             <div class="mt-4 flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3">
                 <code class="font-mono text-xl font-bold tracking-wide text-navy-900" x-text="resetPassword"></code>
-                <button type="button" @click="copyPassword()" class="action-button bg-white" x-text="copied ? 'Tersalin' : 'Salin'">Salin</button>
+                <x-button @click="copyPassword()" class="bg-white" x-text="copied ? 'Tersalin' : 'Salin'">Salin</x-button>
             </div>
             <p class="mt-3 text-xs text-slate-500">Minta pengguna mengganti kata sandi ini lewat menu <strong>Ubah kata sandi</strong> setelah masuk.</p>
         </div>
@@ -58,11 +58,11 @@
             <template x-if="!resetPassword">
                 <div class="flex gap-2">
                     <button type="button" @click="closeReset()" class="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100">Batal</button>
-                    <button type="button" @click="submitReset()" :disabled="resetSaving" class="action-button-primary disabled:opacity-60" x-text="resetSaving ? 'Mereset...' : 'Reset kata sandi'"></button>
+                    <x-button variant="primary" @click="submitReset()" ::disabled="resetSaving" x-text="resetSaving ? 'Mereset...' : 'Reset kata sandi'"></x-button>
                 </div>
             </template>
             <template x-if="resetPassword">
-                <button type="button" @click="closeReset()" class="action-button-primary">Selesai</button>
+                <x-button variant="primary" @click="closeReset()">Selesai</x-button>
             </template>
         </x-slot:footer>
     </x-modal>

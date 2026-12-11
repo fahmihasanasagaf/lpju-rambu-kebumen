@@ -106,11 +106,11 @@
         </section>
 
         <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
-            <a href="{{ route('assets.rambu.index') }}" class="action-button">Batal</a>
-            <button type="submit" :disabled="saving" class="action-button-primary gap-2 disabled:cursor-not-allowed disabled:opacity-60">
+            <x-button href="{{ route('assets.rambu.index') }}">Batal</x-button>
+            <x-button variant="primary" type="submit" ::disabled="saving" class="gap-2 disabled:cursor-not-allowed">
                 <span x-show="saving" class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
                 <span x-text="saving ? 'Menyimpan...' : (editing ? 'Simpan perubahan' : 'Simpan Rambu')">Simpan Rambu</span>
-            </button>
+            </x-button>
         </div>
     </form>
 </div>

@@ -8,7 +8,7 @@
         <div class="relative z-40 w-full sm:w-64">
             <x-searchable-select id="report-type" label="Jenis laporan" model="type" options="reportTypes" placeholder="Pilih jenis laporan..." :clearable="false" />
         </div>
-        <button type="button" @click="downloadXlsx()" :disabled="loading || !rows.length" class="action-button disabled:cursor-not-allowed disabled:opacity-50">Unduh Excel</button>
+        <x-button @click="downloadXlsx()" ::disabled="loading || !rows.length" class="disabled:cursor-not-allowed disabled:opacity-50">Unduh Excel</x-button>
     </x-page-header>
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
@@ -33,8 +33,8 @@
                 <label for="report-to" class="field-label">Sampai tanggal</label>
                 <input id="report-to" x-model="filters.to" type="date" class="field-input">
             </div>
-            <button type="submit" :disabled="loading" class="action-button-primary disabled:opacity-60">Terapkan</button>
-            <button type="button" @click="reset()" :disabled="loading || !hasFilters" class="action-button disabled:opacity-50">Reset</button>
+            <x-button variant="primary" type="submit" ::disabled="loading">Terapkan</x-button>
+            <x-button @click="reset()" ::disabled="loading || !hasFilters" class="disabled:opacity-50">Reset</x-button>
         </form>
         <p class="mt-3 text-xs text-slate-500"><span x-show="type !== 'ruas'">Tanpa memilih kecamatan, laporan dirinci per kecamatan. Setelah kecamatan dipilih, laporan dirinci per desa.</span>
             <span x-show="type === 'aktivitas'">Pemasangan dihitung dari tanggal pasang; perbaikan dihitung setiap kali status aset berubah menjadi “perbaikan”.</span>

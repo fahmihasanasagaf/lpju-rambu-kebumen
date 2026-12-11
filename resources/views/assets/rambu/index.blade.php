@@ -5,10 +5,10 @@
 <div x-data="rambuIndex()" x-init="init()" x-cloak>
     <x-page-header eyebrow="Inventaris rambu lalu lintas" title="Data Rambu">
         <x-asset-type-select current="rambu" />
-        <a href="{{ route('assets.import.create') }}" class="action-button">Import Excel</a>
-        <a href="{{ route('assets.ambil-titik', ['jenis' => 'rambu']) }}" class="action-button">Ambil titik</a>
-        <a href="{{ route('assets.ruas-jalan.create', ['jenis' => 'rambu']) }}" class="action-button">+ Per ruas jalan</a>
-        <a href="{{ route('assets.rambu.create') }}" class="action-button-primary">+ Tambah Rambu</a>
+        <x-button href="{{ route('assets.import.create') }}">Import Excel</x-button>
+        <x-button href="{{ route('assets.ambil-titik', ['jenis' => 'rambu']) }}">Ambil titik</x-button>
+        <x-button href="{{ route('assets.ruas-jalan.create', ['jenis' => 'rambu']) }}">+ Per ruas jalan</x-button>
+        <x-button variant="primary" href="{{ route('assets.rambu.create') }}">+ Tambah Rambu</x-button>
     </x-page-header>
 
     <x-alert type="success" message="notice" class="mb-4" />
@@ -75,9 +75,9 @@
                             <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs" :class="statusClass(item.status)" x-text="item.status"></span></td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
-                                    <a :href="`/assets/rambu/${item.id}`" class="action-link">Detail</a>
-                                    <a :href="`/assets/rambu/${item.id}/edit`" class="action-link">Edit</a>
-                                    <button x-show="$store.auth.role === 'admin'" @click="remove(item)" class="action-link text-red-600">Hapus</button>
+                                    <x-button variant="link" ::href="`/assets/rambu/${item.id}`">Detail</x-button>
+                                    <x-button variant="link" ::href="`/assets/rambu/${item.id}/edit`">Edit</x-button>
+                                    <x-button variant="link-danger" x-show="$store.auth.role === 'admin'" @click="remove(item)">Hapus</x-button>
                                 </div>
                             </td>
                         </tr>

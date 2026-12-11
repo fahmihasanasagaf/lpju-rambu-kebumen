@@ -17,7 +17,7 @@
             <x-password-input id="new-password-confirmation" label="Ulangi kata sandi baru" model="form.password_confirmation" autocomplete="new-password" />
         </div>
         <div class="mt-6 flex justify-end">
-            <button type="submit" :disabled="saving" class="action-button-primary disabled:opacity-60" x-text="saving ? 'Menyimpan...' : 'Simpan kata sandi'">Simpan kata sandi</button>
+            <x-button variant="primary" type="submit" ::disabled="saving" x-text="saving ? 'Menyimpan...' : 'Simpan kata sandi'">Simpan kata sandi</x-button>
         </div>
     </form>
 </div>

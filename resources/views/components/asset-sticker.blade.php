@@ -63,9 +63,9 @@
     <p class="detail-label">Kode aset</p>
     <p class="mt-1 text-lg font-semibold text-navy-900" x-text="item?.qr_code || code(item)"></p>
     <div class="mt-3 flex flex-wrap gap-2">
-        <button type="button" @click="printQr()" class="action-button">Cetak stiker</button>
-        <button type="button" @click="downloadQr()" :disabled="downloadingQr" class="action-button-primary" x-text="downloadingQr ? 'Menyiapkan...' : 'Unduh PNG'">Unduh PNG</button>
-        <button type="button" @click="downloadSvg()" class="action-button">Unduh SVG</button>
+        <x-button @click="printQr()">Cetak stiker</x-button>
+        <x-button variant="primary" @click="downloadQr()" ::disabled="downloadingQr" x-text="downloadingQr ? 'Menyiapkan...' : 'Unduh PNG'">Unduh PNG</x-button>
+        <x-button @click="downloadSvg()">Unduh SVG</x-button>
     </div>
     <p class="mt-2 text-xs text-slate-600">Stiker 8 x 8 cm. PNG untuk dikirim lewat WhatsApp, SVG untuk percetakan.</p>
     <div class="mt-3 flex justify-center">

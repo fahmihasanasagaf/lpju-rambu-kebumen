@@ -6,13 +6,13 @@
 <div x-data="assetIndex()" x-init="init()" x-cloak>
     <x-page-header eyebrow="Inventaris semua jenis aset" title="Data Aset">
         <x-asset-type-select current="semua" />
-        <button type="button" @click="unduhExcel()" :disabled="mengunduh || !total" class="action-button disabled:opacity-60" x-text="mengunduh ? 'Menyiapkan...' : 'Unduh Excel'">Unduh Excel</button>
-        <a :href="`{{ route('assets.stiker') }}?${new URLSearchParams(Object.entries(filterAktif()).filter(([, value]) => value))}`" target="_blank" class="action-button">Cetak stiker QR</a>
-        <a href="{{ route('assets.import.create') }}" class="action-button">Import Excel</a>
-        <a href="{{ route('assets.ambil-titik') }}" class="action-button">Ambil titik</a>
-        <a href="{{ route('assets.ruas-jalan.create') }}" class="action-button">+ Per ruas jalan</a>
+        <x-button @click="unduhExcel()" ::disabled="mengunduh || !total" class="disabled:opacity-60" x-text="mengunduh ? 'Menyiapkan...' : 'Unduh Excel'">Unduh Excel</x-button>
+        <x-button ::href="`{{ route('assets.stiker') }}?${new URLSearchParams(Object.entries(filterAktif()).filter(([, value]) => value))}`" target="_blank">Cetak stiker QR</x-button>
+        <x-button href="{{ route('assets.import.create') }}">Import Excel</x-button>
+        <x-button href="{{ route('assets.ambil-titik') }}">Ambil titik</x-button>
+        <x-button href="{{ route('assets.ruas-jalan.create') }}">+ Per ruas jalan</x-button>
         <div x-data="{ buka: false }" @click.outside="buka = false" @keydown.escape="buka = false" class="relative">
-            <button type="button" @click="buka = !buka" class="action-button-primary" :aria-expanded="buka.toString()">+ Tambah aset</button>
+            <x-button variant="primary" @click="buka = !buka" ::aria-expanded="buka.toString()">+ Tambah aset</x-button>
             <div x-show="buka" x-transition class="absolute right-0 z-40 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-white py-1 shadow-lg">
                 @foreach ($tambah as $pilihan)
                     <a href="{{ $pilihan['url'] }}" class="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">{{ $pilihan['label'] }}</a>
@@ -65,8 +65,7 @@
             {{-- Isi kewenangan banyak aset sekaligus: saring dulu (misalnya cari nama ruas jalan), lalu terapkan ke semua hasilnya. --}}
             <div class="mt-4 flex flex-wrap items-end gap-3 border-t border-border pt-4">
                 <x-kewenangan-select id="kewenangan-baru" model="kewenanganBaru" kosong="Pilih kewenangan" class="w-full sm:w-56" />
-                <button type="button" @click="aturKewenangan()" :disabled="!kewenanganBaru || !total || mengatur" class="action-button disabled:opacity-60"
-                    x-text="mengatur ? 'Menyimpan...' : `Terapkan ke ${total} aset hasil filter`"></button>
+                <x-button @click="aturKewenangan()" ::disabled="!kewenanganBaru || !total || mengatur" class="disabled:opacity-60" x-text="mengatur ? 'Menyimpan...' : `Terapkan ke ${total} aset hasil filter`"></x-button>
             </div>
         @endif
     </section>
@@ -100,8 +99,8 @@
                             <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="item.status === 'baik' ? 'bg-teal-100 text-teal-800' : item.status === 'rusak' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'" x-text="item.status || '-'"></span></td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
-                                    <a x-show="item.detail_url" :href="item.detail_url" class="action-link">Detail</a>
-                                    <a :href="item.edit_url" class="action-link">Edit</a>
+                                    <x-button variant="link" x-show="item.detail_url" ::href="item.detail_url">Detail</x-button>
+                                    <x-button variant="link" ::href="item.edit_url">Edit</x-button>
                                 </div>
                             </td>
                         </tr>

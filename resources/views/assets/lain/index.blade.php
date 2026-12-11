@@ -6,8 +6,8 @@
 <div x-data="asetLainIndex(@js(['id' => $jenisAset->id, 'nama' => $jenisAset->nama]))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Jenis aset tambahan" title="Data {{ $jenisAset->nama }}">
         <x-asset-type-select :current="'lain-'.$jenisAset->id" />
-        <a href="{{ route('assets.ruas-jalan.create', ['jenis' => 'lain-'.$jenisAset->id]) }}" class="action-button">+ Per ruas jalan</a>
-        <a href="{{ route('assets.lain.create', $jenisAset) }}" class="action-button-primary">+ Tambah {{ $jenisAset->nama }}</a>
+        <x-button href="{{ route('assets.ruas-jalan.create', ['jenis' => 'lain-'.$jenisAset->id]) }}">+ Per ruas jalan</x-button>
+        <x-button variant="primary" href="{{ route('assets.lain.create', $jenisAset) }}">+ Tambah {{ $jenisAset->nama }}</x-button>
     </x-page-header>
 
     <x-alert type="success" message="notice" class="mb-4" />
@@ -66,8 +66,8 @@
                             <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="item.status === 'baik' ? 'bg-teal-100 text-teal-800' : item.status === 'rusak' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'" x-text="item.status"></span></td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
-                                    <a :href="`/assets/lain/${jenis.id}/${item.id}/edit`" class="action-link">Edit</a>
-                                    <button x-show="$store.auth.role === 'admin'" @click="remove(item)" class="action-link text-red-600">Hapus</button>
+                                    <x-button variant="link" ::href="`/assets/lain/${jenis.id}/${item.id}/edit`">Edit</x-button>
+                                    <x-button variant="link-danger" x-show="$store.auth.role === 'admin'" @click="remove(item)">Hapus</x-button>
                                 </div>
                             </td>
                         </tr>

@@ -4,7 +4,7 @@
 @section('content')
 <div x-data="complaintIndex()" x-init="init()" x-cloak>
     <x-page-header eyebrow="Pantau laporan masyarakat" title="Daftar Aduan">
-        <a href="{{ route('complaints.create') }}" class="action-button-primary">+ Kirim aduan</a>
+        <x-button variant="primary" href="{{ route('complaints.create') }}">+ Kirim aduan</x-button>
     </x-page-header>
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
@@ -36,7 +36,7 @@
                             <td class="px-5 py-4 text-slate-600" x-text="item.alamat_kejadian || item.aset?.alamat || '-'"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.tanggal_aduan || '-'"></td>
                             <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="statusClass(item.status_aduan)" x-text="item.status_aduan"></span></td>
-                            <td class="px-5 py-4 text-right"><a :href="`{{ url('/complaints') }}/${item.id}`" class="action-link">Detail</a></td>
+                            <td class="px-5 py-4 text-right"><x-button variant="link" ::href="`{{ url('/complaints') }}/${item.id}`">Detail</x-button></td>
                         </tr>
                     </template>
                 </tbody>

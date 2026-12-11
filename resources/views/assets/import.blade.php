@@ -5,7 +5,7 @@
 {{-- Unduh template, isi di Excel, lalu unggah. Semua baris diperiksa dulu; satu baris salah = tidak ada yang disimpan. --}}
 <div x-data="assetImport(@js($kolom))" x-cloak>
     <x-page-header eyebrow="Tambah atau perbarui banyak LPJU, rambu, dan APIL dari satu file" title="Import aset dari Excel">
-        <button type="button" @click="downloadTemplate()" class="action-button">Unduh template Excel</button>
+        <x-button @click="downloadTemplate()">Unduh template Excel</x-button>
     </x-page-header>
 
     <div class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
@@ -17,7 +17,7 @@
                     <label for="import-file" class="field-label">File Excel <span class="text-red-500">*</span></label>
                     <input id="import-file" x-ref="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" @change="fileName = $event.target.files[0]?.name || ''; error = ''; rowErrors = []" class="field-input file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium">
                 </div>
-                <button type="submit" :disabled="saving || !fileName" class="action-button-primary disabled:cursor-not-allowed disabled:opacity-50" x-text="saving ? 'Memeriksa dan menyimpan...' : 'Import'">Import</button>
+                <x-button variant="primary" type="submit" ::disabled="saving || !fileName" class="disabled:cursor-not-allowed disabled:opacity-50" x-text="saving ? 'Memeriksa dan menyimpan...' : 'Import'">Import</x-button>
             </form>
 
             <x-alert message="error" class="mt-5" />

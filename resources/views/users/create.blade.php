@@ -36,8 +36,8 @@
             </div>
         </section>
         <div class="flex justify-end gap-3">
-            <a href="{{ route('users.index') }}" class="action-button">Batal</a>
-            <button type="submit" :disabled="saving" class="action-button-primary" x-text="saving ? 'Menyimpan...' : 'Buat pengguna'">Buat pengguna</button>
+            <x-button href="{{ route('users.index') }}">Batal</x-button>
+            <x-button variant="primary" type="submit" ::disabled="saving" x-text="saving ? 'Menyimpan...' : 'Buat pengguna'">Buat pengguna</x-button>
         </div>
     </form>
 </div>

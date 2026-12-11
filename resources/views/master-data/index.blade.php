@@ -4,7 +4,7 @@
 @section('content')
 <div x-data="masterData()" x-init="init()" x-cloak>
     <x-page-header eyebrow="Data acuan yang dipakai saat mengisi data aset" title="Master data">
-        <button type="button" @click="openCreate()" class="action-button-primary" x-text="`+ Tambah ${tabs[tab].singular}`">+ Tambah</button>
+        <x-button variant="primary" @click="openCreate()" x-text="`+ Tambah ${tabs[tab].singular}`">+ Tambah</x-button>
     </x-page-header>
 
     <x-alert type="success" message="notice" class="mb-4" />
@@ -37,8 +37,8 @@
                             <td class="px-5 py-3.5 text-right">
                                 <span x-show="row.bawaan" class="text-xs text-slate-400">Bawaan</span>
                                 <div x-show="!row.bawaan" class="flex justify-end gap-3">
-                                    <button type="button" @click="openEdit(row)" class="action-link">Ubah</button>
-                                    <button type="button" @click="remove(row)" class="action-link text-red-600">Hapus</button>
+                                    <x-button variant="link" @click="openEdit(row)">Ubah</x-button>
+                                    <x-button variant="link-danger" @click="remove(row)">Hapus</x-button>
                                 </div>
                             </td>
                         </tr>
@@ -151,7 +151,7 @@
         </form>
         <x-slot:footer>
             <button type="button" @click="closeModal()" class="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100">Batal</button>
-            <button type="submit" form="master-data-form" :disabled="saving" class="action-button-primary disabled:opacity-60" x-text="saving ? 'Menyimpan...' : 'Simpan'"></button>
+            <x-button variant="primary" type="submit" form="master-data-form" ::disabled="saving" x-text="saving ? 'Menyimpan...' : 'Simpan'"></x-button>
         </x-slot:footer>
     </x-modal>
 </div>

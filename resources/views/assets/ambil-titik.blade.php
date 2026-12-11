@@ -8,7 +8,7 @@
 --}}
 <div x-data="ambilTitik(@js($jenis), @js($desaId), @js($desaOptions), @js($aset))" x-cloak>
     <x-page-header eyebrow="Lengkapi koordinat di lapangan" title="Ambil titik">
-        <a href="{{ route("assets.{$jenis}.index") }}" class="action-button">Kembali ke daftar</a>
+        <x-button href="{{ route('assets.'.$jenis.'.index') }}">Kembali ke daftar</x-button>
     </x-page-header>
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">

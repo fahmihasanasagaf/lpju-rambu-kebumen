@@ -9,8 +9,8 @@
             <h2 class="mt-1 text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl">Detail <span x-text="item ? code(item) : jenis.label">{{ $jenis['label'] }}</span></h2>
         </div>
         <div class="flex gap-2">
-            <a href="{{ route("assets.{$jenis['key']}.index") }}" class="action-button">Kembali</a>
-            <a href="{{ route("assets.{$jenis['key']}.edit", $id) }}" class="action-button-primary">Edit</a>
+            <x-button href="{{ route('assets.'.$jenis['key'].'.index') }}">Kembali</x-button>
+            <x-button variant="primary" href="{{ route('assets.'.$jenis['key'].'.edit', $id) }}">Edit</x-button>
         </div>
     </div>
 

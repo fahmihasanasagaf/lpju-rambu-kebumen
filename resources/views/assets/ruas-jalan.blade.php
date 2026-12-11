@@ -10,7 +10,7 @@
 <x-referensi-desa />
 <div x-data="ruasJalan(@js($jenisAset), @js($jenisAwal), @js(\App\Http\Requests\RuasJalanRequest::MAX_TITIK), @js(\App\Http\Requests\RuasJalanRequest::MAX_FOTO))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Catat beberapa aset di satu ruas jalan sekaligus" title="Tambah aset per ruas jalan">
-        <a :href="`${current.url}/create`" class="action-button">Tambah satu per satu</a>
+        <x-button ::href="`${current.url}/create`">Tambah satu per satu</x-button>
     </x-page-header>
 
     <x-alert message="error" class="mb-5" />
@@ -92,7 +92,7 @@
                             <span class="ruas-badge" :class="`ruas-badge--${selected.jenis}`" x-text="selectedNumber"></span>
                             <span x-text="`Data titik ${selectedNumber} · ${labelOf(selected.jenis)}`"></span>
                         </p>
-                        <button type="button" @click="selectedId = null" class="action-button">Selesai</button>
+                        <x-button @click="selectedId = null">Selesai</x-button>
                     </div>
                     <p class="mt-1 text-xs text-slate-500">Kolom yang dikosongkan ikut data awal.</p>
                     <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -176,8 +176,8 @@
         </section>
 
         <div class="flex justify-end gap-3 xl:order-3 xl:col-span-2">
-            <a :href="current.url" class="action-button">Batal</a>
-            <button type="submit" :disabled="saving || !points.length" class="action-button-primary disabled:opacity-60" x-text="saving ? 'Menyimpan...' : `Simpan ${points.length} aset`">Simpan</button>
+            <x-button ::href="current.url">Batal</x-button>
+            <x-button variant="primary" type="submit" ::disabled="saving || !points.length" x-text="saving ? 'Menyimpan...' : `Simpan ${points.length} aset`">Simpan</x-button>
         </div>
     </form>
 </div>

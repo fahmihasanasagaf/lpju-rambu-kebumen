@@ -78,8 +78,8 @@
         </section>
 
         <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
-            <a href="{{ route('assets.lain.index', $jenisAset) }}" class="action-button">Batal</a>
-            <button type="submit" :disabled="saving" class="action-button-primary disabled:cursor-not-allowed disabled:opacity-60" x-text="saving ? 'Menyimpan...' : 'Simpan'">Simpan</button>
+            <x-button href="{{ route('assets.lain.index', $jenisAset) }}">Batal</x-button>
+            <x-button variant="primary" type="submit" ::disabled="saving" class="disabled:cursor-not-allowed" x-text="saving ? 'Menyimpan...' : 'Simpan'">Simpan</x-button>
         </div>
     </form>
 </div>

@@ -6,10 +6,10 @@
 <div x-data="lpjuIndex(@js($jenis))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Inventaris {{ $jenis['nama'] }}" title="Data {{ $jenis['label'] }}">
         <x-asset-type-select :current="$jenis['key']" />
-        <a href="{{ route('assets.import.create') }}" class="action-button">Import Excel</a>
-        <a href="{{ route('assets.ambil-titik', ['jenis' => $jenis['key']]) }}" class="action-button">Ambil titik</a>
-        <a href="{{ route('assets.ruas-jalan.create', ['jenis' => $jenis['key']]) }}" class="action-button">+ Per ruas jalan</a>
-        <a href="{{ route("assets.{$jenis['key']}.create") }}" class="action-button-primary">+ Tambah {{ $jenis['label'] }}</a>
+        <x-button href="{{ route('assets.import.create') }}">Import Excel</x-button>
+        <x-button href="{{ route('assets.ambil-titik', ['jenis' => $jenis['key']]) }}">Ambil titik</x-button>
+        <x-button href="{{ route('assets.ruas-jalan.create', ['jenis' => $jenis['key']]) }}">+ Per ruas jalan</x-button>
+        <x-button variant="primary" href="{{ route('assets.'.$jenis['key'].'.create') }}">+ Tambah {{ $jenis['label'] }}</x-button>
     </x-page-header>
 
     <x-alert type="success" message="notice" class="mb-4" />
@@ -75,9 +75,9 @@
                             <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="statusClass(item.status)" x-text="item.status || '-'"></span></td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
-                                    <a :href="`/assets/${jenis.key}/${item.id}`" class="action-link">Detail</a>
-                                    <a :href="`/assets/${jenis.key}/${item.id}/edit`" class="action-link">Edit</a>
-                                    <button x-show="$store.auth.role === 'admin'" @click="remove(item)" class="action-link text-red-600">Hapus</button>
+                                    <x-button variant="link" ::href="`/assets/${jenis.key}/${item.id}`">Detail</x-button>
+                                    <x-button variant="link" ::href="`/assets/${jenis.key}/${item.id}/edit`">Edit</x-button>
+                                    <x-button variant="link-danger" x-show="$store.auth.role === 'admin'" @click="remove(item)">Hapus</x-button>
                                 </div>
                             </td>
                         </tr>
