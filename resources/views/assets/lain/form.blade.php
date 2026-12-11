@@ -32,7 +32,7 @@
                 <div class="rounded-xl border border-border bg-slate-50 p-3 sm:col-span-2">
                     <p class="text-sm font-semibold text-navy-900">Pilih lokasi dari peta</p>
                     <p class="mt-1 text-xs text-slate-600">Klik lokasi {{ $jenisAset->nama }} pada peta untuk mengisi koordinat. Boleh dikosongkan, tapi aset tanpa titik tidak tampil di peta.</p>
-                    <div id="aset-lain-location-map" class="mt-3 h-64 w-full overflow-hidden rounded-lg bg-[#dbe7e5]"></div>
+                    <div id="aset-lain-location-map" class="mt-3 h-96 w-full overflow-hidden rounded-lg bg-[#dbe7e5]"></div>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <button type="button" @click="clearLocation" class="min-h-10 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-slate-700">Hapus titik</button>
                         <button type="button" @click="useMyLocation" class="min-h-10 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-slate-700">Gunakan lokasi saya</button>
@@ -111,7 +111,7 @@ function asetLainForm(jenis, aset) {
         get sumberOptions() { return this.lookups.sumberDana.map((source) => ({ value: source.id, label: source.nama_sumber })); },
         initLocationMap() {
             if (this.map || !window.Leaflet) return;
-            this.map = window.Leaflet.map('aset-lain-location-map', { center: [-7.6786, 109.6565], zoom: 11, scrollWheelZoom: false, minZoom: 9, maxZoom: 18 });
+            this.map = window.Leaflet.map('aset-lain-location-map', { center: [-7.6786, 109.6565], zoom: 11, minZoom: 9, maxZoom: 18 });
             window.Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(this.map);
             this.map.on('click', (event) => {
                 this.setLocation(event.latlng.lat, event.latlng.lng);
