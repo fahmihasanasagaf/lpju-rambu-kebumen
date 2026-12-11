@@ -20,7 +20,7 @@
                 <x-kategori-select :jenis="$jenis['key']" :label="$jenis['label']" model="form.{{ $kolomKategori }}" error="fieldErrors.{{ $kolomKategori }}" class="sm:col-span-2" />
                 <div class="sm:col-span-2">
                     <label for="alamat" class="field-label">Alamat <span class="text-red-500">*</span></label>
-                    <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Jl. ... (terisi otomatis setelah titik dipilih di peta)" required>
+                    <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Patokan lokasi, misalnya depan SD Adikarso 2" required>
                     <p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p>
                 </div>
                 <x-ruas-jalan-field />
