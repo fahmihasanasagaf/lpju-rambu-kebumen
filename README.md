@@ -43,15 +43,18 @@ dengan LPJU (`ApilController` mewarisi `LpjuController`).
 
 ## Menjalankan di lokal
 
-```bash
-composer run setup   # install, .env, key, migrate, storage:link, build aset
-composer run dev     # server Laravel + Vite
-```
+Butuh PHP 8.3+, Composer, Node.js, dan MySQL (XAMPP cukup).
 
-Isi `.env`:
+1. Buat database `db_lpju_rambu` di MySQL. Bila punya salinan data (`.sql`), impor dulu lewat phpMyAdmin.
+2. Jalankan `composer run setup` (install, `.env`, key, migrate, storage:link, build aset).
+3. Lengkapi `.env`:
 
-- Koneksi database (`DB_*`).
-- `RECAPTCHA_SITE_KEY` dan `RECAPTCHA_SECRET_KEY`. Tanpa keduanya, login dan form aduan tidak bisa dipakai.
+   - Koneksi database (`DB_*`) bila berbeda dari bawaan (MySQL lokal, user `root` tanpa kata sandi).
+   - `RECAPTCHA_SITE_KEY` dan `RECAPTCHA_SECRET_KEY`. Tanpa keduanya, login dan form aduan tidak bisa dipakai.
+     Untuk mencoba di lokal bisa memakai kunci uji Google yang selalu lolos:
+     `6LeIxAcTAAAAAJcZVRqyHtdyUnMqUo3YBtjm` (site) dan `6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe` (secret).
+     Jangan dipakai di server produksi.
+4. Jalankan `composer run dev` (server Laravel + Vite), lalu buka `http://localhost:8000`.
 
 Foto aset dalam jumlah banyak bisa dimasukkan dari satu folder berisi file bernama kode aset
 (misalnya `LPJU-0001.jpg`):
