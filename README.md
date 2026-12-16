@@ -1,7 +1,8 @@
 # LPJU & Rambu Kebumen
 
-Sistem pemantauan aset Lampu Penerangan Jalan Umum (LPJU), rambu lalu lintas, dan Alat Pemberi
-Isyarat Lalu Lintas (APIL, lampu simpang tiga warna) milik Dinas Perhubungan Kabupaten Kebumen.
+Sistem informasi aset Lampu Penerangan Jalan Umum (LPJU), rambu lalu lintas, dan Alat Pemberi Isyarat
+Lalu Lintas (APIL) milik Disperkimhub Kabupaten Kebumen. Setiap aset punya stiker QR; warga cukup memindai
+QR untuk melapor kerusakan, dan aduan langsung terhubung ke data serta titik aset di peta.
 
 Daftar jenis aset ada di `config/aset.php`. APIL memakai kolom, controller, dan halaman yang sama
 dengan LPJU (`ApilController` mewarisi `LpjuController`).
@@ -12,19 +13,26 @@ dengan LPJU (`ApilController` mewarisi `LpjuController`).
 
 - Melihat peta aset.
 - Mengirim aduan lewat QR code yang tertempel di aset.
-- Mengecek status aduan.
+- Mengecek status aduan dengan kode aduan.
 
 **Untuk petugas (operator dan admin):**
 
-- Mengelola data aset.
-- Mencetak stiker QR.
-- Menindaklanjuti aduan.
-- Melihat histori dan laporan pemasangan/perbaikan per kecamatan dan desa.
+- Mengelola data aset LPJU, rambu, APIL, dan jenis aset tambahan dari master data.
+- Menambah banyak aset sekaligus per ruas jalan, dengan titik, data, dan foto per titik.
+- Menandai titik di peta (atau dari link Google Maps); nama jalan, desa, dan ruas jalan terisi otomatis,
+  dengan peringatan bila ada aset lain dalam 10 m.
+- Halaman Ambil titik untuk menyimpan lokasi GPS ke aset yang belum punya koordinat.
+- Impor dan unduh data aset lewat Excel sesuai template.
+- Mencetak stiker QR satu per satu atau sekaligus untuk aset hasil filter.
+- Menindaklanjuti aduan hingga selesai.
+- Melihat histori serta laporan per kecamatan, desa, dan ruas jalan (bisa diunduh Excel).
+- Dashboard dengan antrean aduan dan kelengkapan data aset (titik, ruas jalan, kewenangan, foto).
 
 **Khusus admin:**
 
 - Mengelola pengguna.
-- Mengelola master data kecamatan, desa, dan sumber dana.
+- Mengatur kewenangan aset (Kementerian, Provinsi, Kabupaten, Desa).
+- Mengelola master data kecamatan, desa, sumber dana, kategori, dan jenis aset.
 
 ## Teknologi
 
@@ -44,6 +52,13 @@ Isi `.env`:
 
 - Koneksi database (`DB_*`).
 - `RECAPTCHA_SITE_KEY` dan `RECAPTCHA_SECRET_KEY`. Tanpa keduanya, login dan form aduan tidak bisa dipakai.
+
+Foto aset dalam jumlah banyak bisa dimasukkan dari satu folder berisi file bernama kode aset
+(misalnya `LPJU-0001.jpg`):
+
+```bash
+php artisan aset:impor-foto /path/ke/folder
+```
 
 Lalu jalankan test:
 
