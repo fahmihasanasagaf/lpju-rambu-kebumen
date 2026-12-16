@@ -30,3 +30,9 @@ Thumbs.db
 # Python cache
 __pycache__/
 *.pyc
+
+# Berkas alat bantu lokal
+/.claude/
+/CLAUDE.md
+/AGENTS.md
+/boost.json
