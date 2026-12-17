@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Aduan;
 use App\Models\Apil;
+use App\Models\AsetLain;
 use App\Models\Histori;
 use App\Models\Lpju;
 use App\Models\Rambu;
@@ -31,6 +32,7 @@ class AdminOverviewService
                 'lpju' => $this->statusCounts(Lpju::class),
                 'rambu' => $this->statusCounts(Rambu::class),
                 'apil' => $this->statusCounts(Apil::class),
+                'lain' => $this->statusCounts(AsetLain::class),
             ],
             'aduan' => $this->complaintCounts(),
             'aduan_trend' => $this->complaintTrend(),
@@ -44,7 +46,7 @@ class AdminOverviewService
     }
 
     /**
-     * @param  class-string<Lpju|Rambu|Apil>  $model
+     * @param  class-string<Lpju|Rambu|Apil|AsetLain>  $model
      * @return array{baik: int, perbaikan: int, rusak: int, total: int}
      */
     private function statusCounts(string $model): array
@@ -111,7 +113,7 @@ class AdminOverviewService
     private function districtsWithMostBrokenAssets(): array
     {
         $totals = [];
-        foreach (array_keys(config('aset.jenis')) as $table) {
+        foreach ([...array_keys(config('aset.jenis')), 'aset_lain'] as $table) {
             $rows = DB::table($table)
                 ->join('desa', 'desa.id', '=', "{$table}.desa_id")
                 ->leftJoin('kecamatan', 'kecamatan.kode', '=', 'desa.kd_kec')

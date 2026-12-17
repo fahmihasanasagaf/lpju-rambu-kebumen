@@ -1,14 +1,41 @@
+@php
+    // Tombol besar "Mau melakukan apa?": ikon, judul, dan penjelasan singkat.
+    $pintasan = [
+        ['url' => route('complaints.index'), 'judul' => 'Tangani aduan', 'ket' => 'Lihat laporan warga', 'ikon' => 'M12 8v4m0 3.5v.01M5 4h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-6l-4 3v-3H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z'],
+        ['url' => route('assets.index'), 'judul' => 'Cari aset', 'ket' => 'Lihat atau ubah data', 'ikon' => 'm20 20-4.5-4.5M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z'],
+        ['url' => route('assets.ruas-jalan.create'), 'judul' => 'Tambah aset', 'ket' => 'Banyak titik, satu jalan', 'ikon' => 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Zm0-14.5v6m-3-3h6'],
+        ['url' => route('assets.ambil-titik'), 'judul' => 'Ambil titik', 'ket' => 'Isi lokasi yang kosong', 'ikon' => 'M12 2.5v3m0 13v3M2.5 12h3m13 0h3M18.5 12a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-4.5 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z'],
+        ['url' => route('reports.index'), 'judul' => 'Buat laporan', 'ket' => 'Unduh ke Excel', 'ikon' => 'M4 19V5m0 14h16M8 15V9m4 6V5m4 10v-4m4 4V7'],
+        ['url' => route('users.index'), 'judul' => 'Kelola petugas', 'ket' => 'Akun dan kata sandi', 'ikon' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-3v6m3-3h-6'],
+    ];
+    // Jam aplikasi memakai UTC, sedangkan sapaan dan tanggal mengikuti waktu Kebumen (WIB).
+    $sekarang = now('Asia/Jakarta');
+    $salam = match (true) {
+        $sekarang->hour < 11 => 'Selamat pagi',
+        $sekarang->hour < 15 => 'Selamat siang',
+        $sekarang->hour < 18 => 'Selamat sore',
+        default => 'Selamat malam',
+    };
+@endphp
 <div x-data="adminOverview()" x-init="init()" class="admin-dashboard">
     <section class="admin-hero" aria-labelledby="admin-hero-title">
         <div>
-            <span class="admin-hero__badge">Admin</span>
-            <h2 id="admin-hero-title" class="admin-hero__title">Pusat kendali, <span x-text="$store.auth.user?.name || '{{ auth()->user()?->name }}'">{{ auth()->user()?->name }}</span></h2>
-            <p class="admin-hero__lead">Kondisi aset, alur aduan, dan aktivitas petugas di seluruh Kabupaten Kebumen. Data per {{ now()->locale('id')->translatedFormat('d F Y') }}.</p>
+            <p class="admin-hero__date">{{ $sekarang->locale('id')->translatedFormat('l, d F Y') }}</p>
+            <h2 id="admin-hero-title" class="admin-hero__title">{{ $salam }}, <span x-text="$store.auth.user?.name || '{{ auth()->user()?->name }}'">{{ auth()->user()?->name }}</span></h2>
+            <p class="admin-hero__lead" x-text="loading ? 'Menyiapkan ringkasan hari ini...' : ringkasan">Menyiapkan ringkasan hari ini...</p>
         </div>
-        <nav class="admin-hero__actions" aria-label="Aksi cepat admin">
-            <a href="{{ route('complaints.index') }}" class="admin-action admin-action--primary">Kelola aduan</a>
-            <a href="{{ route('reports.index') }}" class="admin-action">Laporan</a>
-            <a href="{{ route('users.create') }}" class="admin-action">Tambah pengguna</a>
+    </section>
+
+    <section aria-labelledby="pintasan-judul">
+        <h3 id="pintasan-judul" class="dash-heading">Mau melakukan apa?</h3>
+        <nav class="dash-shortcuts" aria-label="Pintasan">
+            @foreach ($pintasan as $item)
+                <a href="{{ $item['url'] }}" class="dash-shortcut">
+                    <span class="dash-shortcut__icon"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $item['ikon'] }}" /></svg></span>
+                    <span class="dash-shortcut__title">{{ $item['judul'] }}</span>
+                    <span class="dash-shortcut__hint">{{ $item['ket'] }}</span>
+                </a>
+            @endforeach
         </nav>
     </section>
 
@@ -17,38 +44,50 @@
         <button type="button" @click="init()" class="admin-alert__retry">Coba lagi</button>
     </div>
 
-    <section class="admin-kpis" aria-label="Indikator utama">
-        <article class="admin-kpi">
-            <p class="admin-kpi__label">Total aset</p>
-            <p class="admin-kpi__value"><span x-show="!loading" x-text="number(totalAssets)"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
-            <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : assetTypes.map(([key, label]) => `${number(data.assets[key].total)} ${label}`).join(', ')"></p>
-        </article>
-        <article class="admin-kpi admin-kpi--critical">
-            <p class="admin-kpi__label">Aset rusak</p>
-            <p class="admin-kpi__value"><span x-show="!loading" x-text="number(brokenAssets)"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
-            <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : `${percent(brokenAssets, totalAssets)}% dari seluruh aset`"></p>
-        </article>
-        <article class="admin-kpi admin-kpi--warning">
-            <p class="admin-kpi__label">Aduan perlu ditindak</p>
-            <p class="admin-kpi__value"><span x-show="!loading" x-text="number(openComplaints)"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
-            <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : `${number(data.aduan.baru)} baru, ${number(data.aduan.dikonfirmasi)} dikonfirmasi, ${number(data.aduan.diproses)} diproses`"></p>
-        </article>
-        <article class="admin-kpi admin-kpi--good">
-            <p class="admin-kpi__label">Aduan selesai</p>
-            <p class="admin-kpi__value"><span x-show="!loading" x-text="`${percent(data.aduan.selesai, data.aduan.total)}%`"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
-            <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : `${number(data.aduan.selesai)} dari ${number(data.aduan.total)} aduan`"></p>
-        </article>
+    <section aria-labelledby="angka-judul">
+        <h3 id="angka-judul" class="dash-heading">Keadaan sekarang <span>Klik kotaknya untuk melihat daftarnya</span></h3>
+        <div class="admin-kpis">
+            <a href="{{ route('assets.index') }}" class="admin-kpi">
+                <p class="admin-kpi__label">Semua aset</p>
+                <p class="admin-kpi__value"><span x-show="!loading" x-text="number(totalAssets)"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
+                <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : conditionRows.map((row) => `${number(row.total)} ${row.label}`).join(', ')"></p>
+            </a>
+            <a href="{{ route('assets.index', ['status' => 'rusak']) }}" class="admin-kpi admin-kpi--critical">
+                <p class="admin-kpi__label">Aset rusak</p>
+                <p class="admin-kpi__value"><span x-show="!loading" x-text="number(brokenAssets)"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
+                <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : `${percent(brokenAssets, totalAssets)}% dari semua aset`"></p>
+            </a>
+            <a href="{{ route('complaints.index') }}" class="admin-kpi admin-kpi--warning">
+                <p class="admin-kpi__label">Aduan belum selesai</p>
+                <p class="admin-kpi__value"><span x-show="!loading" x-text="number(openComplaints)"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
+                <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : `${number(data.aduan.baru)} baru, ${number(data.aduan.dikonfirmasi)} dikonfirmasi, ${number(data.aduan.diproses)} diperbaiki`"></p>
+            </a>
+            <a href="{{ route('complaints.index') }}" class="admin-kpi admin-kpi--good">
+                <p class="admin-kpi__label">Aduan selesai</p>
+                <p class="admin-kpi__value"><span x-show="!loading" x-text="number(data.aduan.selesai)"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
+                <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : `dari ${number(data.aduan.total)} aduan, ${number(data.aduan.ditolak)} ditolak`"></p>
+            </a>
+        </div>
     </section>
 
     @include('dashboard._queue')
 
     <div class="admin-grid">
-        {{-- Kondisi aset: bar bertumpuk per jenis, warna status + label teks + angka. --}}
+        {{-- Kondisi aset: lingkaran untuk semua aset, batang bertumpuk per jenis. Warna selalu disertai label dan angka. --}}
         <section class="admin-card admin-grid__condition" aria-labelledby="kondisi-aset-judul">
             <header class="admin-card__head">
                 <h3 id="kondisi-aset-judul" class="admin-card__title">Kondisi aset</h3>
-                <p class="admin-card__hint">Jumlah aset per status, per jenis.</p>
             </header>
+            <div class="admin-donut">
+                <div class="admin-donut__ring" :style="donutStyle" role="img" :aria-label="`${percent(sumAssets('baik'), totalAssets)}% aset dalam kondisi baik`">
+                    <p><strong x-text="loading ? '-' : `${percent(sumAssets('baik'), totalAssets)}%`"></strong><span>kondisi baik</span></p>
+                </div>
+                <ul class="admin-donut__legend">
+                    <template x-for="status in statusMeta" :key="status.key">
+                        <li><a :href="`{{ route('assets.index') }}?status=${status.key}`"><i class="admin-swatch" :class="`admin-swatch--${status.key}`" aria-hidden="true"></i><span x-text="status.label"></span><strong x-text="loading ? '-' : number(sumAssets(status.key))"></strong></a></li>
+                    </template>
+                </ul>
+            </div>
             <div class="admin-stack-list">
                 <template x-for="row in conditionRows" :key="row.key">
                     <div class="admin-stack">
@@ -62,11 +101,6 @@
                     </div>
                 </template>
             </div>
-            <ul class="admin-legend" aria-label="Keterangan status aset">
-                <template x-for="status in statusMeta" :key="status.key">
-                    <li><i class="admin-swatch" :class="`admin-swatch--${status.key}`" aria-hidden="true"></i><span x-text="status.label"></span><strong x-text="number(sumAssets(status.key))"></strong></li>
-                </template>
-            </ul>
             <p class="admin-tip" x-show="tip" x-text="tip" aria-live="polite"></p>
         </section>
 
@@ -74,7 +108,7 @@
         <section class="admin-card admin-grid__trend" aria-labelledby="tren-aduan-judul">
             <header class="admin-card__head">
                 <h3 id="tren-aduan-judul" class="admin-card__title">Aduan masuk, 6 bulan terakhir</h3>
-                <p class="admin-card__hint">Arahkan kursor ke batang untuk melihat jumlah yang sudah selesai.</p>
+                <p class="admin-card__hint">Sentuh batangnya untuk melihat jumlah yang sudah selesai.</p>
             </header>
             <div class="admin-columns" x-show="!loading && trendMax > 0">
                 <div class="admin-columns__grid" aria-hidden="true">
@@ -110,23 +144,9 @@
             </table>
         </section>
 
-        <section class="admin-card admin-grid__pipeline" aria-labelledby="alur-aduan-judul">
-            <header class="admin-card__head">
-                <h3 id="alur-aduan-judul" class="admin-card__title">Alur aduan</h3>
-                <a href="{{ route('complaints.index') }}" class="admin-card__link">Buka daftar</a>
-            </header>
-            <ol class="admin-pipeline">
-                <li class="admin-pipeline__step admin-pipeline__step--baru"><span class="admin-pipeline__label">Baru</span><strong x-text="loading ? '-' : number(data.aduan.baru)"></strong></li>
-                <li class="admin-pipeline__step admin-pipeline__step--dikonfirmasi"><span class="admin-pipeline__label">Dikonfirmasi</span><strong x-text="loading ? '-' : number(data.aduan.dikonfirmasi)"></strong></li>
-                <li class="admin-pipeline__step admin-pipeline__step--diproses"><span class="admin-pipeline__label">Diproses</span><strong x-text="loading ? '-' : number(data.aduan.diproses)"></strong></li>
-                <li class="admin-pipeline__step admin-pipeline__step--selesai"><span class="admin-pipeline__label">Selesai</span><strong x-text="loading ? '-' : number(data.aduan.selesai)"></strong></li>
-            </ol>
-            <p class="admin-pipeline__rejected" x-text="loading ? '' : `${number(data.aduan.ditolak)} aduan ditolak`"></p>
-        </section>
-
         <section class="admin-card admin-grid__districts" aria-labelledby="wilayah-rusak-judul">
             <header class="admin-card__head">
-                <h3 id="wilayah-rusak-judul" class="admin-card__title">Kecamatan dengan aset rusak terbanyak</h3>
+                <h3 id="wilayah-rusak-judul" class="admin-card__title">Kecamatan paling banyak aset rusak</h3>
             </header>
             <ol class="admin-ranking" x-show="data.kecamatan_rusak.length">
                 <template x-for="row in data.kecamatan_rusak" :key="row.kecamatan">
@@ -138,18 +158,6 @@
                 </template>
             </ol>
             <p x-cloak x-show="!loading && !data.kecamatan_rusak.length" class="admin-empty">Tidak ada aset berstatus rusak.</p>
-        </section>
-
-        <section class="admin-card admin-grid__team" aria-labelledby="tim-judul">
-            <header class="admin-card__head">
-                <h3 id="tim-judul" class="admin-card__title">Tim pengelola</h3>
-                <a href="{{ route('users.index') }}" class="admin-card__link">Kelola</a>
-            </header>
-            <dl class="admin-team">
-                <div><dt>Admin</dt><dd x-text="loading ? '-' : number(data.users.admin)"></dd></div>
-                <div><dt>Operator</dt><dd x-text="loading ? '-' : number(data.users.operator)"></dd></div>
-            </dl>
-            <p class="admin-card__hint">Reset kata sandi dan atur peran pengguna dari menu Pengguna.</p>
         </section>
 
         <section class="admin-card admin-grid__activity" aria-labelledby="aktivitas-judul">
@@ -173,7 +181,7 @@
         <section class="admin-card admin-grid__complaints" aria-labelledby="kinerja-judul">
             <header class="admin-card__head">
                 <h3 id="kinerja-judul" class="admin-card__title">Kinerja penanganan</h3>
-                <p class="admin-card__hint">Dihitung dari riwayat tahapan aduan.</p>
+                <p class="admin-card__hint">Seberapa cepat aduan warga diselesaikan.</p>
             </header>
             <dl class="dash-performance">
                 <div>
@@ -185,7 +193,7 @@
                     <dd x-text="loadingWork ? '-' : `${number(work.kinerja.selesai_bulan_ini)} aduan`"></dd>
                 </div>
                 <div>
-                    <dt>Aduan terbuka tertua</dt>
+                    <dt>Aduan paling lama menunggu</dt>
                     <dd x-text="loadingWork ? '-' : (work.kinerja.tertua_terbuka_hari !== null ? ageLabel(work.kinerja.tertua_terbuka_hari) : 'Tidak ada')"></dd>
                 </div>
             </dl>
@@ -208,22 +216,31 @@ function adminOverview() {
             { key: 'rusak', label: 'Rusak' },
         ],
         data: {
-            assets: { lpju: emptyStatus(), rambu: emptyStatus(), apil: emptyStatus() },
+            assets: { lpju: emptyStatus(), rambu: emptyStatus(), apil: emptyStatus(), lain: emptyStatus() },
             aduan: { baru: 0, dikonfirmasi: 0, diproses: 0, selesai: 0, ditolak: 0, total: 0 },
             aduan_trend: [],
             kecamatan_rusak: [],
             activity: [],
-            users: { admin: 0, operator: 0 },
         },
 
-        assetTypes: [['lpju', 'LPJU'], ['rambu', 'Rambu'], ['apil', 'APIL']],
+        assetTypes: [['lpju', 'LPJU'], ['rambu', 'Rambu'], ['apil', 'APIL'], ['lain', 'Lainnya']],
         sumAssets(field) { return this.assetTypes.reduce((sum, [key]) => sum + (this.data.assets[key]?.[field] ?? 0), 0); },
         get totalAssets() { return this.sumAssets('total'); },
         get brokenAssets() { return this.sumAssets('rusak'); },
         get openComplaints() { return this.data.aduan.baru + this.data.aduan.dikonfirmasi + this.data.aduan.diproses; },
+        get ringkasan() {
+            const aduan = this.openComplaints ? `Ada ${this.number(this.openComplaints)} aduan warga yang belum selesai` : 'Semua aduan warga sudah ditangani';
+            return `${aduan} dan ${this.number(this.brokenAssets)} aset berstatus rusak.`;
+        },
+        get donutStyle() {
+            const baik = this.totalAssets ? (this.sumAssets('baik') / this.totalAssets) * 100 : 0;
+            const perbaikan = this.totalAssets ? baik + (this.sumAssets('perbaikan') / this.totalAssets) * 100 : 0;
+            return this.totalAssets ? `background: conic-gradient(#0d9488 0 ${baik}%, #f59e0b ${baik}% ${perbaikan}%, #dc2626 ${perbaikan}% 100%)` : '';
+        },
         get trendMax() { return Math.max(0, ...this.data.aduan_trend.map((month) => month.masuk)); },
         get conditionRows() {
-            return this.assetTypes.map(([key, label]) => ({
+            // Jenis tambahan dari Master data hanya tampil bila ada asetnya.
+            return this.assetTypes.filter(([key]) => key !== 'lain' || this.data.assets.lain.total).map(([key, label]) => ({
                 key,
                 label,
                 total: this.data.assets[key].total,

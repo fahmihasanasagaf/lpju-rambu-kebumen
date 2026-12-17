@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Aduan;
+use App\Models\AsetLain;
 use App\Models\Desa;
 use App\Models\Histori;
+use App\Models\JenisAset;
 use App\Models\Kecamatan;
 use App\Models\Lpju;
 use App\Models\Rambu;
@@ -39,6 +41,9 @@ class AdminDashboardTest extends TestCase
         Rambu::create($base + ['status' => 'rusak', 'jenis_rambu' => 'Rambu peringatan']);
         Rambu::create($base + ['status' => 'perbaikan', 'jenis_rambu' => 'Rambu peringatan']);
 
+        // Jenis tambahan dari Master data ikut dihitung, agar totalnya sama dengan halaman Data Aset.
+        AsetLain::create($base + ['status' => 'rusak', 'jenis_aset_id' => JenisAset::create(['nama' => 'Marka jalan'])->id]);
+
         $complaint = ['aset_type' => Lpju::class, 'aset_id' => $brokenLpju->id, 'nama_pelapor' => 'Warga', 'kategori_aduan' => 'lainnya', 'deskripsi' => 'Rusak', 'alamat_kejadian' => 'Jalan', 'latitude' => -7.6, 'longitude' => 109.6];
         Aduan::create($complaint + ['status_aduan' => 'baru', 'tanggal_aduan' => now()->toDateString()]);
         Aduan::create($complaint + ['status_aduan' => 'selesai', 'tanggal_aduan' => now()->toDateString()]);
@@ -50,10 +55,11 @@ class AdminDashboardTest extends TestCase
 
         $response->assertJsonPath('assets.lpju', ['baik' => 1, 'perbaikan' => 0, 'rusak' => 1, 'total' => 2])
             ->assertJsonPath('assets.rambu', ['baik' => 0, 'perbaikan' => 1, 'rusak' => 1, 'total' => 2])
+            ->assertJsonPath('assets.lain', ['baik' => 0, 'perbaikan' => 0, 'rusak' => 1, 'total' => 1])
             ->assertJsonPath('aduan', ['baru' => 1, 'dikonfirmasi' => 0, 'diproses' => 1, 'selesai' => 1, 'ditolak' => 0, 'total' => 3])
             ->assertJsonCount(6, 'aduan_trend')
             ->assertJsonPath('aduan_trend.5', ['bulan' => now()->format('Y-m'), 'masuk' => 2, 'selesai' => 1])
-            ->assertJsonPath('kecamatan_rusak', [['kecamatan' => 'Gombong', 'total' => 2]])
+            ->assertJsonPath('kecamatan_rusak', [['kecamatan' => 'Gombong', 'total' => 3]])
             ->assertJsonPath('activity.0.kode', 'LPJU-0001')
             ->assertJsonPath('activity.0.pengubah', 'Admin Dishub')
             ->assertJsonPath('users', ['admin' => 1, 'operator' => 2]);
@@ -64,7 +70,7 @@ class AdminDashboardTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin, 'web')->get('/dashboard')
             ->assertOk()
-            ->assertSee('Pusat kendali')
+            ->assertSee('Mau melakukan apa?')
             ->assertSee('adminOverview()', false)
             ->assertSee('Administrasi')
             ->assertSee('Panel admin')
@@ -74,7 +80,7 @@ class AdminDashboardTest extends TestCase
         $this->actingAs($operator, 'web')->get('/dashboard')
             ->assertOk()
             ->assertSee('Selamat bekerja')
-            ->assertDontSee('Pusat kendali')
+            ->assertDontSee('Mau melakukan apa?')
             ->assertDontSee('adminOverview()', false)
             ->assertDontSee('Administrasi');
     }
