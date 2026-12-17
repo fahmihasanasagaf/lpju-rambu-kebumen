@@ -8,7 +8,7 @@
 
     <nav class="dash-shortcuts mb-6" aria-label="Pekerjaan data aset">
         <div x-data="{ buka: false }" @click.outside="buka = false" @keydown.escape="buka = false" class="relative">
-            <x-pintasan icon="tambah" judul="Tambah aset" ket="Satu aset baru" @click="buka = !buka" ::aria-expanded="buka.toString()" />
+            <x-pintasan icon="tambah" judul="Tambah aset" ket="Satu aset baru" utama @click="buka = !buka" ::aria-expanded="buka.toString()" />
             <div x-show="buka" x-transition class="absolute left-0 z-40 mt-2 w-60 rounded-xl border border-border bg-white py-1 shadow-lg">
                 <p class="px-4 py-2 text-xs font-semibold text-slate-500">Aset apa yang ditambah?</p>
                 @foreach ($tambah as $pilihan)
@@ -16,11 +16,11 @@
                 @endforeach
             </div>
         </div>
-        <x-pintasan icon="ruas" judul="Tambah per ruas jalan" ket="Banyak titik, satu jalan" href="{{ route('assets.ruas-jalan.create') }}" />
+        <x-pintasan icon="ruas" judul="Per ruas jalan" ket="Banyak titik, satu jalan" href="{{ route('assets.ruas-jalan.create') }}" />
         <x-pintasan icon="titik" judul="Ambil titik" ket="Isi lokasi yang kosong" href="{{ route('assets.ambil-titik') }}" />
         <x-pintasan icon="stiker" judul="Cetak stiker QR" ket="Sesuai daftar di bawah" ::href="`{{ route('assets.stiker') }}?${new URLSearchParams(Object.entries(filterAktif()).filter(([, value]) => value))}`" target="_blank" />
-        <x-pintasan icon="unduh" judul="Unduh ke Excel" ket="Sesuai daftar di bawah" @click="unduhExcel()" ::disabled="!total || mengunduh" ::aria-busy="mengunduh.toString()" />
-        <x-pintasan icon="unggah" judul="Masukkan dari Excel" ket="Banyak aset sekaligus" href="{{ route('assets.import.create') }}" />
+        <x-pintasan icon="unduh" judul="Unduh Excel" ket="Sesuai daftar di bawah" @click="unduhExcel()" ::disabled="!total || mengunduh" ::aria-busy="mengunduh.toString()" />
+        <x-pintasan icon="unggah" judul="Import Excel" ket="Banyak aset sekaligus" href="{{ route('assets.import.create') }}" />
     </nav>
 
     <x-asset-type-select current="semua" />

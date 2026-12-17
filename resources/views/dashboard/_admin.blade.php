@@ -20,7 +20,7 @@
     <section aria-labelledby="pintasan-judul">
         <h3 id="pintasan-judul" class="dash-heading">Mau melakukan apa?</h3>
         <nav class="dash-shortcuts" aria-label="Pintasan">
-            <x-pintasan icon="aduan" judul="Tangani aduan" ket="Lihat laporan warga" href="{{ route('complaints.index') }}" />
+            <x-pintasan icon="aduan" judul="Tangani aduan" ket="Lihat laporan warga" utama href="{{ route('complaints.index') }}" />
             <x-pintasan icon="cari" judul="Cari aset" ket="Lihat atau ubah data" href="{{ route('assets.index') }}" />
             <x-pintasan icon="ruas" judul="Tambah aset" ket="Banyak titik, satu jalan" href="{{ route('assets.ruas-jalan.create') }}" />
             <x-pintasan icon="titik" judul="Ambil titik" ket="Isi lokasi yang kosong" href="{{ route('assets.ambil-titik') }}" />
