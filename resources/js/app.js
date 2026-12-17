@@ -14,6 +14,19 @@ window.cariNamaJalan = (lat, lng) => axios.get('/referensi/nama-jalan', { params
 // Aset lain dalam 10 m dari titik (peringatan titik ganda); kecuali: aset yang sedang diubah, misalnya "lpju-12". Gagal: [].
 window.cariAsetDekat = (lat, lng, kecuali = null) => axios.get('/referensi/aset-terdekat', { params: { lat, lng, kecuali: kecuali || undefined } }).then((response) => response.data || []).catch(() => []);
 
+/** Foto kamera HP bisa beberapa MB; perkecil ke sisi terpanjang 1600 px (JPEG) agar cepat diunggah. Bukan gambar: dikembalikan apa adanya. */
+window.kecilkanFoto = async (file) => {
+    const bitmap = await createImageBitmap(file).catch(() => null);
+    if (!bitmap) return file;
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+    return blob ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+};
+
 // Koordinat dari link Google Maps (…/@-7.67,109.65,17z, ?q=-7.67,109.65, !3d…!4d…) atau teks "-7.67, 109.65"; null bila tidak terbaca.
 /** Daftar desa yang ikut dikirim bersama halaman lewat <x-referensi-desa />; null bila halaman tidak memuatnya. */
 window.referensiDesa = () => {
@@ -43,9 +56,10 @@ window.isiAlamatDariPeta = () => ({
         if (hasil && (!this.form.alamat || this.form.alamat === this.alamatOtomatis)) {
             this.form.alamat = this.alamatOtomatis = hasil.nama_jalan || '';
         }
-        if (hasil?.desa_id) this.form.desa_id = String(hasil.desa_id);
+        // Desa dan alamat yang dipilih petugas tidak ditimpa, hanya yang kosong atau yang tadi terisi dari peta.
+        if (hasil?.desa_id && (!this.form.desa_id || this.form.desa_id === this.desaOtomatis)) this.form.desa_id = this.desaOtomatis = String(hasil.desa_id);
         // Menunggu isian di atas selesai diproses, karena perubahan form menghapus pesan lama.
-        else if (!this.form.desa_id) this.$nextTick(() => { this.locationError = 'Desa titik ini tidak terbaca di peta. Pilih desanya sendiri.'; });
+        else if (!this.form.desa_id) this.$nextTick(() => { this.locationError = 'Desa titik ini tidak ditemukan. Periksa titiknya, mungkin di luar Kebumen, atau pilih desanya sendiri.'; });
     },
     /** Titik dari link Google Maps atau koordinat yang ditempel di kolom input. */
     pakaiLink(input) {

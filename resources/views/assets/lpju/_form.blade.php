@@ -10,64 +10,37 @@
     <x-alert type="warning" message="lookupError" class="mb-5" />
 
     <form @submit.prevent="submit" class="space-y-5" novalidate>
-        <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
-            <div class="space-y-5">
-                <x-lokasi-peta id="lpju-location-map" :label="$jenis['label']" />
-                <x-foto-aset />
+        <x-form-section judul="Informasi aset" keterangan="Desa dan alamat yang kosong terisi sendiri setelah titiknya ditandai di peta.">
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {{-- Kategori dari Master data > Kategori aset; muncul dan wajib setelah jenis aset ini punya kategori. --}}
+                <x-kategori-select :jenis="$jenis['key']" :label="$jenis['label']" model="form.{{ $kolomKategori }}" error="fieldErrors.{{ $kolomKategori }}" />
+                <x-status-pilihan model="form.status" :class="$kategori === [] ? 'sm:col-span-2' : ''" />
+                <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
+                <x-ruas-jalan-field lebar="" />
+                <div class="sm:col-span-2">
+                    <label for="alamat" class="field-label">Alamat / patokan <span class="text-red-500">*</span></label>
+                    <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Contoh: depan SD Adikarso 2" required>
+                    <p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p>
+                </div>
+                {{-- Status baru menjadi perbaikan: catat operator yang datang memperbaiki. --}}
+                <div x-show="needsRepairer" class="sm:col-span-2">
+                    <label for="penanggung_jawab_id" class="field-label">Petugas yang memperbaiki <span class="text-red-500">*</span></label>
+                    <select id="penanggung_jawab_id" x-model="form.penanggung_jawab_id" class="field-input">
+                        <option value="">Pilih operator...</option>
+                        <template x-for="officer in officers" :key="officer.id"><option :value="String(officer.id)" x-text="officer.name"></option></template>
+                    </select>
+                    <p x-show="fieldErrors.penanggung_jawab_id" class="field-error" x-text="fieldErrors.penanggung_jawab_id"></p>
+                </div>
+                <div x-show="editing" class="sm:col-span-2">
+                    <label for="keterangan_histori" class="field-label">Keterangan perubahan status</label>
+                    <input id="keterangan_histori" x-model="form.keterangan_histori" type="text" maxlength="255" class="field-input" placeholder="Boleh dikosongkan, tersimpan di histori">
+                </div>
             </div>
+        </x-form-section>
 
-            <div class="space-y-5">
-                <x-form-section icon="data" judul="Data aset" keterangan="Jenis, alamat, dan kondisinya.">
-                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                        {{-- Kategori dari Master data > Kategori aset; muncul dan wajib setelah jenis aset ini punya kategori. --}}
-                        <x-kategori-select :jenis="$jenis['key']" :label="$jenis['label']" model="form.{{ $kolomKategori }}" error="fieldErrors.{{ $kolomKategori }}" class="sm:col-span-2" />
-                        <x-ruas-jalan-field />
-                        <div class="sm:col-span-2">
-                            <label for="alamat" class="field-label">Alamat / patokan <span class="text-red-500">*</span></label>
-                            <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Contoh: depan SD Adikarso 2" required>
-                            <p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p>
-                        </div>
-                        <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" class="sm:col-span-2" />
-                        <x-status-pilihan model="form.status" class="sm:col-span-2" />
-                        {{-- Status baru menjadi perbaikan: catat operator yang datang memperbaiki. --}}
-                        <div x-show="needsRepairer" class="sm:col-span-2">
-                            <label for="penanggung_jawab_id" class="field-label">Petugas yang memperbaiki <span class="text-red-500">*</span></label>
-                            <select id="penanggung_jawab_id" x-model="form.penanggung_jawab_id" class="field-input">
-                                <option value="">Pilih operator...</option>
-                                <template x-for="officer in officers" :key="officer.id"><option :value="String(officer.id)" x-text="officer.name"></option></template>
-                            </select>
-                            <p x-show="fieldErrors.penanggung_jawab_id" class="field-error" x-text="fieldErrors.penanggung_jawab_id"></p>
-                        </div>
-                        <div x-show="editing" class="sm:col-span-2">
-                            <label for="keterangan_histori" class="field-label">Keterangan perubahan status</label>
-                            <input id="keterangan_histori" x-model="form.keterangan_histori" type="text" maxlength="255" class="field-input" placeholder="Boleh dikosongkan, tersimpan di histori">
-                        </div>
-                    </div>
-                </x-form-section>
-
-                <x-form-section icon="anggaran" judul="Anggaran dan pemasangan" keterangan="Boleh dikosongkan dan dilengkapi nanti.">
-                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                        <x-kewenangan-select id="kewenangan" model="form.kewenangan" error="fieldErrors.kewenangan" />
-                        <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Pilih sumber dana" error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
-                        <div class="sm:col-span-2">
-                            <label for="tahun_anggaran" class="field-label">Tahun anggaran</label>
-                            <input id="tahun_anggaran" name="tahun_anggaran" type="number" inputmode="numeric" min="1900" max="2100" x-model.number="form.tahun_anggaran" class="field-input" placeholder="Contoh: 2026">
-                            <p x-show="fieldErrors.tahun_anggaran" class="field-error" x-text="fieldErrors.tahun_anggaran"></p>
-                        </div>
-                        <div>
-                            <label for="tanggal_diterima" class="field-label">Tanggal diterima</label>
-                            <input id="tanggal_diterima" x-model="form.tanggal_diterima" type="date" class="field-input">
-                            <p x-show="fieldErrors.tanggal_diterima" class="field-error" x-text="fieldErrors.tanggal_diterima"></p>
-                        </div>
-                        <div>
-                            <label for="tanggal_pasang" class="field-label">Tanggal pasang</label>
-                            <input id="tanggal_pasang" x-model="form.tanggal_pasang" type="date" class="field-input">
-                            <p x-show="fieldErrors.tanggal_pasang" class="field-error" x-text="fieldErrors.tanggal_pasang"></p>
-                        </div>
-                    </div>
-                </x-form-section>
-            </div>
-        </div>
+        <x-lokasi-peta id="lpju-location-map" :label="$jenis['label']" />
+        <x-pemasangan-aset />
+        <x-foto-aset />
 
         <x-form-simpan :batal="route('assets.'.$jenis['key'].'.index')" teks="editing ? 'Simpan perubahan' : `Simpan ${jenis.label}`" />
     </form>

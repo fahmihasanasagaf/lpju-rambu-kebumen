@@ -40,7 +40,9 @@ class SearchableComboboxTest extends TestCase
     public function test_asset_forms_reuse_the_component_for_desa_and_sumber_dana_and_type_the_year(): void
     {
         foreach (['lpju', 'rambu'] as $type) {
-            $view = file_get_contents(resource_path("views/assets/{$type}/_form.blade.php"));
+            $form = file_get_contents(resource_path("views/assets/{$type}/_form.blade.php"));
+            $this->assertStringContainsString('<x-pemasangan-aset />', $form, $type);
+            $view = $form.file_get_contents(resource_path('views/components/pemasangan-aset.blade.php'));
 
             $this->assertSame(2, substr_count($view, '<x-searchable-select'), $type);
             $this->assertStringContainsString('model="form.desa_id" options="desaOptions"', $view, $type);

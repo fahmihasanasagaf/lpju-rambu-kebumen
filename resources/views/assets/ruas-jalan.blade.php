@@ -21,7 +21,7 @@
             <div class="grid grid-cols-1 gap-4">
                 <div>
                     <label for="ruas-nama" class="field-label">Ruas jalan <span class="text-red-500">*</span></label>
-                    <input id="ruas-nama" x-model="form.ruas_jalan" type="text" maxlength="255" class="field-input" placeholder="Contoh: Jalan Pemuda" required>
+                    <input id="ruas-nama" x-model="form.ruas_jalan" type="text" maxlength="255" class="field-input" placeholder="Nama ruas resmi dari dinas" required>
                     <p class="mt-1 text-xs text-slate-500">Ketik nama ruas jalannya, berlaku untuk semua titik.</p>
                 </div>
                 <x-searchable-select id="ruas-desa" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
@@ -103,7 +103,7 @@
                             <label for="titik-alamat" class="field-label">Alamat / patokan titik ini</label>
                             <input id="titik-alamat" x-model="selected.data.alamat" type="text" maxlength="255" class="field-input" :placeholder="form.alamat ? `Ikut data awal: ${form.alamat}` : 'Contoh: depan SD 1'">
                         </div>
-                        <x-ruas-jalan-field id="titik-ruas-jalan" model="selected.data.ruas_jalan" dekat="selected.dekat" contoh="form.ruas_jalan ? `Ikut data awal: ${form.ruas_jalan}` : 'Contoh: Jalan Pemuda'" />
+                        <x-ruas-jalan-field id="titik-ruas-jalan" model="selected.data.ruas_jalan" dekat="selected.dekat" contoh="form.ruas_jalan ? `Ikut data awal: ${form.ruas_jalan}` : 'Nama ruas resmi dari dinas'" />
                         <x-searchable-select id="titik-desa" label="Desa" model="selected.data.desa_id" options="desaOptions" placeholder="Ikut data awal" empty-text="Desa tidak ditemukan" />
                         <x-searchable-select id="titik-sumber" label="Sumber dana" model="selected.data.sumber_dana_id" options="sumberOptions" placeholder="Ikut data awal" empty-text="Sumber dana tidak ditemukan" />
                         <div>
@@ -182,19 +182,6 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
     const kosong = () => ({ desa_id: '', sumber_dana_id: '', alamat: '', ruas_jalan: '', tahun_anggaran: '', tanggal_pasang: '', status: '' });
     // File foto disimpan di luar state Alpine: FormData menolak File yang dibungkus proxy reaktif.
     const fotos = new Map();
-
-    /** Foto kamera HP bisa beberapa MB; perkecil ke sisi terpanjang 1600 px (JPEG) agar banyak foto muat dalam satu kiriman. */
-    async function kecilkanFoto(file) {
-        const bitmap = await createImageBitmap(file).catch(() => null);
-        if (!bitmap) return file;
-        const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(bitmap.width * scale);
-        canvas.height = Math.round(bitmap.height * scale);
-        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
-        return blob ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
-    }
 
     return {
         jenisAset, maxPoints, maxFoto, fotoBusy: false, fotoError: '',
@@ -279,7 +266,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             this.markers[point.id] = marker;
             this.isiDariPeta(point.id);
         },
-        /** Alamat (nama jalan) dan desa titik ini dari OpenStreetMap: mengisi data awal yang kosong, atau data titik bila berbeda. Ruas jalan diketik petugas. */
+        /** Alamat (nama jalan) dan desa titik ini dari peta: mengisi data awal yang kosong, atau data titik bila berbeda. Ruas jalan diketik petugas. */
         async isiDariPeta(id) {
             let point = this.points.find((item) => item.id === id);
             if (!point) return;
@@ -292,7 +279,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             if (!point) return;
             this.terapkanOtomatis(point, 'alamat', hasil?.nama_jalan || '');
             this.terapkanOtomatis(point, 'desa_id', hasil?.desa_id ? String(hasil.desa_id) : '');
-            if (!this.effective(point).desa_id) this.locationError = 'Desa titik ini tidak terbaca di peta. Pilih desanya sendiri.';
+            if (!this.effective(point).desa_id) this.locationError = 'Desa titik ini tidak ditemukan. Periksa titiknya, mungkin di luar Kebumen, atau pilih desanya sendiri.';
         },
         terapkanOtomatis(point, field, value) {
             // Isian titik yang diketik petugas tidak pernah ditimpa.
@@ -314,7 +301,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
                 return;
             }
             this.fotoBusy = true;
-            const kecil = await kecilkanFoto(file);
+            const kecil = await window.kecilkanFoto(file);
             this.fotoBusy = false;
             if (kecil.size > 2 * 1024 * 1024) {
                 this.fotoError = 'Foto terlalu besar: maksimal 2 MB (JPG, PNG, atau WEBP).';
