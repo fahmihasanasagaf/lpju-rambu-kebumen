@@ -35,7 +35,7 @@ class NamaJalanTest extends TestCase
         $this->getJson('/referensi/nama-jalan?lat=-7.67052&lng=109.66004')->assertOk()->assertJsonPath('nama_jalan', 'Jalan Arumbinang');
 
         Http::assertSentCount(1);
-        Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'lat=-7.67051') && $request->hasHeader('User-Agent'));
+        Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'lat=-7.67051') && str_contains($request->url(), 'zoom=18') && $request->hasHeader('User-Agent'));
         $this->actingAs(User::factory()->create(['role' => 'operator']), 'sanctum')->getJson('/api/nama-jalan?lat=-7.67051&lng=109.66002')->assertOk()->assertJsonPath('desa_id', $panjer->id);
         $this->getJson('/api/nama-jalan?lat=-95&lng=109.66')->assertUnprocessable()->assertJsonValidationErrors(['lat']);
     }

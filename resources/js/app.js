@@ -9,7 +9,7 @@ import { buildXlsx } from './xlsx';
 window.axios = axios;
 window.buildXlsx = buildXlsx;
 
-// Nama jalan dan desa dari titik di peta (OpenStreetMap lewat server aplikasi); form hanya memakai desanya. Gagal atau tanpa internet: null.
+// Nama jalan dan desa dari titik di peta (OpenStreetMap lewat server aplikasi). Gagal atau tanpa internet: null.
 window.cariNamaJalan = (lat, lng) => axios.get('/referensi/nama-jalan', { params: { lat, lng } }).then((response) => response.data).catch(() => null);
 // Aset lain dalam 10 m dari titik (peringatan titik ganda); kecuali: aset yang sedang diubah, misalnya "lpju-12". Gagal: [].
 window.cariAsetDekat = (lat, lng, kecuali = null) => axios.get('/referensi/aset-terdekat', { params: { lat, lng, kecuali: kecuali || undefined } }).then((response) => response.data || []).catch(() => []);
@@ -29,8 +29,8 @@ window.bacaKoordinat = (teks) => {
     return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
 };
 
-// Dipakai form tambah/edit aset: setiap titik dipilih atau dipindah di peta, desa langsung mengikuti titik itu.
-// Ruas jalan dan alamat diketik petugas, karena nama ruas resmi hanya diketahui dinas. Form pemakainya menyediakan setLocation() dan locationError.
+// Dipakai form tambah/edit aset: setiap titik dipilih atau dipindah di peta, desa langsung mengikuti titik itu dan
+// alamat diisi nama jalannya selama belum diketik petugas. Ruas jalan selalu diketik petugas, karena nama ruas resmi hanya diketahui dinas. Form pemakainya menyediakan setLocation() dan locationError.
 window.isiAlamatDariPeta = () => ({
     asetDekat: [],
     async isiDariPeta(lat, lng) {
@@ -40,7 +40,12 @@ window.isiAlamatDariPeta = () => ({
         const klik = this.klikTerakhir = (this.klikTerakhir || 0) + 1;
         const hasil = await window.cariNamaJalan(lat, lng);
         if (klik !== this.klikTerakhir) return;
+        if (hasil && (!this.form.alamat || this.form.alamat === this.alamatOtomatis)) {
+            this.form.alamat = this.alamatOtomatis = hasil.nama_jalan || '';
+        }
         if (hasil?.desa_id) this.form.desa_id = String(hasil.desa_id);
+        // Menunggu isian di atas selesai diproses, karena perubahan form menghapus pesan lama.
+        else if (!this.form.desa_id) this.$nextTick(() => { this.locationError = 'Desa titik ini tidak terbaca di peta. Pilih desanya sendiri.'; });
     },
     /** Titik dari link Google Maps atau koordinat yang ditempel di kolom input. */
     pakaiLink(input) {

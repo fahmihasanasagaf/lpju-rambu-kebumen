@@ -7,7 +7,7 @@
 --}}
 @props(['id', 'label', 'wajib' => true])
 
-<x-form-section icon="lokasi" judul="Titik lokasi" :keterangan="'Klik lokasi '.$label.' di peta. Desa terisi otomatis.'">
+<x-form-section icon="lokasi" judul="Titik lokasi" :keterangan="'Klik lokasi '.$label.' di peta. Alamat dan desa terisi otomatis.'">
     <div id="{{ $id }}" class="isolate h-80 w-full overflow-hidden rounded-xl bg-[#dbe7e5] sm:h-96"></div>
     <div class="mt-3 flex flex-wrap gap-2">
         <x-button @click="useMyLocation">Gunakan lokasi saya</x-button>

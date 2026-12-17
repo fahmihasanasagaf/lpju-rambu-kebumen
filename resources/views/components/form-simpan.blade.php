@@ -8,7 +8,7 @@
 @props(['batal', 'teks'])
 
 {{-- Pesan kesalahan hilang begitu isian diperbaiki, termasuk desa yang terisi dari peta. --}}
-<div x-init="$watch('form', () => { error = ''; fieldErrors = {}; })" class="flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-border bg-white px-5 py-4 shadow-sm lg:sticky lg:bottom-4 lg:z-40 lg:shadow-lg">
+<div x-init="$watch('form', () => { error = ''; locationError = ''; fieldErrors = {}; })" class="flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-border bg-white px-5 py-4 shadow-sm lg:sticky lg:bottom-4 lg:z-40 lg:shadow-lg">
     <p class="mr-auto w-full text-sm sm:w-auto" :class="(error || Object.keys(fieldErrors).length) ? 'font-medium text-red-600' : 'text-slate-600'" x-text="Object.values(fieldErrors)[0] || error || 'Kolom bertanda * wajib diisi.'"></p>
     <x-button href="{{ $batal }}">Batal</x-button>
     <x-button variant="primary" type="submit" ::disabled="saving" class="gap-2 disabled:cursor-not-allowed">

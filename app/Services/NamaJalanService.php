@@ -43,7 +43,7 @@ class NamaJalanService
      */
     public function cari(float $latitude, float $longitude): array
     {
-        $key = sprintf('nama-jalan:%.4f,%.4f', $latitude, $longitude);
+        $key = sprintf('nama-jalan-z18:%.4f,%.4f', $latitude, $longitude);
         if (is_array($tersimpan = Cache::get($key))) {
             return $tersimpan;
         }
@@ -76,7 +76,7 @@ class NamaJalanService
                 try {
                     $response = Http::timeout(6)
                         ->withHeaders(['User-Agent' => config('app.name').' ('.config('app.url').')'])
-                        ->get(self::URL, ['format' => 'jsonv2', 'lat' => $latitude, 'lon' => $longitude, 'zoom' => 17, 'addressdetails' => 1, 'accept-language' => 'id']);
+                        ->get(self::URL, ['format' => 'jsonv2', 'lat' => $latitude, 'lon' => $longitude, 'zoom' => 18, 'addressdetails' => 1, 'accept-language' => 'id']);
                 } finally {
                     Cache::put('nominatim:terakhir', microtime(true), 60);
                 }

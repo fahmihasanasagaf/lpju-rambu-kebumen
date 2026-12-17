@@ -29,7 +29,7 @@
                 <x-kewenangan-select id="ruas-kewenangan" model="form.kewenangan" />
                 <div>
                     <label for="ruas-alamat" class="field-label">Alamat / patokan</label>
-                    <input id="ruas-alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Dikosongkan: sama dengan ruas jalan">
+                    <input id="ruas-alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Terisi dari peta, atau ketik sendiri">
                     <p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p>
                 </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -203,11 +203,11 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
         form: { desa_id: '', sumber_dana_id: '', kewenangan: '', alamat: '', ruas_jalan: '', tahun_anggaran: '', tanggal_pasang: '', status: 'baik' },
         lookups: { desa: [], sumberDana: [] },
         points: [], markers: {}, nextId: 1, map: null, selectedId: null,
-        // Desa data awal yang terisi otomatis dari peta; selama belum diubah petugas, titik di desa lain diberi data sendiri.
-        desaOtomatis: '',
+        // Alamat dan desa data awal yang terisi otomatis dari peta; selama belum diubah petugas, titik di jalan/desa lain diberi data sendiri.
+        otomatis: { alamat: '', desa_id: '' },
         saving: false, locating: false, error: '', lookupError: '', locationError: '', fieldErrors: {},
         async init() {
-            this.$watch('form.desa_id', (id) => this.focusOnDesa(id));
+            this.$watch('form.desa_id', (id) => { this.locationError = ''; this.focusOnDesa(id); });
             this.$watch('jenis', () => { this.locationError = ''; });
             this.$watch('selectedId', () => this.refreshIcons());
             const [desa, sumber] = await Promise.all([
@@ -237,7 +237,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
         summary(point) {
             const data = this.effective(point);
             const desa = this.lookups.desa.find((item) => String(item.id) === String(data.desa_id))?.desa;
-            return [data.alamat || 'Ruas jalan belum diisi', desa, data.status].filter(Boolean).join(' · ');
+            return [data.alamat || 'Alamat belum diisi', desa, data.status].filter(Boolean).join(' · ');
         },
         initMap() {
             if (this.map || !window.Leaflet) return;
@@ -263,7 +263,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             }
             this.locationError = '';
             delete this.fieldErrors.titik;
-            const point = { id: this.nextId++, jenis: this.jenis, kategori: this.kategori[this.jenis] || null, latitude: lat.toFixed(6), longitude: lng.toFixed(6), data: kosong(), fotoUrl: '', dekat: [], desaOtomatis: '' };
+            const point = { id: this.nextId++, jenis: this.jenis, kategori: this.kategori[this.jenis] || null, latitude: lat.toFixed(6), longitude: lng.toFixed(6), data: kosong(), fotoUrl: '', dekat: [], otomatis: { alamat: '', desa_id: '' } };
             this.points.push(point);
             const marker = window.Leaflet.marker([lat, lng], { icon: this.icon(point, this.points.length), title: this.labelOf(point.jenis), draggable: true }).addTo(this.map);
             marker.on('click', () => this.select(point.id));
@@ -279,7 +279,7 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             this.markers[point.id] = marker;
             this.isiDariPeta(point.id);
         },
-        /** Desa titik ini dari OpenStreetMap: mengisi data awal yang kosong, atau data titik bila desanya lain. Ruas jalan diketik petugas. */
+        /** Alamat (nama jalan) dan desa titik ini dari OpenStreetMap: mengisi data awal yang kosong, atau data titik bila berbeda. Ruas jalan diketik petugas. */
         async isiDariPeta(id) {
             let point = this.points.find((item) => item.id === id);
             if (!point) return;
@@ -290,17 +290,19 @@ function ruasJalan(jenisAset, jenisAwal, maxPoints, maxFoto) {
             const hasil = await window.cariNamaJalan(point.latitude, point.longitude);
             point = this.points.find((item) => item.id === id);
             if (!point) return;
-            const desa = hasil?.desa_id ? String(hasil.desa_id) : '';
-            // Desa titik yang dipilih petugas tidak pernah ditimpa.
-            if (!desa || (point.data.desa_id && point.data.desa_id !== point.desaOtomatis)) return;
-            if (!this.form.desa_id) {
-                this.form.desa_id = desa;
-                this.desaOtomatis = desa;
+            this.terapkanOtomatis(point, 'alamat', hasil?.nama_jalan || '');
+            this.terapkanOtomatis(point, 'desa_id', hasil?.desa_id ? String(hasil.desa_id) : '');
+            if (!this.effective(point).desa_id) this.locationError = 'Desa titik ini tidak terbaca di peta. Pilih desanya sendiri.';
+        },
+        terapkanOtomatis(point, field, value) {
+            // Isian titik yang diketik petugas tidak pernah ditimpa.
+            if (!value || (point.data[field] && point.data[field] !== point.otomatis[field])) return;
+            if (!this.form[field]) {
+                this.form[field] = this.otomatis[field] = value;
                 return;
             }
-            const dataAwalOtomatis = String(this.form.desa_id) === this.desaOtomatis;
-            point.desaOtomatis = dataAwalOtomatis && desa !== this.desaOtomatis ? desa : '';
-            point.data.desa_id = point.desaOtomatis;
+            const dataAwalOtomatis = String(this.form[field]) === this.otomatis[field];
+            point.data[field] = point.otomatis[field] = dataAwalOtomatis && value !== this.otomatis[field] ? value : '';
         },
         async setFoto(point, event) {
             const file = event.target.files?.[0];
