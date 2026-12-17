@@ -51,4 +51,23 @@ class RuasJalanAsetTest extends TestCase
 
         $this->assertDatabaseHas('rambu', ['id' => $id, 'alamat' => 'Depan SD', 'ruas_jalan' => null, 'kewenangan' => null, 'tahun_anggaran' => null]);
     }
+
+    public function test_ruas_jalan_copied_from_alamat_is_cleared_but_typed_names_are_kept(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'operator']), 'web');
+        Kecamatan::create(['kode' => '01', 'kecamatan' => 'Mirit']);
+        $desa = Desa::create(['kd_kec' => '01', 'kd_desa' => '001', 'desa' => 'Mirit']);
+        $simpan = fn (string $alamat, string $ruas): int => $this->postJson('/assets/rambu', ['jenis_rambu' => KategoriAset::namaUntuk('rambu')[0] ?? 'Rambu peringatan', 'desa_id' => $desa->id, 'alamat' => $alamat, 'ruas_jalan' => $ruas])->assertCreated()->json('id');
+
+        $salinan = [$simpan('Jl. Pupus/Timur SD Adikarso 2', 'Jalan Pupus'), $simpan('DAENDELS', 'Jalan Daendels')];
+        $diketik = $simpan('Jalan Pupus', 'Ruas Kebumen-Petanahan');
+
+        (require database_path('migrations/2026_12_17_084500_clear_ruas_jalan_copied_from_alamat.php'))->up();
+
+        foreach ($salinan as $id) {
+            $this->assertDatabaseHas('rambu', ['id' => $id, 'ruas_jalan' => null]);
+        }
+        $this->assertDatabaseHas('rambu', ['id' => $salinan[0], 'alamat' => 'Jl. Pupus/Timur SD Adikarso 2']);
+        $this->assertDatabaseHas('rambu', ['id' => $diketik, 'ruas_jalan' => 'Ruas Kebumen-Petanahan']);
+    }
 }
