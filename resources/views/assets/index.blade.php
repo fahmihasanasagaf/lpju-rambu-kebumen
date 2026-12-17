@@ -3,29 +3,25 @@
 @section('page-title', 'Data Aset')
 @section('content')
 {{-- Semua jenis aset dalam satu daftar; tab jenis aset membuka daftar khusus jenis itu. --}}
-@php($menu = 'absolute z-40 mt-2 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-white py-1 shadow-lg')
-@php($menuItem = 'block w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60')
 <div x-data="assetIndex()" x-init="init()" x-cloak>
-    <x-page-header eyebrow="Cari, tambah, dan perbaiki data aset di sini" title="Data Aset">
+    <x-page-header eyebrow="Cari, tambah, dan perbaiki data aset di sini" title="Data Aset" />
+
+    <nav class="dash-shortcuts mb-6" aria-label="Pekerjaan data aset">
         <div x-data="{ buka: false }" @click.outside="buka = false" @keydown.escape="buka = false" class="relative">
-            <x-button @click="buka = !buka" ::aria-expanded="buka.toString()" ::disabled="mengunduh" class="bg-white disabled:opacity-60"><span x-text="mengunduh ? 'Menyiapkan Excel...' : 'Excel & stiker QR ▾'">Excel &amp; stiker QR ▾</span></x-button>
-            <div x-show="buka" x-transition @click="buka = false" class="{{ $menu }} left-0 sm:left-auto sm:right-0">
-                <button type="button" @click="unduhExcel()" :disabled="!total" class="{{ $menuItem }}">Unduh data ke Excel</button>
-                <a href="{{ route('assets.import.create') }}" class="{{ $menuItem }}">Import dari Excel</a>
-                <a :href="`{{ route('assets.stiker') }}?${new URLSearchParams(Object.entries(filterAktif()).filter(([, value]) => value))}`" target="_blank" class="{{ $menuItem }}">Cetak stiker QR</a>
-            </div>
-        </div>
-        <x-button href="{{ route('assets.ambil-titik') }}" class="bg-white">Ambil titik</x-button>
-        <x-button href="{{ route('assets.ruas-jalan.create') }}" class="bg-white">+ Per ruas jalan</x-button>
-        <div x-data="{ buka: false }" @click.outside="buka = false" @keydown.escape="buka = false" class="relative">
-            <x-button variant="primary" @click="buka = !buka" ::aria-expanded="buka.toString()">+ Tambah aset ▾</x-button>
-            <div x-show="buka" x-transition class="{{ $menu }} right-0">
+            <x-pintasan icon="tambah" judul="Tambah aset" ket="Satu aset baru" @click="buka = !buka" ::aria-expanded="buka.toString()" />
+            <div x-show="buka" x-transition class="absolute left-0 z-40 mt-2 w-60 rounded-xl border border-border bg-white py-1 shadow-lg">
+                <p class="px-4 py-2 text-xs font-semibold text-slate-500">Aset apa yang ditambah?</p>
                 @foreach ($tambah as $pilihan)
-                    <a href="{{ $pilihan['url'] }}" class="{{ $menuItem }}">{{ $pilihan['label'] }}</a>
+                    <a href="{{ $pilihan['url'] }}" class="block px-4 py-2.5 text-sm font-medium text-navy-900 hover:bg-slate-50">{{ $pilihan['label'] }}</a>
                 @endforeach
             </div>
         </div>
-    </x-page-header>
+        <x-pintasan icon="ruas" judul="Tambah per ruas jalan" ket="Banyak titik, satu jalan" href="{{ route('assets.ruas-jalan.create') }}" />
+        <x-pintasan icon="titik" judul="Ambil titik" ket="Isi lokasi yang kosong" href="{{ route('assets.ambil-titik') }}" />
+        <x-pintasan icon="stiker" judul="Cetak stiker QR" ket="Sesuai daftar di bawah" ::href="`{{ route('assets.stiker') }}?${new URLSearchParams(Object.entries(filterAktif()).filter(([, value]) => value))}`" target="_blank" />
+        <x-pintasan icon="unduh" judul="Unduh ke Excel" ket="Sesuai daftar di bawah" @click="unduhExcel()" ::disabled="!total || mengunduh" ::aria-busy="mengunduh.toString()" />
+        <x-pintasan icon="unggah" judul="Masukkan dari Excel" ket="Banyak aset sekaligus" href="{{ route('assets.import.create') }}" />
+    </nav>
 
     <x-asset-type-select current="semua" />
 
@@ -35,24 +31,18 @@
                 <label for="search" class="field-label">Cari aset</label>
                 <input id="search" x-model="search" type="search" class="field-input" placeholder="Ketik kode, alamat, ruas jalan, desa, atau kecamatan">
             </div>
-            <div class="lg:w-48">
-                <label for="status-filter" class="field-label">Status</label>
+            <x-button x-show="adaFilter" @click="hapusFilter()" class="min-h-11">Tampilkan semua lagi</x-button>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
+            <div>
+                <label for="status-filter" class="field-label">Kondisi</label>
                 <select id="status-filter" x-model="filters.status" class="field-input">
-                    <option value="">Semua status</option>
+                    <option value="">Semua kondisi</option>
                     <option value="baik">Baik</option>
                     <option value="rusak">Rusak</option>
                     <option value="perbaikan">Perbaikan</option>
                 </select>
             </div>
-            <div class="flex flex-wrap gap-2">
-                <x-button @click="panel = panel === 'filter' ? '' : 'filter'" ::aria-expanded="(panel === 'filter').toString()" class="min-h-11" ::class="panel === 'filter' && 'bg-slate-100'"><span x-text="jumlahFilterLain ? `Filter lain (${jumlahFilterLain})` : 'Filter lain'">Filter lain</span></x-button>
-                @if (auth()->user()?->role === 'admin')
-                    <x-button @click="panel = panel === 'kewenangan' ? '' : 'kewenangan'" ::aria-expanded="(panel === 'kewenangan').toString()" class="min-h-11" ::class="panel === 'kewenangan' && 'bg-slate-100'">Atur kewenangan</x-button>
-                @endif
-                <x-button variant="link" x-show="adaFilter" @click="hapusFilter()" class="min-h-11">Hapus filter</x-button>
-            </div>
-        </div>
-        <div x-show="panel === 'filter'" class="mt-4 grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-2 xl:grid-cols-4">
             <div>
                 <label for="point-filter" class="field-label">Titik di peta</label>
                 <select id="point-filter" x-model="filters.titik" class="field-input">
@@ -61,7 +51,6 @@
                     <option value="ada">Sudah ada titik</option>
                 </select>
             </div>
-            <x-kewenangan-select id="kewenangan-filter" model="filters.kewenangan" kosong="Semua kewenangan" :belum-diisi="true" />
             <div>
                 <label for="ruas-filter" class="field-label">Ruas jalan</label>
                 <select id="ruas-filter" x-model="filters.ruas" class="field-input">
@@ -77,14 +66,18 @@
                     <option value="kosong">Belum ada foto</option>
                 </select>
             </div>
+            <x-kewenangan-select id="kewenangan-filter" model="filters.kewenangan" kosong="Semua" :belum-diisi="true" />
         </div>
         @if (auth()->user()?->role === 'admin')
             {{-- Isi kewenangan banyak aset sekaligus: saring dulu (misalnya cari nama ruas jalan), lalu terapkan ke semua hasilnya. --}}
-            <div x-show="panel === 'kewenangan'" class="mt-4 border-t border-border pt-4">
-                <p class="text-sm text-slate-600">Cari atau saring dulu asetnya, lalu pilih kewenangan. Semua aset yang tampil di daftar akan ikut berubah.</p>
-                <div class="mt-3 flex flex-wrap items-end gap-3">
-                    <x-kewenangan-select id="kewenangan-baru" model="kewenanganBaru" kosong="Pilih kewenangan" class="w-full sm:w-56" />
-                    <x-button @click="aturKewenangan()" ::disabled="!kewenanganBaru || !total || mengatur" class="min-h-11 disabled:opacity-60" x-text="mengatur ? 'Menyimpan...' : `Terapkan ke ${total.toLocaleString('id-ID')} aset`"></x-button>
+            <div class="mt-4 border-t border-border pt-3">
+                <button type="button" @click="aturBuka = !aturBuka" :aria-expanded="aturBuka.toString()" class="text-sm font-semibold text-teal-700 hover:underline">Isi kewenangan banyak aset sekaligus</button>
+                <div x-show="aturBuka" class="mt-3">
+                    <p class="text-sm text-slate-600">Cari atau saring dulu asetnya, lalu pilih kewenangan. Semua aset yang tampil di daftar akan ikut berubah.</p>
+                    <div class="mt-3 flex flex-wrap items-end gap-3">
+                        <x-kewenangan-select id="kewenangan-baru" model="kewenanganBaru" kosong="Pilih kewenangan" class="w-full sm:w-56" />
+                        <x-button @click="aturKewenangan()" ::disabled="!kewenanganBaru || !total || mengatur" class="min-h-11 disabled:opacity-60" x-text="mengatur ? 'Menyimpan...' : `Terapkan ke ${total.toLocaleString('id-ID')} aset`"></x-button>
+                    </div>
                 </div>
             </div>
         @endif
@@ -105,7 +98,7 @@
         <div class="overflow-x-auto">
             <table class="data-table w-full min-w-[1000px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
-                    <tr><th class="px-5 py-3">Kode</th><th class="px-5 py-3">Jenis aset</th><th class="px-5 py-3">Kategori</th><th class="px-5 py-3">Lokasi</th><th class="px-5 py-3">Kecamatan</th><th class="px-5 py-3">Kewenangan</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Aksi</th></tr>
+                    <tr><th class="px-5 py-3">Kode</th><th class="px-5 py-3">Jenis aset</th><th class="px-5 py-3">Kategori</th><th class="px-5 py-3">Lokasi</th><th class="px-5 py-3">Kecamatan</th><th class="px-5 py-3">Kewenangan</th><th class="px-5 py-3">Kondisi</th><th class="px-5 py-3 text-right">Aksi</th></tr>
                 </thead>
                 <tbody class="divide-y divide-border">
                     <template x-for="item in assets" :key="`${item.jenis}-${item.kode}`">
@@ -136,16 +129,14 @@
 <script>
 function assetIndex() {
     return {
-        assets: [], loading: true, error: '', notice: '', panel: '', kewenanganBaru: '', mengatur: false, mengunduh: false, search: '', filters: { status: '', titik: '', kewenangan: '', ruas: '', foto: '' },
+        assets: [], loading: true, error: '', notice: '', aturBuka: false, kewenanganBaru: '', mengatur: false, mengunduh: false, search: '', filters: { status: '', titik: '', kewenangan: '', ruas: '', foto: '' },
         page: 1, perPage: 15, total: 0, lastPage: 1, debounce: null,
         get rangeLabel() {
             if (!this.total) return 'Tidak ada aset';
             const from = (this.page - 1) * this.perPage + 1;
             return `Menampilkan ${from}–${Math.min(this.page * this.perPage, this.total)} dari ${this.total.toLocaleString('id-ID')} aset`;
         },
-        /** Filter di panel "Filter lain" yang sedang dipakai (status punya kolom sendiri). */
-        get jumlahFilterLain() { return ['titik', 'kewenangan', 'ruas', 'foto'].filter((key) => this.filters[key]).length; },
-        get adaFilter() { return Boolean(this.search || this.filters.status || this.jumlahFilterLain); },
+        get adaFilter() { return Boolean(this.search || Object.values(this.filters).some(Boolean)); },
         hapusFilter() {
             this.search = '';
             Object.keys(this.filters).forEach((key) => { this.filters[key] = ''; });
@@ -155,7 +146,6 @@ function assetIndex() {
             const query = new URLSearchParams(location.search);
             this.search = query.get('search') || '';
             Object.keys(this.filters).forEach((key) => { this.filters[key] = query.get(key) || ''; });
-            if (this.jumlahFilterLain) this.panel = 'filter';
             await this.load();
             this.$watch('search', () => {
                 clearTimeout(this.debounce);
