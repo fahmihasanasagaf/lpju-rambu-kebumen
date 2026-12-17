@@ -52,4 +52,21 @@ class NamaJalanTest extends TestCase
         $this->getJson('/referensi/nama-jalan?lat=-7.73&lng=109.52')->assertOk()->assertJsonPath('nama_jalan', null);
         Http::assertSentCount(2);
     }
+
+    public function test_village_comes_from_official_boundaries_when_openstreetmap_has_none(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'operator']), 'web');
+        Kecamatan::create(['kode' => '12', 'kecamatan' => 'Kebumen']);
+        $kutosari = Desa::create(['kd_kec' => '12', 'kd_desa' => '2025', 'desa' => 'Kutosari']);
+        Http::fakeSequence('nominatim.openstreetmap.org/*')
+            ->push(['address' => ['road' => 'Jalan Pierre Tendean', 'city' => 'Kebumen']])
+            ->push('Server error', 500)
+            ->push(['address' => ['road' => 'Jalan Raya', 'city' => 'Purworejo']]);
+
+        $this->getJson('/referensi/nama-jalan?lat=-7.6676&lng=109.649')
+            ->assertOk()->assertExactJson(['nama_jalan' => 'Jalan Pierre Tendean', 'desa_id' => $kutosari->id, 'desa' => 'Kutosari']);
+        // Desa tetap terisi saat OpenStreetMap tidak menjawab, dan kosong di luar Kebumen.
+        $this->getJson('/referensi/nama-jalan?lat=-7.6678&lng=109.6492')->assertOk()->assertExactJson(['nama_jalan' => null, 'desa_id' => $kutosari->id, 'desa' => 'Kutosari']);
+        $this->getJson('/referensi/nama-jalan?lat=-7.71&lng=110.01')->assertOk()->assertExactJson(['nama_jalan' => 'Jalan Raya', 'desa_id' => null, 'desa' => null]);
+    }
 }
