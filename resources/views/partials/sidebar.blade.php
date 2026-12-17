@@ -35,7 +35,8 @@
             <svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16M8 6v12" /></svg>
             Data Aset
         </a>
-        <a x-show="['admin', 'operator'].includes($store.auth.role)" href="{{ route('complaints.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 transition-colors hover:bg-navy-800 hover:text-white"><span aria-hidden="true">!</span>Aduan</a>
+        <a x-show="['admin', 'operator'].includes($store.auth.role)" href="{{ route('complaints.index') }}" class="flex min-h-11 items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-sm text-slate-300 transition-colors hover:bg-navy-800 hover:text-white"><svg class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4m0 3.5v.01M5 4h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-6l-4 3v-3H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" /></svg>
+            Aduan</a>
         @if (! $isAdmin)
         @include('partials.sidebar-dropdown', $reportMenu)
         @endif

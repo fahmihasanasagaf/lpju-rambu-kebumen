@@ -1,5 +1,5 @@
 {{--
-    Pilihan jenis aset di kanan judul halaman Data Aset; memilih jenis lain membuka daftarnya.
+    Tab jenis aset di bawah judul halaman Data Aset; memilih jenis lain membuka daftarnya.
 
     <x-asset-type-select current="lpju" />   jenis tambahan: current="lain-{id}", daftar semua jenis: current="semua"
 --}}
@@ -22,12 +22,13 @@
 
 @php
     // Jenis bawaan membuka /assets/{jenis}; jenis tambahan dari Master data membuka /assets/lain/{id}.
-    $pilihanJenis = collect([['value' => 'semua', 'label' => 'Semua jenis aset', 'url' => route('assets.index')]])
+    $pilihanJenis = collect([['value' => 'semua', 'label' => 'Semua', 'url' => route('assets.index')]])
         ->concat(collect(config('aset.label'))->map(fn ($label, $key) => ['value' => $key, 'label' => $label, 'url' => "/assets/{$key}"])->values())
         ->concat(\App\Models\JenisAset::orderBy('nama')->get()->map(fn ($jenis) => ['value' => "lain-{$jenis->id}", 'label' => $jenis->nama, 'url' => route('assets.lain.index', $jenis)]));
 @endphp
-<div x-data="{ jenisAset: @js($current), pilihanJenis: @js($pilihanJenis) }"
-     x-init="$watch('jenisAset', (jenis) => { const pilihan = pilihanJenis.find((item) => item.value === jenis); if (pilihan && jenis !== @js($current)) window.location.href = pilihan.url; })"
-     class="relative z-30 w-full sm:w-52">
-    <x-searchable-select id="jenis-aset" label="Jenis aset" model="jenisAset" options="pilihanJenis" placeholder="Pilih jenis aset..." :clearable="false" />
-</div>
+<nav class="mb-4 flex gap-2 overflow-x-auto pb-1" aria-label="Jenis aset">
+    @foreach ($pilihanJenis as $pilihan)
+        <a href="{{ $pilihan['url'] }}" @if ($pilihan['value'] === $current) aria-current="page" @endif
+           class="inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition-colors {{ $pilihan['value'] === $current ? 'border-navy-900 bg-navy-900 text-white' : 'border-border bg-white text-slate-700 hover:bg-slate-100' }}">{{ $pilihan['label'] }}</a>
+    @endforeach
+</nav>

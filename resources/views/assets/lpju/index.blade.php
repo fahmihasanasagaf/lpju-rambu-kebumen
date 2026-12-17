@@ -5,20 +5,21 @@
 {{-- Dipakai LPJU dan APIL: $jenis berisi key, label, dan nama dari controller Web. --}}
 <div x-data="lpjuIndex(@js($jenis))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Inventaris {{ $jenis['nama'] }}" title="Data {{ $jenis['label'] }}">
-        <x-asset-type-select :current="$jenis['key']" />
         <x-button href="{{ route('assets.import.create') }}">Import Excel</x-button>
         <x-button href="{{ route('assets.ambil-titik', ['jenis' => $jenis['key']]) }}">Ambil titik</x-button>
         <x-button href="{{ route('assets.ruas-jalan.create', ['jenis' => $jenis['key']]) }}">+ Per ruas jalan</x-button>
         <x-button variant="primary" href="{{ route('assets.'.$jenis['key'].'.create') }}">+ Tambah {{ $jenis['label'] }}</x-button>
     </x-page-header>
 
+    <x-asset-type-select :current="$jenis['key']" />
+
     <x-alert type="success" message="notice" class="mb-4" />
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
         <div class="grid grid-cols-1 gap-3 md:grid-cols-3 xl:grid-cols-5">
             <div>
-                <label for="search" class="field-label">Cari alamat, kecamatan, atau kode</label>
-                <input id="search" x-model="search" type="search" class="field-input" placeholder="{{ $jenis['label'] }}-0001 atau nama jalan">
+                <label for="search" class="field-label">Cari aset</label>
+                <input id="search" x-model="search" type="search" class="field-input" placeholder="Kode, alamat, atau kecamatan">
             </div>
             <div>
                 <label for="status-filter" class="field-label">Status</label>
@@ -66,18 +67,18 @@
                 <tbody class="divide-y divide-border">
                     <template x-for="item in assets" :key="item.id">
                         <tr class="hover:bg-slate-50">
-                            <td class="px-5 py-4 font-semibold text-navy-900" x-text="code(item)"></td>
+                            <td class="whitespace-nowrap px-5 py-4 font-semibold text-navy-900" x-text="code(item)"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.{{ \App\Models\KategoriAset::KOLOM[$jenis['key']] }} || '-'"></td>
                             <td class="max-w-xs px-5 py-4 text-slate-600"><span x-text="item.alamat || '-'"></span><p x-show="item.ruas_jalan" class="mt-0.5 text-xs text-slate-500" x-text="item.ruas_jalan"></p></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.desa?.kecamatan?.kecamatan || item.desa?.kec_dtks || '-'"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="@js(config('aset.kewenangan'))[item.kewenangan] || '-'"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.tahun_anggaran || '-'"></td>
-                            <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="statusClass(item.status)" x-text="item.status || '-'"></span></td>
+                            <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium capitalize" :class="statusClass(item.status)" x-text="item.status || '-'"></span></td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
-                                    <x-button variant="link" ::href="`/assets/${jenis.key}/${item.id}`">Detail</x-button>
-                                    <x-button variant="link" ::href="`/assets/${jenis.key}/${item.id}/edit`">Edit</x-button>
-                                    <x-button variant="link-danger" x-show="$store.auth.role === 'admin'" @click="remove(item)">Hapus</x-button>
+                                    <x-button icon="detail" ::href="`/assets/${jenis.key}/${item.id}`">Detail</x-button>
+                                    <x-button icon="edit" ::href="`/assets/${jenis.key}/${item.id}/edit`">Edit</x-button>
+                                    <x-button icon="hapus" x-show="$store.auth.role === 'admin'" @click="remove(item)">Hapus</x-button>
                                 </div>
                             </td>
                         </tr>

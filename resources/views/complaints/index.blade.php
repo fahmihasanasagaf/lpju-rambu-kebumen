@@ -36,7 +36,7 @@
                             <td class="px-5 py-4 text-slate-600" x-text="item.alamat_kejadian || item.aset?.alamat || '-'"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.tanggal_aduan || '-'"></td>
                             <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="statusClass(item.status_aduan)" x-text="item.status_aduan"></span></td>
-                            <td class="px-5 py-4 text-right"><x-button variant="link" ::href="`{{ url('/complaints') }}/${item.id}`">Detail</x-button></td>
+                            <td class="px-5 py-4 text-right"><x-button icon="detail" ::href="`{{ url('/complaints') }}/${item.id}`">Detail</x-button></td>
                         </tr>
                     </template>
                 </tbody>

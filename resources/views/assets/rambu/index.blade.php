@@ -4,20 +4,21 @@
 @section('content')
 <div x-data="rambuIndex()" x-init="init()" x-cloak>
     <x-page-header eyebrow="Inventaris rambu lalu lintas" title="Data Rambu">
-        <x-asset-type-select current="rambu" />
         <x-button href="{{ route('assets.import.create') }}">Import Excel</x-button>
         <x-button href="{{ route('assets.ambil-titik', ['jenis' => 'rambu']) }}">Ambil titik</x-button>
         <x-button href="{{ route('assets.ruas-jalan.create', ['jenis' => 'rambu']) }}">+ Per ruas jalan</x-button>
         <x-button variant="primary" href="{{ route('assets.rambu.create') }}">+ Tambah Rambu</x-button>
     </x-page-header>
 
+    <x-asset-type-select current="rambu" />
+
     <x-alert type="success" message="notice" class="mb-4" />
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
         <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div>
-                <label for="rambu-search" class="field-label">Cari kode, alamat, kecamatan, jenis</label>
-                <input id="rambu-search" x-model="search" type="search" class="field-input">
+                <label for="rambu-search" class="field-label">Cari aset</label>
+                <input id="rambu-search" x-model="search" type="search" class="field-input" placeholder="Kode, alamat, kecamatan, atau jenis">
             </div>
             <div>
                 <label for="rambu-status" class="field-label">Status</label>
@@ -66,7 +67,7 @@
                 <tbody class="divide-y divide-border">
                     <template x-for="item in assets" :key="item.id">
                         <tr class="hover:bg-slate-50">
-                            <td class="px-5 py-4 font-semibold text-navy-900" x-text="code(item)"></td>
+                            <td class="whitespace-nowrap px-5 py-4 font-semibold text-navy-900" x-text="code(item)"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.jenis_rambu"></td>
                             <td class="px-5 py-4 text-slate-600"><span x-text="item.alamat"></span><p x-show="item.ruas_jalan" class="mt-0.5 text-xs text-slate-500" x-text="item.ruas_jalan"></p></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.desa?.kecamatan?.kecamatan || item.desa?.kec_dtks || '-'"></td>
@@ -75,9 +76,9 @@
                             <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs" :class="statusClass(item.status)" x-text="item.status"></span></td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
-                                    <x-button variant="link" ::href="`/assets/rambu/${item.id}`">Detail</x-button>
-                                    <x-button variant="link" ::href="`/assets/rambu/${item.id}/edit`">Edit</x-button>
-                                    <x-button variant="link-danger" x-show="$store.auth.role === 'admin'" @click="remove(item)">Hapus</x-button>
+                                    <x-button icon="detail" ::href="`/assets/rambu/${item.id}`">Detail</x-button>
+                                    <x-button icon="edit" ::href="`/assets/rambu/${item.id}/edit`">Edit</x-button>
+                                    <x-button icon="hapus" x-show="$store.auth.role === 'admin'" @click="remove(item)">Hapus</x-button>
                                 </div>
                             </td>
                         </tr>

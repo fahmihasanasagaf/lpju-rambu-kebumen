@@ -35,7 +35,7 @@ class AssetListTest extends TestCase
         Rambu::create([...$data, 'desa_id' => $lainnya->id, 'qr_code' => 'RAMBU-0001', 'jenis_rambu' => 'Peringatan', 'status' => 'rusak']);
         $aset = AsetLain::create([...$data, 'desa_id' => $desa->id, 'jenis_aset_id' => $marka->id, 'kewenangan' => 'provinsi']);
 
-        $this->actingAs($operator, 'web')->get('/assets')->assertOk()->assertSee('Semua jenis aset')->assertSee(route('assets.lain.create', $marka), false);
+        $this->actingAs($operator, 'web')->get('/assets')->assertOk()->assertSee(route('assets.lain.index', $marka), false)->assertSee(route('assets.lain.create', $marka), false);
         $this->get('/dashboard')->assertSee(route('assets.index'), false);
 
         $this->getJson('/assets/data')->assertOk()->assertJsonPath('total', 3)

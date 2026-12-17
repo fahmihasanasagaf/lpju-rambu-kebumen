@@ -5,18 +5,19 @@
 {{-- Jenis aset tambahan dari Master data: daftar berhalaman, tanpa detail QR/aduan. --}}
 <div x-data="asetLainIndex(@js(['id' => $jenisAset->id, 'nama' => $jenisAset->nama]))" x-init="init()" x-cloak>
     <x-page-header eyebrow="Jenis aset tambahan" title="Data {{ $jenisAset->nama }}">
-        <x-asset-type-select :current="'lain-'.$jenisAset->id" />
         <x-button href="{{ route('assets.ruas-jalan.create', ['jenis' => 'lain-'.$jenisAset->id]) }}">+ Per ruas jalan</x-button>
         <x-button variant="primary" href="{{ route('assets.lain.create', $jenisAset) }}">+ Tambah {{ $jenisAset->nama }}</x-button>
     </x-page-header>
+
+    <x-asset-type-select :current="'lain-'.$jenisAset->id" />
 
     <x-alert type="success" message="notice" class="mb-4" />
 
     <section class="rounded-2xl border border-border bg-white p-4 shadow-sm">
         <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
             <div>
-                <label for="search" class="field-label">Cari alamat, desa, atau kecamatan</label>
-                <input id="search" x-model="search" type="search" class="field-input" placeholder="Nama jalan atau desa">
+                <label for="search" class="field-label">Cari aset</label>
+                <input id="search" x-model="search" type="search" class="field-input" placeholder="Alamat, desa, atau kecamatan">
             </div>
             <div>
                 <label for="status-filter" class="field-label">Status</label>
@@ -57,7 +58,7 @@
                 <tbody class="divide-y divide-border">
                     <template x-for="item in assets" :key="item.id">
                         <tr class="hover:bg-slate-50">
-                            <td class="px-5 py-4 font-semibold text-navy-900" x-text="item.kode"></td>
+                            <td class="whitespace-nowrap px-5 py-4 font-semibold text-navy-900" x-text="item.kode"></td>
                             <td class="max-w-xs px-5 py-4 text-slate-600"><span x-text="item.alamat || '-'"></span><p x-show="item.ruas_jalan" class="mt-0.5 text-xs text-slate-500" x-text="item.ruas_jalan"></p></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.desa?.desa || '-'"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="item.desa?.kecamatan?.kecamatan || '-'"></td>
@@ -66,8 +67,8 @@
                             <td class="px-5 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="item.status === 'baik' ? 'bg-teal-100 text-teal-800' : item.status === 'rusak' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'" x-text="item.status"></span></td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
-                                    <x-button variant="link" ::href="`/assets/lain/${jenis.id}/${item.id}/edit`">Edit</x-button>
-                                    <x-button variant="link-danger" x-show="$store.auth.role === 'admin'" @click="remove(item)">Hapus</x-button>
+                                    <x-button icon="edit" ::href="`/assets/lain/${jenis.id}/${item.id}/edit`">Edit</x-button>
+                                    <x-button icon="hapus" x-show="$store.auth.role === 'admin'" @click="remove(item)">Hapus</x-button>
                                 </div>
                             </td>
                         </tr>

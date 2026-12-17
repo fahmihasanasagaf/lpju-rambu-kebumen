@@ -27,11 +27,11 @@
                             <td class="px-5 py-4 font-medium text-slate-700" x-text="user.username"></td>
                             <td class="px-5 py-4 text-slate-600" x-text="user.email"></td>
                             <td class="px-5 py-4"><span class="rounded-full bg-teal-100 px-2.5 py-1 text-xs font-medium uppercase text-teal-800" x-text="user.role"></span></td>
-                            <td class="px-5 py-4 text-right">
+                            <td class="px-5 py-4"><div class="flex items-center justify-end gap-2">
                                 <x-button variant="link" x-show="isMe(user)" href="{{ route('account.password') }}">Ubah kata sandi</x-button>
                                 <x-button variant="link" x-show="!isMe(user)" @click="openReset(user)">Reset sandi</x-button>
-                                <x-button variant="link" x-show="!isMe(user)" @click="remove(user)" class="ml-2 text-red-600">Hapus</x-button>
-                            </td>
+                                <x-button icon="hapus" x-show="!isMe(user)" @click="remove(user)">Hapus</x-button>
+                            </div></td>
                         </tr>
                     </template>
                 </tbody>

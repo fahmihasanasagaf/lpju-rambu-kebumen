@@ -82,7 +82,7 @@
         @if ($clearable)
             <button type="button" x-show="value" @click="clear()" class="desa-clear" aria-label="Hapus pilihan {{ strtolower($label) }}">Hapus</button>
         @endif
-        <button type="button" @click="open ? close() : show()" class="desa-toggle" aria-label="Buka pilihan {{ strtolower($label) }}" :aria-expanded="open.toString()">⌄</button>
+        <button type="button" @click="open ? close() : show()" class="desa-toggle" aria-label="Buka pilihan {{ strtolower($label) }}" :aria-expanded="open.toString()"><svg class="mx-auto h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></button>
     </div>
     <div x-cloak x-show="open" id="{{ $id }}-options" role="listbox" class="desa-options">
         <template x-for="(item, index) in matches" :key="item.value">

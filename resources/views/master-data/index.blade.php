@@ -37,8 +37,8 @@
                             <td class="px-5 py-3.5 text-right">
                                 <span x-show="row.bawaan" class="text-xs text-slate-400">Bawaan</span>
                                 <div x-show="!row.bawaan" class="flex justify-end gap-3">
-                                    <x-button variant="link" @click="openEdit(row)">Ubah</x-button>
-                                    <x-button variant="link-danger" @click="remove(row)">Hapus</x-button>
+                                    <x-button icon="edit" @click="openEdit(row)">Ubah</x-button>
+                                    <x-button icon="hapus" @click="remove(row)">Hapus</x-button>
                                 </div>
                             </td>
                         </tr>
