@@ -117,7 +117,8 @@
                 map.__v_skip = true;
                 this.map = map;
                 this.fitToKebumen();
-                setTimeout(() => map.invalidateSize(), 100);
+                // Peta bisa sudah diganti sebelum waktunya tiba; peta yang dibuang tidak boleh diukur lagi.
+                setTimeout(() => this.map === map && map.invalidateSize(), 100);
             },
 
             // Peta dibuat saat panel masih x-cloak (ukuran 0x0). Leaflet harus
