@@ -44,6 +44,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(['message' => 'Berhasil logout']);
+        // Halaman panel yang tersimpan di cache browser dihapus agar tidak bisa dibuka lagi lewat tombol Back.
+        return response()->json(['message' => 'Berhasil logout'])->header('Clear-Site-Data', '"cache"');
     }
 }

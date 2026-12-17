@@ -84,6 +84,19 @@ axios.interceptors.response.use(
     },
 );
 
+// Tombol Back setelah keluar: browser menampilkan lagi halaman panel dari memorinya tanpa bertanya ke server.
+// Bila sudah ada logout sejak halaman ini dimuat, muat ulang agar server mengarahkan ke login.
+const waktuKeluar = () => {
+    try { return window.localStorage.getItem('lpju_waktu_keluar'); } catch { return null; }
+};
+const waktuKeluarSaatDimuat = waktuKeluar();
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted && window.authUser && waktuKeluar() !== waktuKeluarSaatDimuat) {
+        document.documentElement.style.visibility = 'hidden';
+        window.location.reload();
+    }
+});
+
 // Pengguna yang sedang masuk dikirim server lewat layout (window.authUser); null di halaman publik.
 Alpine.store('auth', {
     user: window.authUser ?? null,
@@ -92,6 +105,7 @@ Alpine.store('auth', {
         try {
             await axios.post('/logout');
         } catch { /* tetap kembali ke halaman login */ }
+        try { window.localStorage.setItem('lpju_waktu_keluar', String(Date.now())); } catch { /* storage can be unavailable in private browsing */ }
         window.location.href = '/login';
     },
 });

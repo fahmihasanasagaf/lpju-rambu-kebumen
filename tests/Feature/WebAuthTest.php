@@ -134,7 +134,8 @@ class WebAuthTest extends TestCase
         $this->postJson('/logout')->assertUnauthorized();
 
         $this->actingAs(User::factory()->create(['role' => 'operator']), 'web');
-        $this->postJson('/logout')->assertOk();
+        // Cache browser dikosongkan agar halaman panel tidak muncul lagi lewat tombol Back.
+        $this->postJson('/logout')->assertOk()->assertHeader('Clear-Site-Data', '"cache"');
         $this->assertGuest('web');
 
         // Satu container test mempertahankan instance guard, sedangkan
