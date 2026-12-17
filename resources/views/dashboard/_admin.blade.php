@@ -1,13 +1,4 @@
 @php
-    // Tombol besar "Mau melakukan apa?": ikon, judul, dan penjelasan singkat.
-    $pintasan = [
-        ['url' => route('complaints.index'), 'judul' => 'Tangani aduan', 'ket' => 'Lihat laporan warga', 'ikon' => 'M12 8v4m0 3.5v.01M5 4h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-6l-4 3v-3H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z'],
-        ['url' => route('assets.index'), 'judul' => 'Cari aset', 'ket' => 'Lihat atau ubah data', 'ikon' => 'm20 20-4.5-4.5M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z'],
-        ['url' => route('assets.ruas-jalan.create'), 'judul' => 'Tambah aset', 'ket' => 'Banyak titik, satu jalan', 'ikon' => 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Zm0-14.5v6m-3-3h6'],
-        ['url' => route('assets.ambil-titik'), 'judul' => 'Ambil titik', 'ket' => 'Isi lokasi yang kosong', 'ikon' => 'M12 2.5v3m0 13v3M2.5 12h3m13 0h3M18.5 12a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-4.5 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z'],
-        ['url' => route('reports.index'), 'judul' => 'Buat laporan', 'ket' => 'Unduh ke Excel', 'ikon' => 'M4 19V5m0 14h16M8 15V9m4 6V5m4 10v-4m4 4V7'],
-        ['url' => route('users.index'), 'judul' => 'Kelola petugas', 'ket' => 'Akun dan kata sandi', 'ikon' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-3v6m3-3h-6'],
-    ];
     // Jam aplikasi memakai UTC, sedangkan sapaan dan tanggal mengikuti waktu Kebumen (WIB).
     $sekarang = now('Asia/Jakarta');
     $salam = match (true) {
@@ -29,13 +20,12 @@
     <section aria-labelledby="pintasan-judul">
         <h3 id="pintasan-judul" class="dash-heading">Mau melakukan apa?</h3>
         <nav class="dash-shortcuts" aria-label="Pintasan">
-            @foreach ($pintasan as $item)
-                <a href="{{ $item['url'] }}" class="dash-shortcut">
-                    <span class="dash-shortcut__icon"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $item['ikon'] }}" /></svg></span>
-                    <span class="dash-shortcut__title">{{ $item['judul'] }}</span>
-                    <span class="dash-shortcut__hint">{{ $item['ket'] }}</span>
-                </a>
-            @endforeach
+            <x-pintasan icon="aduan" judul="Tangani aduan" ket="Lihat laporan warga" href="{{ route('complaints.index') }}" />
+            <x-pintasan icon="cari" judul="Cari aset" ket="Lihat atau ubah data" href="{{ route('assets.index') }}" />
+            <x-pintasan icon="ruas" judul="Tambah aset" ket="Banyak titik, satu jalan" href="{{ route('assets.ruas-jalan.create') }}" />
+            <x-pintasan icon="titik" judul="Ambil titik" ket="Isi lokasi yang kosong" href="{{ route('assets.ambil-titik') }}" />
+            <x-pintasan icon="laporan" judul="Buat laporan" ket="Unduh ke Excel" href="{{ route('reports.index') }}" />
+            <x-pintasan icon="petugas" judul="Kelola petugas" ket="Akun dan kata sandi" href="{{ route('users.index') }}" />
         </nav>
     </section>
 
@@ -47,26 +37,10 @@
     <section aria-labelledby="angka-judul">
         <h3 id="angka-judul" class="dash-heading">Keadaan sekarang <span>Klik kotaknya untuk melihat daftarnya</span></h3>
         <div class="admin-kpis">
-            <a href="{{ route('assets.index') }}" class="admin-kpi">
-                <p class="admin-kpi__label">Semua aset</p>
-                <p class="admin-kpi__value"><span x-show="!loading" x-text="number(totalAssets)"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
-                <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : conditionRows.map((row) => `${number(row.total)} ${row.label}`).join(', ')"></p>
-            </a>
-            <a href="{{ route('assets.index', ['status' => 'rusak']) }}" class="admin-kpi admin-kpi--critical">
-                <p class="admin-kpi__label">Aset rusak</p>
-                <p class="admin-kpi__value"><span x-show="!loading" x-text="number(brokenAssets)"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
-                <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : `${percent(brokenAssets, totalAssets)}% dari semua aset`"></p>
-            </a>
-            <a href="{{ route('complaints.index') }}" class="admin-kpi admin-kpi--warning">
-                <p class="admin-kpi__label">Aduan belum selesai</p>
-                <p class="admin-kpi__value"><span x-show="!loading" x-text="number(openComplaints)"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
-                <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : `${number(data.aduan.baru)} baru, ${number(data.aduan.dikonfirmasi)} dikonfirmasi, ${number(data.aduan.diproses)} diperbaiki`"></p>
-            </a>
-            <a href="{{ route('complaints.index') }}" class="admin-kpi admin-kpi--good">
-                <p class="admin-kpi__label">Aduan selesai</p>
-                <p class="admin-kpi__value"><span x-show="!loading" x-text="number(data.aduan.selesai)"></span><span x-show="loading" class="admin-skeleton admin-skeleton--value"></span></p>
-                <p class="admin-kpi__meta" x-text="loading ? 'Memuat...' : `dari ${number(data.aduan.total)} aduan, ${number(data.aduan.ditolak)} ditolak`"></p>
-            </a>
+            <x-angka judul="Semua aset" icon="data" href="{{ route('assets.index') }}" memuat="loading" nilai="number(totalAssets)" ket="conditionRows.map((row) => `${number(row.total)} ${row.label}`).join(', ')" />
+            <x-angka judul="Aset rusak" icon="rusak" warna="critical" href="{{ route('assets.index', ['status' => 'rusak']) }}" memuat="loading" nilai="number(brokenAssets)" ket="`${percent(brokenAssets, totalAssets)}% dari semua aset`" />
+            <x-angka judul="Aduan belum selesai" icon="aduan" warna="warning" href="{{ route('complaints.index') }}" memuat="loading" nilai="number(openComplaints)" ket="`${number(data.aduan.baru)} baru, ${number(data.aduan.dikonfirmasi)} dikonfirmasi, ${number(data.aduan.diproses)} diperbaiki`" />
+            <x-angka judul="Aduan selesai" icon="selesai" warna="good" href="{{ route('complaints.index') }}" memuat="loading" nilai="number(data.aduan.selesai)" ket="`dari ${number(data.aduan.total)} aduan, ${number(data.aduan.ditolak)} ditolak`" />
         </div>
     </section>
 

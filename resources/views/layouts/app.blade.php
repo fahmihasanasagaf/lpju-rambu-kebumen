@@ -20,9 +20,9 @@
                     @yield('content')
                 </div>
             </main>
-            <footer class="w-full border-t border-white/10 bg-navy-900 px-4 py-4 text-center text-xs text-slate-400 sm:px-6">
-                <p class="font-medium text-slate-300">LPJU &amp; Rambu Kabupaten Kebumen</p>
-                <p class="mt-1">Sistem internal pemantauan aset <span class="text-teal-400">•</span> {{ now()->year }}</p>
+            <footer class="w-full border-t border-border px-4 py-4 text-center text-xs text-slate-500 sm:px-6">
+                <p class="font-medium text-slate-700">LPJU &amp; Rambu Kabupaten Kebumen</p>
+                <p class="mt-1">Sistem internal pemantauan aset • {{ now()->year }}</p>
             </footer>
         </div>
     </div>

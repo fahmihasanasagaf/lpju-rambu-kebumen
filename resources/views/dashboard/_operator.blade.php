@@ -1,7 +1,6 @@
 <div x-data="operatorDashboard()" x-init="loadWork()" class="admin-dashboard">
-    <section class="admin-hero admin-hero--operator" aria-labelledby="operator-hero-title">
+    <section class="admin-hero" aria-labelledby="operator-hero-title">
         <div>
-            <span class="admin-hero__badge">Operator</span>
             <h2 id="operator-hero-title" class="admin-hero__title">Selamat bekerja, <span x-text="$store.auth.user?.name || '{{ auth()->user()?->name }}'">{{ auth()->user()?->name }}</span></h2>
             <p class="admin-hero__lead" x-text="loadingWork ? 'Memuat ringkasan kerja hari ini...' : workSummary">Memuat ringkasan kerja hari ini...</p>
         </div>
@@ -19,26 +18,10 @@
     </div>
 
     <section class="admin-kpis" aria-label="Indikator kerja">
-        <article class="admin-kpi admin-kpi--critical">
-            <p class="admin-kpi__label">Perlu dikonfirmasi</p>
-            <p class="admin-kpi__value"><span x-show="!loadingWork" x-text="number(work.aduan.baru)"></span><span x-show="loadingWork" class="admin-skeleton admin-skeleton--value"></span></p>
-            <p class="admin-kpi__meta" x-text="loadingWork ? 'Memuat...' : (work.kinerja.tertua_terbuka_hari !== null ? `Aduan terbuka tertua ${ageLabel(work.kinerja.tertua_terbuka_hari).toLowerCase()}` : 'Tidak ada aduan terbuka')"></p>
-        </article>
-        <article class="admin-kpi admin-kpi--warning">
-            <p class="admin-kpi__label">Dalam penanganan</p>
-            <p class="admin-kpi__value"><span x-show="!loadingWork" x-text="number(work.aduan.dikonfirmasi + work.aduan.diproses)"></span><span x-show="loadingWork" class="admin-skeleton admin-skeleton--value"></span></p>
-            <p class="admin-kpi__meta" x-text="loadingWork ? 'Memuat...' : `${number(work.aduan.dikonfirmasi)} siap diperbaiki, ${number(work.aduan.diproses)} sedang diperbaiki`"></p>
-        </article>
-        <article class="admin-kpi admin-kpi--critical">
-            <p class="admin-kpi__label">Aset rusak</p>
-            <p class="admin-kpi__value"><span x-show="!loadingWork" x-text="number(work.assets.rusak)"></span><span x-show="loadingWork" class="admin-skeleton admin-skeleton--value"></span></p>
-            <p class="admin-kpi__meta" x-text="loadingWork ? 'Memuat...' : `${number(work.assets.perbaikan)} dalam perbaikan, dari ${number(work.assets.total)} aset`"></p>
-        </article>
-        <article class="admin-kpi admin-kpi--good">
-            <p class="admin-kpi__label">Selesai bulan ini</p>
-            <p class="admin-kpi__value"><span x-show="!loadingWork" x-text="number(work.kinerja.selesai_bulan_ini)"></span><span x-show="loadingWork" class="admin-skeleton admin-skeleton--value"></span></p>
-            <p class="admin-kpi__meta" x-text="loadingWork ? 'Memuat...' : (work.kinerja.rata_hari_selesai !== null ? `Rata-rata selesai ${durationLabel(work.kinerja.rata_hari_selesai)}` : 'Belum ada aduan selesai')"></p>
-        </article>
+        <x-angka judul="Perlu dikonfirmasi" icon="aduan" warna="critical" memuat="loadingWork" nilai="number(work.aduan.baru)" ket="work.kinerja.tertua_terbuka_hari !== null ? `Aduan terbuka tertua ${ageLabel(work.kinerja.tertua_terbuka_hari).toLowerCase()}` : 'Tidak ada aduan terbuka'" />
+        <x-angka judul="Dalam penanganan" icon="histori" warna="warning" memuat="loadingWork" nilai="number(work.aduan.dikonfirmasi + work.aduan.diproses)" ket="`${number(work.aduan.dikonfirmasi)} siap diperbaiki, ${number(work.aduan.diproses)} sedang diperbaiki`" />
+        <x-angka judul="Aset rusak" icon="rusak" warna="critical" memuat="loadingWork" nilai="number(work.assets.rusak)" ket="`${number(work.assets.perbaikan)} dalam perbaikan, dari ${number(work.assets.total)} aset`" />
+        <x-angka judul="Selesai bulan ini" icon="selesai" warna="good" memuat="loadingWork" nilai="number(work.kinerja.selesai_bulan_ini)" ket="work.kinerja.rata_hari_selesai !== null ? `Rata-rata selesai ${durationLabel(work.kinerja.rata_hari_selesai)}` : 'Belum ada aduan selesai'" />
     </section>
 
     @include('dashboard._queue')

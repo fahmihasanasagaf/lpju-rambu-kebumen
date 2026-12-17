@@ -34,8 +34,10 @@
     .action-icon--detail { @apply hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700; }
     .action-icon--edit { @apply hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700; }
     .action-icon--hapus { @apply text-red-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700; }
-    .action-button { @apply inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50; }
+    .action-button { @apply inline-flex min-h-10 items-center justify-center rounded-lg border border-border bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50; }
     .action-button-primary { @apply inline-flex min-h-10 items-center justify-center rounded-lg bg-navy-900 px-4 text-sm font-semibold text-white hover:bg-navy-800; }
+    .side-link { @apply flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100; }
+    .side-link--active { @apply bg-navy-900 text-white hover:bg-navy-900; }
     .detail-label { @apply text-xs font-semibold uppercase tracking-wider text-slate-500; }
     .detail-value { @apply mt-1 text-sm text-navy-900; }
 }
@@ -385,7 +387,8 @@
 
 /* Keep the internal footer at the bottom after short content and below long content.
    On phones the fixed bottom navigation (4rem + 0.25rem padding + 1px border) sits below it. */
-.app-shell { min-height: 100dvh; }
+/* Latar panel abu netral; halaman publik tetap memakai --color-surface bawaan. */
+.app-shell { --color-surface: #f4f4f5; min-height: 100dvh; }
 .app-shell__content { display: flex; min-height: 100dvh; flex-direction: column; }
 .app-shell__main { flex: 1 1 auto; }
 @media (max-width: 1023px) {
@@ -542,15 +545,15 @@
 
 /* Admin dashboard: control-center hero, KPI tiles, and quiet charts (status colors carry labels, never color alone). */
 .admin-dashboard { display: grid; gap: 1.25rem; }
-.admin-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 2rem; padding: clamp(1.4rem, 3vw, 2rem); border-radius: 1.25rem; background: radial-gradient(120% 160% at 100% 0%, rgb(20 184 166 / 0.22), transparent 55%), #0f172a; color: #e2e8f0; }
-.admin-hero__badge { display: inline-flex; align-items: center; min-height: 1.6rem; padding: 0 0.65rem; border-radius: 999px; background: rgb(251 191 36 / 0.16); color: #fcd34d; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; }
-.admin-hero__date { color: #99f6e4; font-size: 0.85rem; font-weight: 600; }
+.admin-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
+.admin-hero__date { color: #64748b; font-size: 0.9rem; }
 .dash-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.75rem; margin-bottom: 0.75rem; color: #0f172a; font-size: 1.05rem; font-weight: 650; }
 .dash-heading span { color: #64748b; font-size: 0.8rem; font-weight: 500; }
 .dash-shortcuts { display: grid; gap: 0.75rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.dash-shortcut { display: grid; justify-items: start; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 1rem; background: #fff; text-decoration: none; transition: border-color 160ms ease, box-shadow 160ms ease; }
-.dash-shortcut:hover { border-color: #5eead4; box-shadow: 0 6px 18px rgb(15 23 42 / 0.08); }
-.dash-shortcut__icon { display: grid; width: 2.75rem; height: 2.75rem; margin-bottom: 0.75rem; place-items: center; border-radius: 0.85rem; background: #ccfbf1; color: #0f766e; }
+.dash-shortcut { display: grid; width: 100%; height: 100%; align-content: start; justify-items: start; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 1rem; background: #fff; text-align: left; text-decoration: none; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.dash-shortcut:disabled { cursor: not-allowed; opacity: 0.6; }
+.dash-shortcut:hover { border-color: #0f172a; box-shadow: 0 6px 18px rgb(15 23 42 / 0.08); }
+.dash-shortcut__icon { display: grid; width: 2.75rem; height: 2.75rem; margin-bottom: 0.75rem; place-items: center; border-radius: 0.85rem; background: #0f172a; color: #fff; }
 .dash-shortcut__icon svg { width: 1.5rem; height: 1.5rem; }
 .dash-shortcut__title { color: #0f172a; font-size: 0.95rem; font-weight: 650; }
 .dash-shortcut__hint { color: #64748b; font-size: 0.8rem; }
@@ -571,28 +574,26 @@
 .admin-donut__legend a { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0 0.6rem; border-radius: 0.6rem; color: #334155; font-size: 0.9rem; text-decoration: none; }
 .admin-donut__legend a:hover { background: #f1f5f9; }
 .admin-donut__legend strong { margin-left: auto; color: #0f172a; font-variant-numeric: tabular-nums; }
-.admin-hero__title { margin-top: 0.5rem; color: #f8fafc; font-size: clamp(1.4rem, 1.15rem + 1vw, 1.9rem); font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; }
-.admin-hero__lead { margin-top: 0.45rem; max-width: 40rem; color: #cbd5e1; font-size: 0.9rem; line-height: 1.55; }
+.admin-hero__title { margin-top: 0.25rem; color: #0f172a; font-size: clamp(1.4rem, 1.15rem + 1vw, 1.9rem); font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; }
+.admin-hero__lead { margin-top: 0.45rem; max-width: 40rem; color: #475569; font-size: 1rem; line-height: 1.55; }
 .admin-hero__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.admin-action { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid rgb(255 255 255 / 0.22); border-radius: 999px; color: #f1f5f9; font-size: 0.85rem; font-weight: 600; white-space: nowrap; text-decoration: none; transition: background-color 160ms ease, border-color 160ms ease; }
-.admin-action:hover { border-color: rgb(255 255 255 / 0.45); background: rgb(255 255 255 / 0.08); }
-.admin-action:focus-visible { outline: 3px solid #5eead4; outline-offset: 2px; }
-.admin-action--primary { border-color: #5eead4; background: #5eead4; color: #0b1120; }
-.admin-action--primary:hover { border-color: #99f6e4; background: #99f6e4; }
+.admin-action { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid #e2e8f0; border-radius: 0.6rem; background: #fff; color: #334155; font-size: 0.85rem; font-weight: 600; white-space: nowrap; text-decoration: none; transition: background-color 160ms ease, border-color 160ms ease; }
+.admin-action:hover { border-color: #0f172a; }
+.admin-action:focus-visible { outline: 3px solid #14b8a6; outline-offset: 2px; }
+.admin-action--primary { border-color: #0f172a; background: #0f172a; color: #fff; }
+.admin-action--primary:hover { background: #1e293b; }
 .admin-alert { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 1rem; border: 1px solid #fecaca; border-radius: 0.9rem; background: #fef2f2; color: #b91c1c; font-size: 0.875rem; }
 .admin-alert__retry { min-height: 2.25rem; padding: 0 0.85rem; border-radius: 0.6rem; background: #fff; font-weight: 600; cursor: pointer; }
 .admin-kpis { display: grid; gap: 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.admin-kpi { display: block; padding: 1.15rem 1.25rem; border: 1px solid #e2e8f0; border-radius: 1rem; background: #fff; text-decoration: none; transition: border-color 160ms ease, box-shadow 160ms ease; }
-a.admin-kpi:hover { border-color: #94a3b8; box-shadow: 0 6px 18px rgb(15 23 42 / 0.08); }
-.admin-kpi--critical { border-color: #fecaca; background: #fef2f2; }
-.admin-kpi--warning { border-color: #fde68a; background: #fffbeb; }
-.admin-kpi--good { border-color: #99f6e4; background: #f0fdfa; }
-.admin-kpi--critical .admin-kpi__value { color: #b91c1c; }
-.admin-kpi--warning .admin-kpi__value { color: #92400e; }
-.admin-kpi--good .admin-kpi__value { color: #0f766e; }
-.admin-kpi__label { color: #475569; font-size: 0.85rem; font-weight: 600; }
-.admin-kpi__value { margin-top: 0.6rem; min-height: 2.25rem; color: #0f172a; font-size: 2rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.admin-kpi__meta { margin-top: 0.35rem; color: #475569; font-size: 0.8rem; }
+.admin-kpi { position: relative; display: block; padding: 1rem 1.15rem; border: 1px solid #e2e8f0; border-radius: 1rem; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.04); text-decoration: none; transition: border-color 160ms ease, box-shadow 160ms ease; }
+a.admin-kpi:hover { border-color: #0f172a; box-shadow: 0 6px 18px rgb(15 23 42 / 0.1); }
+.admin-kpi__icon { position: absolute; top: 1rem; right: 1rem; display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 0.75rem; background: #1d4ed8; color: #fff; }
+.admin-kpi--critical .admin-kpi__icon { background: #dc2626; }
+.admin-kpi--warning .admin-kpi__icon { background: #b45309; }
+.admin-kpi--good .admin-kpi__icon { background: #0f766e; }
+.admin-kpi__label { padding-right: 3.5rem; color: #475569; font-size: 0.9rem; }
+.admin-kpi__value { margin-top: 0.2rem; min-height: 2.25rem; color: #0f172a; font-size: 2rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.admin-kpi__meta { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid #f1f5f9; color: #475569; font-size: 0.8rem; }
 .admin-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(12, minmax(0, 1fr)); }
 .admin-grid__condition { grid-column: span 5; }
 .admin-grid__trend { display: flex; flex-direction: column; grid-column: span 7; }
@@ -693,8 +694,6 @@ a.admin-kpi:hover { border-color: #94a3b8; box-shadow: 0 6px 18px rgb(15 23 42 /
 @media (max-width: 639px) { .complaint-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Work dashboard (admin + operator): complaint queue lanes, assets needing attention, activity timeline. */
-.admin-hero--operator { background: radial-gradient(120% 160% at 100% 0%, rgb(20 184 166 / 0.3), transparent 55%), #0f172a; }
-.admin-hero--operator .admin-hero__badge { background: rgb(45 212 191 / 0.16); color: #5eead4; }
 .dash-queue__lanes { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .dash-lane { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; padding: 0.9rem; border-top: 3px solid #cbd5e1; border-radius: 0.9rem; background: #f8fafc; }
 .dash-lane--baru { border-top-color: #dc2626; }
