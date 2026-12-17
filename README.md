@@ -19,7 +19,7 @@ dengan LPJU (`ApilController` mewarisi `LpjuController`).
 
 - Mengelola data aset LPJU, rambu, APIL, dan jenis aset tambahan dari master data.
 - Menambah banyak aset sekaligus per ruas jalan, dengan titik, data, dan foto per titik.
-- Menandai titik di peta (atau dari link Google Maps); nama jalan, desa, dan ruas jalan terisi otomatis,
+- Menandai titik di peta (atau dari link Google Maps); desa terisi otomatis dan ruas jalan diketik petugas,
   dengan peringatan bila ada aset lain dalam 10 m.
 - Halaman Ambil titik untuk menyimpan lokasi GPS ke aset yang belum punya koordinat.
 - Impor dan unduh data aset lewat Excel sesuai template.

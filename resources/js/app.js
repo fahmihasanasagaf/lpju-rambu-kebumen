@@ -9,7 +9,7 @@ import { buildXlsx } from './xlsx';
 window.axios = axios;
 window.buildXlsx = buildXlsx;
 
-// Nama jalan dan desa dari titik di peta (OpenStreetMap lewat server aplikasi). Gagal atau tanpa internet: null.
+// Nama jalan dan desa dari titik di peta (OpenStreetMap lewat server aplikasi); form hanya memakai desanya. Gagal atau tanpa internet: null.
 window.cariNamaJalan = (lat, lng) => axios.get('/referensi/nama-jalan', { params: { lat, lng } }).then((response) => response.data).catch(() => null);
 // Aset lain dalam 10 m dari titik (peringatan titik ganda); kecuali: aset yang sedang diubah, misalnya "lpju-12". Gagal: [].
 window.cariAsetDekat = (lat, lng, kecuali = null) => axios.get('/referensi/aset-terdekat', { params: { lat, lng, kecuali: kecuali || undefined } }).then((response) => response.data || []).catch(() => []);
@@ -29,22 +29,17 @@ window.bacaKoordinat = (teks) => {
     return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
 };
 
-// Dipakai form tambah/edit aset: setiap titik dipilih atau dipindah di peta, ruas jalan dan desa langsung mengikuti titik itu.
-// Alamat (patokan lokasi) hanya diisi bila masih kosong. Form pemakainya menyediakan setLocation() dan locationError.
+// Dipakai form tambah/edit aset: setiap titik dipilih atau dipindah di peta, desa langsung mengikuti titik itu.
+// Ruas jalan dan alamat diketik petugas, karena nama ruas resmi hanya diketahui dinas. Form pemakainya menyediakan setLocation() dan locationError.
 window.isiAlamatDariPeta = () => ({
-    mencariJalan: false,
     asetDekat: [],
     async isiDariPeta(lat, lng) {
-        this.mencariJalan = true;
         // Form edit menyediakan kunciAset ("lpju-12") agar aset itu sendiri tidak dianggap titik ganda.
         window.cariAsetDekat(lat, lng, this.kunciAset).then((list) => { this.asetDekat = list; });
         // Klik cepat berturut-turut: hanya jawaban untuk klik terakhir yang dipakai.
         const klik = this.klikTerakhir = (this.klikTerakhir || 0) + 1;
         const hasil = await window.cariNamaJalan(lat, lng);
         if (klik !== this.klikTerakhir) return;
-        this.mencariJalan = false;
-        // Ruas jalan selalu mengikuti titik terakhir; alamat (patokan) diisi sendiri oleh petugas. hasil null = gagal memuat, isian lama dibiarkan.
-        if (hasil) this.form.ruas_jalan = hasil.nama_jalan || '';
         if (hasil?.desa_id) this.form.desa_id = String(hasil.desa_id);
     },
     /** Titik dari link Google Maps atau koordinat yang ditempel di kolom input. */
