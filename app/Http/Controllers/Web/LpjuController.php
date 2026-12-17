@@ -42,9 +42,10 @@ class LpjuController extends Controller
         return view("{$this->views}.create", ['jenis' => $this->jenis]);
     }
 
+    /** Halaman detail sama untuk LPJU, rambu, dan APIL. */
     public function show(string $id): View
     {
-        return view("{$this->views}.show", ['id' => $id, 'jenis' => $this->jenis]);
+        return view('assets.lpju.show', ['id' => $id, 'jenis' => $this->jenis]);
     }
 
     public function edit(string $id): View

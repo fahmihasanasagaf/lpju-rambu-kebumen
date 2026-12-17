@@ -17,10 +17,8 @@
     <x-alert type="warning" message="lookupError" class="mb-5" />
 
     <form @submit.prevent="submit" class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]" novalidate>
-        <section class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6 xl:order-2 xl:self-start">
-            <h3 class="font-semibold text-navy-900">Data awal untuk setiap titik</h3>
-            <p class="mt-1 text-xs text-slate-600">Otomatis dipakai semua titik. Kalau ada titik yang berbeda, klik titiknya lalu ubah datanya sendiri.</p>
-            <div class="mt-5 grid grid-cols-1 gap-4">
+        <x-form-section icon="data" judul="Data untuk semua titik" keterangan="Ada titik yang berbeda? Klik titiknya, lalu ubah datanya sendiri." class="xl:order-2 xl:self-start">
+            <div class="grid grid-cols-1 gap-4">
                 <div>
                     <label for="ruas-nama" class="field-label">Ruas jalan <span class="text-red-500">*</span></label>
                     <input id="ruas-nama" x-model="form.ruas_jalan" type="text" maxlength="255" class="field-input" placeholder="Contoh: Jalan Pemuda" required>
@@ -44,16 +42,9 @@
                         <input id="ruas-pasang" x-model="form.tanggal_pasang" type="date" class="field-input">
                     </div>
                 </div>
-                <div>
-                    <label for="ruas-status" class="field-label">Status</label>
-                    <select id="ruas-status" x-model="form.status" class="field-input">
-                        <option value="baik">Baik</option>
-                        <option value="rusak">Rusak</option>
-                        <option value="perbaikan">Perbaikan</option>
-                    </select>
-                </div>
+                <x-status-pilihan id="ruas-status" model="form.status" />
             </div>
-        </section>
+        </x-form-section>
 
         <section class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6 xl:order-1">
             <h3 class="font-semibold text-navy-900">Pilih aset yang akan ditandai</h3>
@@ -85,7 +76,7 @@
                     <button type="button" @click="undo()" :disabled="!points.length" class="min-h-10 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-slate-700 disabled:opacity-40">Batalkan titik terakhir</button>
                 </div>
             </div>
-            <div id="ruas-map" class="mt-4 h-[420px] w-full overflow-hidden rounded-xl bg-[#dbe7e5]"></div>
+            <div id="ruas-map" class="isolate mt-4 h-[420px] w-full overflow-hidden rounded-xl bg-[#dbe7e5]"></div>
             <p x-show="locationError" class="mt-2 text-xs text-red-600" x-text="locationError"></p>
             <p x-show="fieldErrors.titik" class="field-error" x-text="fieldErrors.titik"></p>
 

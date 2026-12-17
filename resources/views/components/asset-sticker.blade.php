@@ -59,17 +59,17 @@
     </script>
 @endonce
 
-<div {{ $attributes->merge(['class' => 'mb-5 rounded-xl border border-teal-100 bg-teal-50 p-4']) }}>
-    <p class="detail-label">Kode aset</p>
-    <p class="mt-1 text-lg font-semibold text-navy-900" x-text="item?.qr_code || code(item)"></p>
-    <div class="mt-3 flex flex-wrap gap-2">
-        <x-button @click="printQr()">Cetak stiker</x-button>
-        <x-button variant="primary" @click="downloadQr()" ::disabled="downloadingQr" x-text="downloadingQr ? 'Menyiapkan...' : 'Unduh PNG'">Unduh PNG</x-button>
-        <x-button @click="downloadSvg()">Unduh SVG</x-button>
-    </div>
-    <p class="mt-2 text-xs text-slate-600">Stiker 8 x 8 cm. PNG untuk dikirim lewat WhatsApp, SVG untuk percetakan.</p>
-    <div class="mt-3 flex justify-center">
-        <img :src="stickerUrl()" :alt="`Stiker lapor aset ${item?.qr_code || code(item)}`" class="h-64 w-64 rounded-xl shadow-sm" loading="lazy" x-on:error="qrError = 'QR gagal dimuat. Coba muat ulang halaman.'">
-    </div>
+<template x-if="item">
+<div {{ $attributes->merge(['class' => 'rounded-2xl border border-border bg-white p-5 shadow-sm']) }}>
+    <p class="font-semibold text-navy-900">Stiker QR</p>
+    <p class="mt-1 text-xs text-slate-600">Tempel di tiang agar warga bisa melapor. Ukuran 8 x 8 cm.</p>
+    <img :src="stickerUrl()" :alt="`Stiker lapor aset ${item?.qr_code || code(item)}`" class="mx-auto mt-4 h-56 w-56 rounded-xl shadow-sm" loading="lazy" x-on:error="qrError = 'QR gagal dimuat. Coba muat ulang halaman.'">
     <p x-show="qrError" class="mt-2 text-center text-xs text-red-600" x-text="qrError"></p>
+    <x-button variant="primary" @click="printQr()" class="mt-4 w-full">Cetak stiker</x-button>
+    <div class="mt-2 grid grid-cols-2 gap-2">
+        <x-button class="bg-white" @click="downloadQr()" ::disabled="downloadingQr" x-text="downloadingQr ? 'Menyiapkan...' : 'Unduh PNG'">Unduh PNG</x-button>
+        <x-button class="bg-white" @click="downloadSvg()">Unduh SVG</x-button>
+    </div>
+    <p class="mt-2 text-xs text-slate-600">PNG untuk dikirim lewat WhatsApp, SVG untuk percetakan.</p>
 </div>
+</template>

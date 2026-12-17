@@ -9,101 +9,67 @@
     <x-alert type="success" message="success" class="mb-5" />
     <x-alert type="warning" message="lookupError" class="mb-5" />
 
-    <form @submit.prevent="submit" class="space-y-6" novalidate>
-        <section class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
-            <h3 class="font-semibold text-navy-900">Informasi aset</h3>
-            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
-                <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Boleh dikosongkan" error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
-                <x-kewenangan-select id="kewenangan" model="form.kewenangan" error="fieldErrors.kewenangan" />
-                {{-- Kategori dari Master data > Kategori aset; muncul dan wajib setelah jenis aset ini punya kategori. --}}
-                <x-kategori-select :jenis="$jenis['key']" :label="$jenis['label']" model="form.{{ $kolomKategori }}" error="fieldErrors.{{ $kolomKategori }}" class="sm:col-span-2" />
-                <div class="sm:col-span-2">
-                    <label for="alamat" class="field-label">Alamat <span class="text-red-500">*</span></label>
-                    <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Patokan lokasi, misalnya depan SD Adikarso 2" required>
-                    <p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p>
-                </div>
-                <x-ruas-jalan-field />
+    <form @submit.prevent="submit" class="space-y-5" novalidate>
+        <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+            <div class="space-y-5">
+                <x-lokasi-peta id="lpju-location-map" :label="$jenis['label']" />
+                <x-foto-aset />
             </div>
-        </section>
 
-        <section class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
-            <h3 class="font-semibold text-navy-900">Lokasi dan pemasangan</h3>
-            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div class="rounded-xl border border-border bg-slate-50 p-3 sm:col-span-2">
-                    <p class="text-sm font-semibold text-navy-900">Pilih lokasi dari peta</p>
-                    <p class="mt-1 text-xs text-slate-600">Klik lokasi {{ $jenis['label'] }} pada peta untuk mengisi koordinat.</p>
-                    <div id="lpju-location-map" class="mt-3 h-96 w-full overflow-hidden rounded-lg bg-[#dbe7e5]"></div>
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <button type="button" @click="clearLocation" class="min-h-10 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-slate-700">Hapus titik</button>
-                        <button type="button" @click="useMyLocation" class="min-h-10 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-slate-700">Gunakan lokasi saya</button>
+            <div class="space-y-5">
+                <x-form-section icon="data" judul="Data aset" keterangan="Jenis, alamat, dan kondisinya.">
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        {{-- Kategori dari Master data > Kategori aset; muncul dan wajib setelah jenis aset ini punya kategori. --}}
+                        <x-kategori-select :jenis="$jenis['key']" :label="$jenis['label']" model="form.{{ $kolomKategori }}" error="fieldErrors.{{ $kolomKategori }}" class="sm:col-span-2" />
+                        <x-ruas-jalan-field />
+                        <div class="sm:col-span-2">
+                            <label for="alamat" class="field-label">Alamat / patokan <span class="text-red-500">*</span></label>
+                            <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Contoh: depan SD Adikarso 2" required>
+                            <p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p>
+                        </div>
+                        <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" class="sm:col-span-2" />
+                        <x-status-pilihan model="form.status" class="sm:col-span-2" />
+                        {{-- Status baru menjadi perbaikan: catat operator yang datang memperbaiki. --}}
+                        <div x-show="needsRepairer" class="sm:col-span-2">
+                            <label for="penanggung_jawab_id" class="field-label">Petugas yang memperbaiki <span class="text-red-500">*</span></label>
+                            <select id="penanggung_jawab_id" x-model="form.penanggung_jawab_id" class="field-input">
+                                <option value="">Pilih operator...</option>
+                                <template x-for="officer in officers" :key="officer.id"><option :value="String(officer.id)" x-text="officer.name"></option></template>
+                            </select>
+                            <p x-show="fieldErrors.penanggung_jawab_id" class="field-error" x-text="fieldErrors.penanggung_jawab_id"></p>
+                        </div>
+                        <div x-show="editing" class="sm:col-span-2">
+                            <label for="keterangan_histori" class="field-label">Keterangan perubahan status</label>
+                            <input id="keterangan_histori" x-model="form.keterangan_histori" type="text" maxlength="255" class="field-input" placeholder="Boleh dikosongkan, tersimpan di histori">
+                        </div>
                     </div>
-                    <div class="mt-3">
-                        <label for="koordinat-link" class="field-label">Atau tempel link Google Maps / koordinat</label>
-                        <input id="koordinat-link" type="text" class="field-input" placeholder="https://www.google.com/maps/... atau -7.6786, 109.6565" @change="pakaiLink($event.target)" @paste="setTimeout(() => pakaiLink($event.target))">
+                </x-form-section>
+
+                <x-form-section icon="anggaran" judul="Anggaran dan pemasangan" keterangan="Boleh dikosongkan dan dilengkapi nanti.">
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <x-kewenangan-select id="kewenangan" model="form.kewenangan" error="fieldErrors.kewenangan" />
+                        <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Pilih sumber dana" error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
+                        <div class="sm:col-span-2">
+                            <label for="tahun_anggaran" class="field-label">Tahun anggaran</label>
+                            <input id="tahun_anggaran" name="tahun_anggaran" type="number" inputmode="numeric" min="1900" max="2100" x-model.number="form.tahun_anggaran" class="field-input" placeholder="Contoh: 2026">
+                            <p x-show="fieldErrors.tahun_anggaran" class="field-error" x-text="fieldErrors.tahun_anggaran"></p>
+                        </div>
+                        <div>
+                            <label for="tanggal_diterima" class="field-label">Tanggal diterima</label>
+                            <input id="tanggal_diterima" x-model="form.tanggal_diterima" type="date" class="field-input">
+                            <p x-show="fieldErrors.tanggal_diterima" class="field-error" x-text="fieldErrors.tanggal_diterima"></p>
+                        </div>
+                        <div>
+                            <label for="tanggal_pasang" class="field-label">Tanggal pasang</label>
+                            <input id="tanggal_pasang" x-model="form.tanggal_pasang" type="date" class="field-input">
+                            <p x-show="fieldErrors.tanggal_pasang" class="field-error" x-text="fieldErrors.tanggal_pasang"></p>
+                        </div>
                     </div>
-                    <p x-show="locationError" class="mt-2 text-xs text-red-600" x-text="locationError"></p>
-                </div>
-                <div>
-                    <label for="latitude" class="field-label">Latitude <span class="text-red-500">*</span></label>
-                    <input id="latitude" x-model="form.latitude" type="text" inputmode="decimal" class="field-input" placeholder="-7.6786" required>
-                    <p x-show="fieldErrors.latitude" class="field-error" x-text="fieldErrors.latitude"></p>
-                </div>
-                <div>
-                    <label for="longitude" class="field-label">Longitude <span class="text-red-500">*</span></label>
-                    <input id="longitude" x-model="form.longitude" type="text" inputmode="decimal" class="field-input" placeholder="109.6565" required>
-                    <p x-show="fieldErrors.longitude" class="field-error" x-text="fieldErrors.longitude"></p>
-                </div>
-                <div>
-                    <label for="tahun_anggaran" class="field-label">Tahun anggaran</label>
-                    <input id="tahun_anggaran" name="tahun_anggaran" type="number" inputmode="numeric" min="1900" max="2100" x-model.number="form.tahun_anggaran" class="field-input" placeholder="Contoh: 2026">
-                    <p x-show="fieldErrors.tahun_anggaran" class="field-error" x-text="fieldErrors.tahun_anggaran"></p>
-                </div>
-                <div>
-                    <label for="status" class="field-label">Status</label>
-                    <select id="status" x-model="form.status" class="field-input">
-                        <option value="baik">Baik</option>
-                        <option value="rusak">Rusak</option>
-                        <option value="perbaikan">Perbaikan</option>
-                    </select>
-                </div>
-                {{-- Status baru menjadi perbaikan: catat operator yang datang memperbaiki. --}}
-                <div x-show="needsRepairer" class="sm:col-span-2">
-                    <label for="penanggung_jawab_id" class="field-label">Petugas yang memperbaiki <span class="text-red-500">*</span></label>
-                    <select id="penanggung_jawab_id" x-model="form.penanggung_jawab_id" class="field-input">
-                        <option value="">Pilih operator...</option>
-                        <template x-for="officer in officers" :key="officer.id"><option :value="String(officer.id)" x-text="officer.name"></option></template>
-                    </select>
-                    <p x-show="fieldErrors.penanggung_jawab_id" class="field-error" x-text="fieldErrors.penanggung_jawab_id"></p>
-                </div>
-                <div>
-                    <label for="tanggal_diterima" class="field-label">Tanggal diterima</label>
-                    <input id="tanggal_diterima" x-model="form.tanggal_diterima" type="date" class="field-input">
-                </div>
-                <div>
-                    <label for="tanggal_pasang" class="field-label">Tanggal pasang</label>
-                    <input id="tanggal_pasang" x-model="form.tanggal_pasang" type="date" class="field-input">
-                </div>
-                <div class="sm:col-span-2">
-                    <label for="foto" class="field-label">Foto aset <span class="font-normal text-slate-500">(JPG, PNG, WEBP maksimal 2 MB)</span></label>
-                    <input id="foto" type="file" accept="image/jpeg,image/png,image/webp" @change="form.foto = $event.target.files[0] || null" class="field-input file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-semibold">
-                    <p x-show="currentPhoto" class="mt-2 break-all text-xs text-slate-500">Foto saat ini: <span x-text="currentPhoto"></span></p>
-                    <p x-show="fieldErrors.foto" class="field-error" x-text="fieldErrors.foto"></p>
-                </div>
-                <div x-show="editing" class="sm:col-span-2">
-                    <label for="keterangan_histori" class="field-label">Keterangan perubahan status</label>
-                    <input id="keterangan_histori" x-model="form.keterangan_histori" type="text" maxlength="255" class="field-input" placeholder="Opsional, tersimpan pada histori jika status berubah">
-                </div>
+                </x-form-section>
             </div>
-        </section>
-
-        <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
-            <x-button href="{{ route('assets.'.$jenis['key'].'.index') }}">Batal</x-button>
-            <x-button variant="primary" type="submit" ::disabled="saving" class="gap-2 disabled:cursor-not-allowed">
-                <span x-show="saving" class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
-                <span x-text="saving ? 'Menyimpan...' : (editing ? 'Simpan perubahan' : `Simpan ${jenis.label}`)">Simpan {{ $jenis['label'] }}</span>
-            </x-button>
         </div>
+
+        <x-form-simpan :batal="route('assets.'.$jenis['key'].'.index')" teks="editing ? 'Simpan perubahan' : `Simpan ${jenis.label}`" />
     </form>
 </div>
 <script>
@@ -231,7 +197,7 @@ function lpjuForm(editing, id, jenis = { key: 'lpju', label: 'LPJU' }, kolomKate
         async submit() {
             this.error = '';
             this.fieldErrors = this.clientErrors() || {};
-            if (this.fieldErrors.desa_id || this.fieldErrors[kolomKategori] || this.fieldErrors.alamat) this.error = 'Lengkapi field wajib sebelum menyimpan.';
+            if (this.fieldErrors.desa_id || this.fieldErrors[kolomKategori] || this.fieldErrors.alamat) this.error = 'Lengkapi kolom wajib sebelum menyimpan.';
             if (Object.keys(this.fieldErrors).length) return;
 
             this.saving = true;

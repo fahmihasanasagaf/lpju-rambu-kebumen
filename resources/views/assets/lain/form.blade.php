@@ -10,77 +10,51 @@
 <div x-data="asetLainForm(@js(['id' => $jenisAset->id, 'nama' => $jenisAset->nama]), @js($aset?->only(['id', 'desa_id', 'sumber_dana_id', 'kewenangan', 'alamat', 'ruas_jalan', 'latitude', 'longitude', 'tahun_anggaran', 'tanggal_diterima', 'tanggal_pasang', 'status'])))" x-init="init()" x-cloak>
     <x-alert message="error" class="mb-5" />
 
-    <form @submit.prevent="submit" class="space-y-6" novalidate>
-        <section class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
-            <h3 class="font-semibold text-navy-900">Informasi aset</h3>
-            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" />
-                <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Boleh dikosongkan" error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
-                <x-kewenangan-select id="kewenangan" model="form.kewenangan" error="fieldErrors.kewenangan" />
-                <div class="sm:col-span-2">
-                    <label for="alamat" class="field-label">Alamat <span class="text-red-500">*</span></label>
-                    <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Patokan lokasi, misalnya depan SD Adikarso 2" required>
-                    <p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p>
-                </div>
-                <x-ruas-jalan-field />
+    <form @submit.prevent="submit" class="space-y-5" novalidate>
+        <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+            <div class="space-y-5">
+                <x-lokasi-peta id="aset-lain-location-map" :label="$jenisAset->nama" :wajib="false" />
             </div>
-        </section>
 
-        <section class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
-            <h3 class="font-semibold text-navy-900">Lokasi dan pemasangan</h3>
-            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div class="rounded-xl border border-border bg-slate-50 p-3 sm:col-span-2">
-                    <p class="text-sm font-semibold text-navy-900">Pilih lokasi dari peta</p>
-                    <p class="mt-1 text-xs text-slate-600">Klik lokasi {{ $jenisAset->nama }} pada peta untuk mengisi koordinat. Boleh dikosongkan, tapi aset tanpa titik tidak tampil di peta.</p>
-                    <div id="aset-lain-location-map" class="mt-3 h-96 w-full overflow-hidden rounded-lg bg-[#dbe7e5]"></div>
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <button type="button" @click="clearLocation" class="min-h-10 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-slate-700">Hapus titik</button>
-                        <button type="button" @click="useMyLocation" class="min-h-10 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-slate-700">Gunakan lokasi saya</button>
+            <div class="space-y-5">
+                <x-form-section icon="data" judul="Data aset" keterangan="Jenis, alamat, dan kondisinya.">
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <x-ruas-jalan-field />
+                        <div class="sm:col-span-2">
+                            <label for="alamat" class="field-label">Alamat / patokan <span class="text-red-500">*</span></label>
+                            <input id="alamat" x-model="form.alamat" type="text" maxlength="255" class="field-input" placeholder="Contoh: depan SD Adikarso 2" required>
+                            <p x-show="fieldErrors.alamat" class="field-error" x-text="fieldErrors.alamat"></p>
+                        </div>
+                        <x-searchable-select id="desa-search" label="Desa" model="form.desa_id" options="desaOptions" placeholder="Cari desa..." required error="fieldErrors.desa_id" empty-text="Desa tidak ditemukan" class="sm:col-span-2" />
+                        <x-status-pilihan model="form.status" class="sm:col-span-2" />
                     </div>
-                    <div class="mt-3">
-                        <label for="koordinat-link" class="field-label">Atau tempel link Google Maps / koordinat</label>
-                        <input id="koordinat-link" type="text" class="field-input" placeholder="https://www.google.com/maps/... atau -7.6786, 109.6565" @change="pakaiLink($event.target)" @paste="setTimeout(() => pakaiLink($event.target))">
+                </x-form-section>
+
+                <x-form-section icon="anggaran" judul="Anggaran dan pemasangan" keterangan="Boleh dikosongkan dan dilengkapi nanti.">
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <x-kewenangan-select id="kewenangan" model="form.kewenangan" error="fieldErrors.kewenangan" />
+                        <x-searchable-select id="sumber_dana_search" label="Sumber dana" model="form.sumber_dana_id" options="sumberOptions" placeholder="Pilih sumber dana" error="fieldErrors.sumber_dana_id" empty-text="Sumber dana tidak ditemukan" />
+                        <div class="sm:col-span-2">
+                            <label for="tahun_anggaran" class="field-label">Tahun anggaran</label>
+                            <input id="tahun_anggaran" name="tahun_anggaran" type="number" inputmode="numeric" min="1900" max="2100" x-model.number="form.tahun_anggaran" class="field-input" placeholder="Contoh: 2026">
+                            <p x-show="fieldErrors.tahun_anggaran" class="field-error" x-text="fieldErrors.tahun_anggaran"></p>
+                        </div>
+                        <div>
+                            <label for="tanggal_diterima" class="field-label">Tanggal diterima</label>
+                            <input id="tanggal_diterima" x-model="form.tanggal_diterima" type="date" class="field-input">
+                            <p x-show="fieldErrors.tanggal_diterima" class="field-error" x-text="fieldErrors.tanggal_diterima"></p>
+                        </div>
+                        <div>
+                            <label for="tanggal_pasang" class="field-label">Tanggal pasang</label>
+                            <input id="tanggal_pasang" x-model="form.tanggal_pasang" type="date" class="field-input">
+                            <p x-show="fieldErrors.tanggal_pasang" class="field-error" x-text="fieldErrors.tanggal_pasang"></p>
+                        </div>
                     </div>
-                    <p x-show="locationError" class="mt-2 text-xs text-red-600" x-text="locationError"></p>
-                </div>
-                <div>
-                    <label for="latitude" class="field-label">Latitude</label>
-                    <input id="latitude" x-model="form.latitude" type="text" inputmode="decimal" class="field-input" placeholder="-7.6786">
-                    <p x-show="fieldErrors.latitude" class="field-error" x-text="fieldErrors.latitude"></p>
-                </div>
-                <div>
-                    <label for="longitude" class="field-label">Longitude</label>
-                    <input id="longitude" x-model="form.longitude" type="text" inputmode="decimal" class="field-input" placeholder="109.6565">
-                    <p x-show="fieldErrors.longitude" class="field-error" x-text="fieldErrors.longitude"></p>
-                </div>
-                <div>
-                    <label for="tahun_anggaran" class="field-label">Tahun anggaran</label>
-                    <input id="tahun_anggaran" type="number" inputmode="numeric" min="1900" max="2100" x-model="form.tahun_anggaran" class="field-input" placeholder="Contoh: 2026">
-                    <p x-show="fieldErrors.tahun_anggaran" class="field-error" x-text="fieldErrors.tahun_anggaran"></p>
-                </div>
-                <div>
-                    <label for="status" class="field-label">Status</label>
-                    <select id="status" x-model="form.status" class="field-input">
-                        <option value="baik">Baik</option>
-                        <option value="rusak">Rusak</option>
-                        <option value="perbaikan">Perbaikan</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="tanggal_diterima" class="field-label">Tanggal diterima</label>
-                    <input id="tanggal_diterima" x-model="form.tanggal_diterima" type="date" class="field-input">
-                </div>
-                <div>
-                    <label for="tanggal_pasang" class="field-label">Tanggal pasang</label>
-                    <input id="tanggal_pasang" x-model="form.tanggal_pasang" type="date" class="field-input">
-                </div>
+                </x-form-section>
             </div>
-        </section>
-
-        <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
-            <x-button href="{{ route('assets.lain.index', $jenisAset) }}">Batal</x-button>
-            <x-button variant="primary" type="submit" ::disabled="saving" class="disabled:cursor-not-allowed" x-text="saving ? 'Menyimpan...' : 'Simpan'">Simpan</x-button>
         </div>
+
+        <x-form-simpan :batal="route('assets.lain.index', $jenisAset)" teks="'Simpan'" />
     </form>
 </div>
 <script>
@@ -164,7 +138,7 @@ function asetLainForm(jenis, aset) {
             this.fieldErrors = {};
             if (!this.form.desa_id) this.fieldErrors.desa_id = 'Desa wajib dipilih.';
             if (!String(this.form.alamat).trim()) this.fieldErrors.alamat = 'Alamat wajib diisi.';
-            if (Object.keys(this.fieldErrors).length) { this.error = 'Lengkapi field wajib sebelum menyimpan.'; return; }
+            if (Object.keys(this.fieldErrors).length) { this.error = 'Lengkapi kolom wajib sebelum menyimpan.'; return; }
 
             this.saving = true;
             // Kolom kosong dikirim sebagai null agar isian yang dihapus ikut terhapus saat diubah.
