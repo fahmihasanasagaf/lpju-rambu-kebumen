@@ -8,10 +8,10 @@
         <span class="flex-1 text-left">{{ $label }}</span>
         <svg class="h-4 w-4 transition-transform" :class="open && 'rotate-180'" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6" /></svg>
     </button>
-    <div x-show="open" x-cloak class="ml-8 mt-1 space-y-1 border-l border-border pl-3">
+    <div x-show="open" x-cloak class="ml-8 mt-1 space-y-1 border-l border-white/10 pl-3">
         @foreach ($links as [$text, $value])
-            <a href="{{ $url }}?{{ $param }}={{ $value }}" class="block rounded-lg px-3 py-2 text-sm transition-colors hover:bg-slate-100"
-               :class="@js($active) && (new URLSearchParams(search).get(@js($param)) ?? @js($default)) === @js($value) ? 'bg-slate-100 font-semibold text-navy-900' : 'text-slate-600'">{{ $text }}</a>
+            <a href="{{ $url }}?{{ $param }}={{ $value }}" class="block rounded-lg px-3 py-2 text-sm transition-colors hover:bg-white/10"
+               :class="@js($active) && (new URLSearchParams(search).get(@js($param)) ?? @js($default)) === @js($value) ? 'bg-white/10 font-semibold text-white' : 'text-slate-300'">{{ $text }}</a>
         @endforeach
     </div>
 </div>

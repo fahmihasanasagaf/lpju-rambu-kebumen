@@ -15,11 +15,8 @@
             <h2 id="admin-hero-title" class="admin-hero__title">{{ $salam }}, <span x-text="$store.auth.user?.name || '{{ auth()->user()?->name }}'">{{ auth()->user()?->name }}</span></h2>
             <p class="admin-hero__lead" x-text="loading ? 'Menyiapkan ringkasan hari ini...' : ringkasan">Menyiapkan ringkasan hari ini...</p>
         </div>
-    </section>
-
-    <section aria-labelledby="pintasan-judul">
-        <h3 id="pintasan-judul" class="dash-heading">Mau melakukan apa?</h3>
-        <nav class="dash-shortcuts" aria-label="Pintasan">
+        <nav class="dash-shortcuts w-full" aria-labelledby="pintasan-judul">
+            <h3 id="pintasan-judul" class="dash-shortcuts__title">Mau melakukan apa?</h3>
             <x-pintasan icon="aduan" judul="Tangani aduan" ket="Lihat laporan warga" utama href="{{ route('complaints.index') }}" />
             <x-pintasan icon="cari" judul="Cari aset" ket="Lihat atau ubah data" href="{{ route('assets.index') }}" />
             <x-pintasan icon="ruas" judul="Tambah aset" ket="Banyak titik, satu jalan" href="{{ route('assets.ruas-jalan.create') }}" />
